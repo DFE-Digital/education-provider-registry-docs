@@ -1,0 +1,157 @@
+{
+    "baseUrl":  "http://localhost:5080",
+    "capturedAtUtc":  "2026-12-01T12:07:39.1418512Z",
+    "urnExample":  "137603",
+    "filenameConvention":  "GET_\u003cpath segments separated by underscores\u003e__\u003cliteral query string\u003e.json. The double underscore represents ?. The manifest path is the exact URL path and query.",
+    "notes":  [
+                  "JSON body files contain responses fetched from the running API, not invented sample data.",
+                  "Match parsed query parameters when routing requests; clients may send them in a different order or URL-encode commas.",
+                  "These are fixed snapshots: page counts, timestamps and request IDs do not refresh."
+              ],
+    "responses":  [
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments/137603",
+                          "url":  "http://localhost:5080/v1/establishments/137603",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "4c86daa6-be12-4ef4-b1fb-2f4d16d18289",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments_137603.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishment-types",
+                          "url":  "http://localhost:5080/v1/establishment-types",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "37af0a4c-adcd-4afc-beb2-c47af4d3c311",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishment-types.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments",
+                          "url":  "http://localhost:5080/v1/establishments",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "f3afb864-62d9-4f29-a541-239dc6715307",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments?establishmenttype=01,02,03",
+                          "url":  "http://localhost:5080/v1/establishments?establishmenttype=01,02,03",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "041dc0ae-e7da-49de-9f5f-f4430696cbdc",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments__establishmenttype=01,02,03.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments?establishmenttype=01,02,03\u0026status=open",
+                          "url":  "http://localhost:5080/v1/establishments?establishmenttype=01,02,03\u0026status=open",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "a1b8837b-6676-4702-af34-d1e18907abe5",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments__establishmenttype=01,02,03\u0026status=open.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments?status=open",
+                          "url":  "http://localhost:5080/v1/establishments?status=open",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "520f145b-e7a4-4972-827e-ca6865cc6eab",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments__status=open.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments?status=closed",
+                          "url":  "http://localhost:5080/v1/establishments?status=closed",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "2c74835d-6035-4528-95df-04b91b47fcb9",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments__status=closed.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments?page=2",
+                          "url":  "http://localhost:5080/v1/establishments?page=2",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "6c0f121b-6918-4293-9740-c69c13823fcb",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments__page=2.json",
+                          "representation":  "actual-json-response-body"
+                      },
+                      {
+                          "method":  "GET",
+                          "path":  "/v1/establishments?page=2\u0026pageSize=100\u0026status=open",
+                          "url":  "http://localhost:5080/v1/establishments?page=2\u0026pageSize=100\u0026status=open",
+                          "statusCode":  200,
+                          "headers":  {
+                                          "Content-Type":  "application/json; charset=utf-8",
+                                          "API-Version":  "1.0.0",
+                                          "API-Status":  "beta",
+                                          "X-Request-ID":  "78610d57-0364-4aff-96a5-0dc1c1de5155",
+                                          "Data-Last-Refreshed-At":  "2026-11-16T10:35:51Z",
+                                          "Cache-Control":  "public, no-cache"
+                                      },
+                          "bodyFile":  "GET_v1_establishments__page=2\u0026pageSize=100\u0026status=open.json",
+                          "representation":  "actual-json-response-body"
+                      }
+                  ]
+}
