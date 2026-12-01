@@ -14,7 +14,7 @@
 
 <header class="intro">
 <h1>Establishment reorganisations</h1>
-<p>Latest at the top. Reorganisations without a reviewed date come last. Each entry is one reorganisation, showing which establishments closed, opened or continued.</p>
+<p>See which establishments closed, opened or continued. Latest changes appear first.</p>
 </header>
 
 <form id="search" class="search" novalidate>
@@ -22,11 +22,12 @@
 <span class="hint">Enter an establishment's URN to see only the reorganisations it took part in.</span>
 <div class="search-row">
 <input id="urn-input" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="For example 135771">
+<button type="button" id="show" class="show-button">Show</button>
 <button type="button" id="clear" class="link-button" hidden>Clear</button>
 </div>
 <label for="connected-input" class="check">
 <input id="connected-input" type="checkbox" checked>
-Include connected reorganisations, through predecessors, successors and provision transfers
+Include connected reorganisations
 </label>
 </form>
 
@@ -36,8 +37,6 @@ Include connected reorganisations, through predecessors, successors and provisio
 </div>
 
 <p id="summary" class="summary" aria-live="polite" hidden></p>
-
-<div id="chips" class="chips" role="group" aria-label="Show patterns"></div>
 
 <div class="legend">
 <span><span class="key-box closed"></span>Closed</span>

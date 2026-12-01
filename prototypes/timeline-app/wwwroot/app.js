@@ -1,8 +1,8 @@
 'use strict';
 
 const PATTERNS = [
-  ['Replacement', '#1d70b8'],
-  ['Absorption', '#b85c00'],
+  ['Succession', '#1d70b8'],
+  ['Merge', '#b85c00'],
   ['Amalgamation', '#6f3c97'],
   ['Split', '#00706b'],
   ['Spin-out', '#a8326b'],
@@ -19,14 +19,11 @@ const clearButton = document.getElementById('clear');
 const connectedBox = document.getElementById('connected-input');
 const promptPanel = document.getElementById('prompt');
 const summary = document.getElementById('summary');
-const chips = document.getElementById('chips');
 const message = document.getElementById('message');
 const timeline = document.getElementById('timeline');
 
-const hidden = new Set();
 let data = null;
 let requestNumber = 0;
-let debounce;
 
 function el(tag, props, ...children) {
   const node = document.createElement(tag);
@@ -56,13 +53,6 @@ function plural(n, word) {
   return n + ' ' + word + (n === 1 ? '' : 's');
 }
 
-function renderChips() {
-  chips.replaceChildren(...PATTERNS.map(([name, colour]) => el('button', {
-    type: 'button', class: 'chip', 'aria-pressed': hidden.has(name) ? 'false' : 'true',
-    onclick: () => { hidden.has(name) ? hidden.delete(name) : hidden.add(name); renderChips(); render(); },
-  }, el('span', { class: 'swatch', style: 'background:' + colour }), name)));
-}
-
 function showMessage(title, text) {
   document.getElementById('message-title').textContent = title;
   document.getElementById('message-text').textContent = text;
@@ -81,12 +71,17 @@ function arrowSvg() {
   return svg;
 }
 
-function personBox(p) {
+function personBox(p, item) {
   const cls = OUTCOME_CLASS[p.outcome] || 'opened';
-  const tag = [p.isEntered ? 'This establishment' : null, p.outcome, p.effects.length ? p.effects.join(', ').toLowerCase() : null]
+  const roles = [];
+  if (item.pairs.some(pair => pair.kind === 'succession' && pair.fromUrn === p.urn) && p.outcome !== 'Predecessor') roles.push('Predecessor');
+  if (item.pairs.some(pair => pair.kind === 'succession' && pair.toUrn === p.urn) && p.outcome !== 'Successor') roles.push('Successor');
+  const tag = [...roles, p.outcome, p.effects.length ? p.effects.join(', ').toLowerCase() : null]
     .filter(Boolean).join(' · ');
   return el('div', { class: 'person ' + cls + (p.isEntered ? ' entered' : ''), style: 'border-left-color:' + OUTCOME_COLOUR[cls] },
-    el('span', { class: 'name' }, p.urn + ' ' + p.name),
+    el('span', { class: 'name' },
+      p.isEntered ? el('strong', {}, p.urn) : p.urn,
+      ' ' + p.name),
     el('span', { class: 'tag', style: 'color:' + OUTCOME_COLOUR[cls] }, tag));
 }
 
@@ -105,13 +100,14 @@ function card(item, entered) {
         el('span', { class: 'badge', style: 'background:' + colour }, patternOf(item)),
         item.cause ? el('span', { class: 'badge outline' }, item.cause) : null)),
     el('div', { class: 'flow' },
-      el('div', { class: 'side' }, from.map(personBox)),
+      el('div', { class: 'side' }, from.map(p => personBox(p, item))),
       el('div', { class: 'arrow' }, arrowSvg()),
-      el('div', { class: 'side' }, to.map(personBox))),
+      el('div', { class: 'side' }, to.map(p => personBox(p, item)))),
     item.pairs.length ? el('div', { class: 'pairs' }, item.pairs.map((pr) => el('span', {},
       el('span', { class: 'key-line' + (pr.kind === 'transfer' ? ' dashed' : '') }),
       (pr.kind === 'succession' ? 'Succession: ' : 'Provision transfer: ') + pr.fromUrn + ' to ' + pr.toUrn))) : null,
-    item.note ? el('p', { class: 'note' }, item.note) : null);
+    item.note && !item.note.startsWith('Discovered from BAU establishment links:')
+      ? el('p', { class: 'note' }, item.note) : null);
 }
 
 function render() {
@@ -141,11 +137,7 @@ function render() {
     + (data.truncated ? '. The connected search stopped early because the family is very large.' : '');
   summary.hidden = false;
 
-  const shown = data.items.filter((i) => !hidden.has(patternOf(i)));
-  if (shown.length === 0) {
-    showMessage('No reorganisations found', 'All matching reorganisations are hidden by the pattern filters above.');
-    return;
-  }
+  const shown = data.items;
 
   const yearOf = (i) => (i.date ? Number(i.date.slice(0, 4)) : 'undated');
   const rows = [];
@@ -178,15 +170,14 @@ function render() {
   timeline.hidden = false;
 }
 
-async function load() {
-  const urn = input.value.trim();
-  clearButton.hidden = urn === '';
+async function load(urn = input.value.trim()) {
+  const mine = ++requestNumber;
+  clearButton.hidden = input.value.trim() === '';
   const url = new URL(window.location.href);
   if (urn) url.searchParams.set('urn', urn); else url.searchParams.delete('urn');
   window.history.replaceState(null, '', url);
   if (!urn) { data = null; render(); return; }
 
-  const mine = ++requestNumber;
   try {
     const response = await fetch('/api/timeline?urn=' + encodeURIComponent(urn) + '&connected=' + connectedBox.checked);
     const body = await response.json();
@@ -201,13 +192,18 @@ async function load() {
 
 input.addEventListener('input', () => {
   input.value = input.value.replace(/[^0-9]/g, '');
-  clearTimeout(debounce);
-  debounce = setTimeout(load, 300);
+  clearButton.hidden = input.value === '';
 });
-document.getElementById('search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(debounce); load(); });
+// Search only through Show; Enter in the text box must not implicitly submit.
+input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+document.getElementById('search').addEventListener('submit', (e) => e.preventDefault());
+document.getElementById('show').addEventListener('click', () => load());
 clearButton.addEventListener('click', () => { input.value = ''; load(); input.focus(); });
-connectedBox.addEventListener('change', load);
+connectedBox.addEventListener('change', () => {
+  // Refresh the displayed establishment, without submitting an edited URN.
+  if (data?.found) load(String(data.urn));
+});
 
-renderChips();
 input.value = (new URLSearchParams(window.location.search).get('urn') || '').replace(/[^0-9]/g, '');
-load();
+clearButton.hidden = input.value === '';
+render();

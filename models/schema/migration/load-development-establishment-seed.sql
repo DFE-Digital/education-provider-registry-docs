@@ -101,7 +101,7 @@ BEGIN
         GROUP BY batch_number ORDER BY batch_number
     LOOP
         accepted:=pg_temp.load_development_establishments(batch.urns,'__RUN_ID__'::uuid,'__LOAD_SQL__');
-        TRUNCATE source_establishment_fixture,source_main_site_fixture;
+        TRUNCATE source_establishment_fixture,source_main_site_fixture,source_geography_fixture,source_establishment_identity;
         attempted:=attempted+cardinality(batch.urns);
         loaded:=loaded+accepted;
         SELECT jsonb_agg(jsonb_build_object('urn',urn,'sqlstate',sqlstate,

@@ -38,7 +38,7 @@ The model is a logical projection of the current governance vocabulary and ontol
 | [Governance ontology](../../governance/governance-ontology.ttl) | Defines the structural distinction between governance participant, governance body, appointment, term, appointment basis, appointing body and the additional office-holder assignment (called a role assignment in the ontology). |
 | [Governance vocabulary](../../governance/governance-vocabulary.ttl) | Defines the preferred business terms. |
 | [Governance taxonomy](../../governance/governance-taxonomy.ttl) | Defines controlled values for appointment basis, role type and related classifications. |
-| [GovernorHub conceptual model](../../../../docs/transformation/data/modelling/people/governor-hub/conceptual-model.md) | Confirms that person, appointment, term and role must remain separate, and that an academy trust is distinct from its trust board. |
+| GovernorHub conceptual model | Confirms that person, appointment, term and role must remain separate, and that an academy trust is distinct from its trust board. |
 
 ## Logical Relationship Diagram
 

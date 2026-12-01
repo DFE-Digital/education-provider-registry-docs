@@ -1,7 +1,6 @@
 # Establishment reorganisation: logical model
 
 
-Physical implementation: the [establishment schema](../../schema/establishment/establishment-schema.sql) now defines these tables, with keys and single-row checks only. Rules that span several rows, such as pattern matching, lifecycle agreement and cycle detection, will be checked in validation or in the application. Target-owned reference seeds and isolated schema tests are included; source-backed case migration is still to do. See the [migration test-case catalogue](../../../../docs/transformation/data/modelling/reorganisation/reorganisation-migration-test-cases.md).
 
 We call this topic **establishment reorganisation**, the term DfE and councils already use for closures, mergers and splits. It describes something that happened in the world. It isn't an edit to an establishment record.
 
@@ -10,7 +9,7 @@ We call this topic **establishment reorganisation**, the term DfE and councils a
 | Concept | What it records | Entity |
 | --- | --- | --- |
 | **Reorganisation** | Something that happened, involving one or more establishments | `establishment_reorganisation` |
-| **Reorganisation pattern** | The shape of the reorganisation: replacement, absorption, split and so on | `reorganisation_pattern`, referenced by the reorganisation |
+| **Reorganisation pattern** | The shape of the reorganisation: succession, merge, split and so on | `reorganisation_pattern`, referenced by the reorganisation |
 | **Cause** | Why it happened, such as academy conversion | `reorganisation_cause`, referenced by the reorganisation |
 | **Participant** | One establishment taking part in a reorganisation | `reorganisation_participant` |
 | **Outcome** | Whether that participant closed, opened or carried on | `reorganisation_outcome`, referenced by the participant |
@@ -21,6 +20,7 @@ We call this topic **establishment reorganisation**, the term DfE and councils a
 The reorganisation says what happened. Participants, outcomes and effects say what it did to each establishment. Succession and provision transfer say where provision went.
 
 Ongoing associations, such as sixth-form partnerships, aren't reorganisations. They are outside this model. See [Ongoing associations](#ongoing-associations).
+
 
 ## ERD
 
@@ -120,7 +120,7 @@ What happened, when did it take effect, and why?
 | `reorganisation_pattern_id` | Yes | The shape of the reorganisation. It must agree with the participants and pairs. See [Pattern rules](#pattern-rules). |
 | `reorganisation_cause_id` | No | Why the reorganisation happened. Null means the cause isn't established. We never guess it from the pattern. |
 | `effective_date` | No | Date the reorganisation took effect. Null means it isn't established. It isn't automatically any participant's opening or closing date, or a source link date. |
-| `description` | No | Short readable summary for people reviewing the reorganisation, such as "Weald Junior absorbed into Weald Rise Primary". |
+| `description` | No | Short readable summary for people reviewing the reorganisation, such as "Weald Junior merged into Weald Rise Primary". |
 
 - A reorganisation has one or more participants.
 - A reorganisation is a historical fact. It has no end date and no current flag. A correction to a wrong reorganisation needs an audit trail. It isn't the reorganisation expiring.
@@ -128,19 +128,21 @@ What happened, when did it take effect, and why?
 
 ### Reorganisation pattern
 
+Pattern 1 is named **Succession**. The event is neutral; predecessor and successor describe the position of each establishment in its directed relationship. Merge, amalgamation and split can also contain succession pairs, but remain distinct event patterns.
+
 `reorganisation_pattern` is a closed list. Each value has an integer key and a unique name, like `academy_route`.
 
 Business-friendly pattern:
 
 ```text
-What shape did this reorganisation take: replacement, absorption, amalgamation, split or another pattern?
+What shape did this reorganisation take: succession, merge, amalgamation, split or another pattern?
 ```
 
 | Pattern | Meaning |
 | --- | --- |
-| Replacement | One establishment closes and a new one opens to replace it. |
-| Absorption | One or more establishments close and an existing establishment carries on and takes their provision. |
-| Amalgamation | Two or more establishments close and a new establishment opens in their place. |
+| Succession | One predecessor establishment closes and one new successor establishment opens. |
+| Merge | Provision is combined into one or more existing establishments that continue. Contributing establishments may close or continue; record each outcome and effect separately. |
+| Amalgamation | One or more predecessor establishments close and combine into one new or continuing successor. |
 | Split | One establishment closes and its provision goes to two or more others, new or existing. |
 | Spin-out | One establishment carries on and one or more new establishments are created from part of it. |
 | Transfer between continuing establishments | Provision moves between establishments that all carry on, and none is created. |
@@ -150,6 +152,8 @@ What shape did this reorganisation take: replacement, absorption, amalgamation, 
 
 A change affecting only one establishment belongs in its dated attribute history. It does not create a reorganisation. Effects record changes that accompany a reorganisation between establishments.
 
+Explicit BAU amalgamation codes (`2K`, `6.1`, `6.2`) select pattern 3 ahead of topology-based inference. An existing successor can Continue in an Amalgamation. Generic-link classifications remain inferred, and conflicting source assertions require review. See the source-first classification decision.
+
 ### Pattern rules
 
 The pattern is stored because it is the classification people search for and review. It must also agree with the reorganisation's participants and pairs. A mismatch means the pattern or the participants are wrong, and the reorganisation is held for review.
@@ -158,9 +162,9 @@ In these rules, a **giver** is a participant that is the predecessor or origin i
 
 | Pattern | Givers | Receivers | Pairs |
 | --- | --- | --- | --- |
-| Replacement | Exactly one, closed | Exactly one, opened | One succession |
-| Absorption | One or more, all closed | Exactly one, continued | Succession only |
-| Amalgamation | Two or more, all closed | Exactly one, opened | Succession only |
+| Succession | Exactly one, closed | Exactly one, opened | One succession |
+| Merge | One or more; Closed or Continued | One or more, all Continued | Succession from closed givers; independently evidenced provision transfers from continuing givers |
+| Amalgamation | One or more, all closed | Exactly one, opened or continued | Succession only |
 | Split | Exactly one, closed | Two or more, opened or continued | Succession only |
 | Spin-out | Exactly one, continued | One or more, all opened | Provision transfer only |
 | Transfer between continuing establishments | One or more, all continued | One or more, all continued | Provision transfer only |
@@ -168,7 +172,7 @@ In these rules, a **giver** is a participant that is the predecessor or origin i
 
 Every reorganisation involves at least two distinct establishments, and every participant appears in a succession or provision-transfer pair within that event.
 
-A reorganisation with only one succession pair still needs its pattern. Teign is a replacement. Joseph Priestley into Leeds City College is an absorption.
+A reorganisation with only one succession pair still needs its pattern. Teign is a succession. Joseph Priestley into Leeds City College is an amalgamation, recorded by BAU code `2K`, with a Continued successor.
 
 ### Reorganisation cause
 
@@ -208,7 +212,7 @@ and did each one close, open or carry on?
 | `reorganisation_outcome_id` | Yes | What happened to this establishment's identity in the reorganisation. |
 
 - An establishment appears at most once in a reorganisation. The pair of reorganisation and establishment is unique.
-- An establishment can take part in many reorganisations over time. A school can absorb another in 2009 and be split in 2014.
+- An establishment can take part in many reorganisations over time. A school ca merge with another in 2009 and be split in 2014.
 - We don't store a role such as "giver". The pairs already show who gave and who received, and one participant can do both.
 
 ### Reorganisation outcome
@@ -273,11 +277,11 @@ What kind of change occurred: for example, did the age range change or capacity 
 | Nursery removed | Archived `1E` |
 | Religious character changed | Archived `1H`, `2H` |
 
-One effect type replaces each combined BAU label. `2Q` "Merged - expansion in school capacity and changer in age range" becomes an absorption reorganisation with two effects on the receiving school.
+One effect type replaces each combined BAU label. `2Q` "Merged - expansion in school capacity and changer in age range" becomes a merge reorganisation with two effects on the receiving school.
 
 ## Establishment succession
 
-`establishment_succession` records that provision moved from an establishment that closed. The [succession creation rules](../../../../docs/transformation/data/modelling/reorganisation/establishment-succession-creation-rules.md) still apply in full.
+`establishment_succession` records that provision moved from an establishment that closed. The succession creation rules still apply in full.
 
 Business-friendly pattern:
 
@@ -343,19 +347,19 @@ Sixth-form partnerships and children's centre links aren't reorganisations, so t
 
 ## Examples
 
-**Teign: replacement caused by academy conversion**
+**Teign: succession caused by academy conversion**
 
 | Entity | Values |
 | --- | --- |
-| Reorganisation | Pattern Replacement; cause Academy conversion; effective date to be agreed |
+| Reorganisation | Pattern Succession; cause Academy conversion; effective date to be agreed |
 | Participants | 113557 Teign School, Closed; 136494 Teign School, Opened |
 | Succession | 113557 → 136494 |
 
-**Weald: absorption with two effects**
+**Weald: merge with two effects**
 
 | Entity | Values |
 | --- | --- |
-| Reorganisation | Pattern Absorption; effective date 1 April 2015, to be confirmed |
+| Reorganisation | Pattern Merge; effective date 1 April 2015, to be confirmed |
 | Participants | 102200 Weald Junior School, Closed; 102215 Weald Rise Primary School, Continued |
 | Effects | Weald Rise: Capacity increased; Age range changed |
 | Succession | 102200 → 102215 |
@@ -376,17 +380,17 @@ Sixth-form partnerships and children's centre links aren't reorganisations, so t
 | Participants | 137077 Rosedale College, Continued; 141561 Rosedale Primary School, Opened |
 | Provision transfer | 137077 → 141561 |
 
-**Sedbergh: complex reorganisation**
+**Sedbergh: Merge into continuing establishments**
 
 | Entity | Values |
 | --- | --- |
-| Reorganisation | Pattern Complex reorganisation; effective date to be agreed |
+| Reorganisation | Pattern Merge (ID 2); effective date to be agreed. |
 | Participants | 121739 Sedbergh Junior School, Closed; 112445 Casterton Sedbergh Preparatory, Continued; 112451 Sedbergh School, Continued |
 | Effects | Casterton: Age range changed. Sedbergh School: Capacity increased. |
 | Succession | 121739 → 112445; 121739 → 112451 |
-| Provision transfer | 112451 → 112445; 112445 → 112451, if review confirms the two schools exchanged provision |
+| Provision transfer | Record only if separate evidence establishes a transfer and its direction between the continuing schools. |
 
-If review finds the two continuing schools didn't exchange provision, there are no transfers, and the pattern becomes Split.
+The event remains Merge whether or not a transfer between the continuing receivers is established. Age-range and capacity effects do not establish such a transfer.
 
 These six BAU links become one reorganisation, three participants, two effects and up to four pairs.
 

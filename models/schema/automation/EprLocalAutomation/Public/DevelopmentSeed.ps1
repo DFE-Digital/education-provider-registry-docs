@@ -5,13 +5,14 @@ function Import-DevelopmentEstablishmentSeed {
           [Parameter(Mandatory)][string]$WorkingDirectory,
           [int[]]$Urn=@(),[ValidateRange(1,10000)][int]$BatchSize=1000,
           [guid]$MigrationRunId=[guid]::Empty,
-          [string]$KnownBadFile=(Get-SchemaPath 'seed/known-bad-establishments.json'))
+          [string]$KnownBadFile=(Get-SchemaPath 'seed/known-bad-establishments.json'),[switch]$RetryExcluded)
     foreach ($selectedUrn in $Urn) {
         if ($selectedUrn -lt 1 -or $selectedUrn -gt 999999) { throw "Selected URN is outside the valid range: $selectedUrn" }
     }
     if ($MigrationRunId -eq [guid]::Empty) {throw 'The entry point must supply the development migration run.'}
     $known=@(Read-KnownBadEstablishments -Path $KnownBadFile)
     $ignored=@($known | Where-Object {$_.source_database -eq $Source.Database} | ForEach-Object {[int]$_.urn} | Sort-Object -Unique)
+    if($RetryExcluded){$ignored=@()}
     $variables=@{URN='NULL';SELECTED_URNS=($Urn -join ',');EXCLUDED_URNS=($ignored -join ',')}
     $connection=$null; $command=$null; $reader=$null
     try {
@@ -58,5 +59,11 @@ function Import-DevelopmentEstablishmentSeed {
         elseif ($line.Trim()) {Write-Host $line}
     }
     Invoke-Psql -Target $Target -File $path -Quiet -OnOutputLine $onLine -FailureMessage 'Development establishment seed failed'
+    if($RetryExcluded){
+        $loaded=ConvertFrom-Json (Invoke-Psql -Target $Target -Output Scalar -Command "SELECT coalesce(json_agg(urn),'[]'::json) FROM establishment.establishment;" -FailureMessage 'Loaded URN accounting failed')
+        $loadedSet=[Collections.Generic.HashSet[int]]::new()
+        foreach($loadedUrn in $loaded){[void]$loadedSet.Add([int]$loadedUrn)}
+        Save-KnownBadEstablishments -Path $KnownBadFile -Entries @($cacheState.Entries | Where-Object {$_.source_database -ne $Source.Database -or -not $loadedSet.Contains([int]$_.urn)})
+    }
     return (ConvertFrom-Json (Invoke-Psql -Target $Target -Output Scalar -Command "SELECT notes FROM migration.migration_run WHERE migration_run_id='$MigrationRunId';" -FailureMessage 'Dev seed summary failed'))
 }

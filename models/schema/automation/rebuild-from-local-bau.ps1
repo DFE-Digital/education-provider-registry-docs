@@ -24,7 +24,9 @@ param(
     [string]$GovernancePassword = $env:PGPASSWORD,
     [ValidateRange(1,999999)][int]$Urn,
     [string]$FixtureDirectory = [IO.Path]::GetTempPath(),
-    [switch]$KeepFixture
+    [switch]$KeepFixture,
+    [switch]$SkipReplication,
+    [switch]$RetryExcluded
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Establishment -and -not $Governance) {
@@ -39,18 +41,32 @@ $common = @{
     SqlServer=$SqlServer; SourceDatabase=$SourceDatabase; SqlUser=$SqlUser
     SqlPassword=$source.SqlPassword; UseWindowsAuthentication=$UseWindowsAuthentication
     PostgresHost=$PostgresHost; PostgresUser=$PostgresUser
-    FixtureDirectory=$FixtureDirectory; KeepFixture=$KeepFixture
+    FixtureDirectory=$FixtureDirectory; KeepFixture=$KeepFixture; SkipReplication=$true
 }
 if ($PSBoundParameters.ContainsKey('Urn')) { $common.Urn = $Urn }
 
+$replication=$null
+try {
+    $replicationTarget=$null
+    if($Establishment -and $EstablishmentPort -eq 5433 -and $EstablishmentDatabase -eq 'establishment'){
+        $replicationTarget=New-PostgresTarget -PostgresHost $PostgresHost -Port $EstablishmentPort -Database $EstablishmentDatabase -User $PostgresUser
+    }elseif($Governance -and $GovernancePort -eq 5433 -and $GovernanceDatabase -eq 'governance'){
+        $replicationTarget=New-PostgresTarget -PostgresHost $PostgresHost -Port $GovernancePort -Database $GovernanceDatabase -User $PostgresUser
+    }
+    if($replicationTarget){$replication=Start-LocalReplicationRefresh -Target $replicationTarget -SkipReplication:$SkipReplication}
 if ($Establishment) {
     Write-Host '==> Establishment migration'
     & (Join-Path $PSScriptRoot 'rebuild-establishment-from-local-bau.ps1') @common `
-        -PostgresPort $EstablishmentPort -PostgresDatabase $EstablishmentDatabase -PostgresPassword $EstablishmentPassword
+        -PostgresPort $EstablishmentPort -PostgresDatabase $EstablishmentDatabase -PostgresPassword $EstablishmentPassword -RetryExcluded:$RetryExcluded
 }
 
 if ($Governance) {
     Write-Host '==> Governance migration'
     & (Join-Path $PSScriptRoot 'rebuild-governance-from-local-bau.ps1') @common `
         -PostgresPort $GovernancePort -PostgresDatabase $GovernanceDatabase -PostgresPassword $GovernancePassword
+}
+    Complete-LocalReplicationRefresh -Context $replication
+}catch{
+    if($replication.Enabled){Write-Warning 'Migration or replication recovery failed. Subscriptions may remain paused; correct the failure before rerunning local replication recovery.'}
+    throw
 }

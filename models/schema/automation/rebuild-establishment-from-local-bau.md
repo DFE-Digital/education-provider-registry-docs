@@ -1,5 +1,7 @@
 # Seed establishments from local BAU
 
+Full and selected runs now use source-driven reorganisation discovery. The case catalogue is for regression tests; only the three accepted transfer assumptions remain explicit overrides. Use `-RetryExcluded` to retry cached core failures. The older case-specific implementation notes below describe the development history.
+
 This command creates a development dataset in the disposable local PostgreSQL
 target. It loads core establishment records and their geography, contact,
 lifecycle, main site, measures and provision tables, then a lossy development
@@ -57,8 +59,8 @@ lifecycle dates against the target before writing the event in one transaction.
 
 | Case | Pattern | Participants | Succession pairs |
 | --- | --- | --- | --- |
-| R01 | Replacement | 2 | 1 |
-| R02 | Absorption | 2 | 1 |
+| R01 | Succession | 2 | 1 |
+| R02 | Amalgamation | 2 | 1 |
 | R03 | Amalgamation | 4 | 3 |
 | R04 | Split | 3 | 2 |
 | Total | 4 events | 11 | 7 |
@@ -87,6 +89,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-re
 The command recreates the disposable target schemas, loads reference dictionaries
 and geography, then extracts establishment rows once. PostgreSQL stages the raw
 values and attempts batches of 1,000 establishments by default.
+
+The ten source-owned reference maps are built once per migration connection and
+retained across batch commits and retries. Dictionaries must remain fixed during
+that run. Each batch resolves geography IDs once for validation and insertion,
+then resolves establishment IDs once for its child-table writes. These temporary
+batch caches roll back with failed attempts and are cleared before the next batch.
+Missing-reference, exclusion, geography and model-constraint checks still apply.
+
+On 30 November 2026, an isolated comparison of 10,000 source rows plus six
+controlled cases took 20.659 seconds with the previous loader and 18.436 seconds
+with these caches (about 11% faster). Both produced identical field-level data
+across 74,462 related rows and the same seven rejections, including four deliberate
+failures. Test writes rolled back. These sample timings are not a prediction for
+the full migration, relationship phases or replication recovery.
 
 The entry point creates one shared migration run for core and relationship
 phases and completes it once at the end. The final summary separates eligible
@@ -192,3 +208,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-re
 R06 and R07 are assumed to be distinct events. Their opposite transfer directions are allocated separately; the same directed transfer is not counted in both events. Event dates remain unset. Source link dates validate lifecycle context but are not asserted as event dates. Assumption status, acceptance date, rationale and source observations are retained under `reorganisations` in `migration.migration_run.notes`.
 
 The local migration into `127.0.0.1:5433/establishment` completed successfully: **7 events, 18 participants, 9 succession pairs, 3 provision transfers and 2 effects**. All seven patterns are represented, with no core or relationship rejections. Isolated repeat-import tests also pass for all seven cases.
+
+## Additional Rosedale conversion case R08
+
+27 November 2026: added and migrated Succession / Academy conversion **102446 Rosedale College to 137077 Rosedale College**. BAU reciprocal links 11631/11632 use types 1/2; the predecessor closed on 31 July 2011 and the academy opened on 1 August 2011. The event date remains unset. This adds a second Succession example, keeping seven patterns across eight cases. The omission arose because linked-establishment selection expands core rows, while event creation remains restricted to the case catalogue; R05 previously covered only the later primary spin-out.
+
+The event was loaded additively into the existing transactional dataset and verified in the read projection through logical replication. No schema reset or app startup was needed. Expected catalogue totals are now eight events, twenty participants, ten succession pairs, three transfers and two effects. Repeat-import tests pass for all eight cases.
+
+## Automatic local replication recovery
+
+When targeting the configured transactional databases on port 5433 (`establishment` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local databases are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
+
+This uses the local recovery runbook. It does not start the timeline app.

@@ -1,4 +1,4 @@
-﻿@prefix est:     <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
+@prefix est:     <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
 @prefix esto:    <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/ontology/> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
@@ -429,7 +429,7 @@ est:ReorganisationPatternMatchShape
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:prefixes <https://dfe-digital.github.io/education-provider-registry-docs/shapes/data-quality/> ;
-        sh:message "This reorganisation is recorded as a replacement, but it does not have one establishment that closed and one that opened, linked by a succession."@en ;
+        sh:message "This reorganisation is recorded as a succession, but it does not have one establishment that closed and one that opened, linked by a succession."@en ;
         sh:select """
             SELECT $this WHERE {
                 $this esto:hasReorganisationPattern est:ReplacementPattern .
@@ -445,14 +445,12 @@ est:ReorganisationPatternMatchShape
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:prefixes <https://dfe-digital.github.io/education-provider-registry-docs/shapes/data-quality/> ;
-        sh:message "This reorganisation is recorded as an absorption, but it does not have successions only, from establishments that closed into one existing establishment that carried on."@en ;
+        sh:message "Merge requires one or more continuing receivers; participant outcomes and effects are separate."@en ;
         sh:select """
             SELECT $this WHERE {
-                $this esto:hasReorganisationPattern est:AbsorptionPattern .
+                $this esto:hasReorganisationPattern est:MergePattern .
                 FILTER (
-                    EXISTS { $this esto:resultsInProvisionTransfer ?anyTransfer }
-                    || EXISTS { { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver1 } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver1 } } { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver2 } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver2 } } FILTER (?receiver1 != ?receiver2) }
-                    || EXISTS { { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver } } FILTER NOT EXISTS { $this esto:hasReorganisationParticipation ?rp . ?rp esto:hasParticipant ?receiver ; esto:hasReorganisationOutcome est:ContinuedThroughReorganisation . } }
+                    EXISTS { { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver } } FILTER NOT EXISTS { $this esto:hasReorganisationParticipation ?rp . ?rp esto:hasParticipant ?receiver ; esto:hasReorganisationOutcome est:ContinuedThroughReorganisation . } }
                 )
             }
         """ ;
@@ -460,15 +458,15 @@ est:ReorganisationPatternMatchShape
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:prefixes <https://dfe-digital.github.io/education-provider-registry-docs/shapes/data-quality/> ;
-        sh:message "This reorganisation is recorded as an amalgamation, but it does not have successions only, from two or more establishments that closed into one that opened."@en ;
+        sh:message "This reorganisation is recorded as an amalgamation, but it does not have successions only, from one or more closed predecessors into one Opened or Continued successor."@en ;
         sh:select """
             SELECT $this WHERE {
                 $this esto:hasReorganisationPattern est:AmalgamationPattern .
                 FILTER (
                     EXISTS { $this esto:resultsInProvisionTransfer ?anyTransfer }
-                    || !EXISTS { { { $this esto:resultsInSuccession/esto:hasPredecessorEstablishment ?giver1 } UNION { $this esto:resultsInProvisionTransfer/esto:hasOriginEstablishment ?giver1 } } { { $this esto:resultsInSuccession/esto:hasPredecessorEstablishment ?giver2 } UNION { $this esto:resultsInProvisionTransfer/esto:hasOriginEstablishment ?giver2 } } FILTER (?giver1 != ?giver2) }
+                    || !EXISTS { $this esto:resultsInSuccession ?anySuccession }
                     || EXISTS { { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver1 } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver1 } } { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver2 } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver2 } } FILTER (?receiver1 != ?receiver2) }
-                    || EXISTS { { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver } } FILTER NOT EXISTS { $this esto:hasReorganisationParticipation ?rp . ?rp esto:hasParticipant ?receiver ; esto:hasReorganisationOutcome est:OpenedInReorganisation . } }
+                    || EXISTS { { { $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver } UNION { $this esto:resultsInProvisionTransfer/esto:hasRecipientEstablishment ?receiver } } FILTER NOT EXISTS { $this esto:hasReorganisationParticipation ?rp . ?rp esto:hasParticipant ?receiver ; esto:hasReorganisationOutcome ?receiverOutcome . VALUES ?receiverOutcome { est:OpenedInReorganisation est:ContinuedThroughReorganisation } } }
                 )
             }
         """ ;

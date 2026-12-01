@@ -1,4 +1,4 @@
-﻿@prefix est:     <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
+@prefix est:     <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
 @prefix esto:    <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/ontology/> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
@@ -595,7 +595,7 @@ est:NonMaintainedSpecialSchoolShape
 est:CityTechnologyCollegeShape
     a sh:NodeShape ;
     rdfs:label "City technology college shape"@en ;
-    rdfs:comment "Rules for city technology colleges, checked against the real GIAS extract (open, n=3 - a small population, kept as its own shape rather than merged with est:OtherIndependentSchoolShape because Section 41 approval and inspectorate name diverge completely between the two types: CTCs show 100% 'Not applicable'/blank, other independent schools show 100% real values). Previously merged into est:MaintainedNurserySchoolShape by mistake, along with est:OtherIndependentSchoolShape's rules, under wrongly-labelled 'Independent schools' properties; split out here. The prior comment claiming CTCs show a diocese association was checked and found false in the current extract (all 3 open CTCs show 'Not applicable')."@en ;
+    rdfs:comment "Rules for city technology colleges, checked against the real GIAS extract (open, n=3 - a small population, kept as its own shape rather tha merged with est:OtherIndependentSchoolShape because Section 41 approval and inspectorate name diverge completely between the two types: CTCs show 100% 'Not applicable'/blank, other independent schools show 100% real values). Previously merged into est:MaintainedNurserySchoolShape by mistake, along with est:OtherIndependentSchoolShape's rules, under wrongly-labelled 'Independent schools' properties; split out here. The prior comment claiming CTCs show a diocese association was checked and found false in the current extract (all 3 open CTCs show 'Not applicable')."@en ;
     sh:targetClass est:CityTechnologyCollege ;
 
     sh:property [
@@ -3148,9 +3148,9 @@ est:EstablishmentReorganisationShape
         sh:path esto:hasReorganisationPattern ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:in ( est:ReplacementPattern est:AbsorptionPattern est:AmalgamationPattern est:SplitPattern est:SpinOutPattern est:TransferBetweenContinuingEstablishmentsPattern est:ComplexReorganisationPattern ) ;
+        sh:in ( est:ReplacementPattern est:MergePattern est:AmalgamationPattern est:SplitPattern est:SpinOutPattern est:TransferBetweenContinuingEstablishmentsPattern est:ComplexReorganisationPattern ) ;
         sh:name "Reorganisation pattern"@en ;
-        sh:message "A reorganisation must have exactly one pattern: replacement, absorption, amalgamation, split, spin-out, transfer between continuing establishments or complex reorganisation."@en ;
+        sh:message "A reorganisation must have exactly one pattern: replacement, merge, amalgamation, split, spin-out, transfer between continuing establishments or complex reorganisation."@en ;
     ] ;
 
     sh:property [

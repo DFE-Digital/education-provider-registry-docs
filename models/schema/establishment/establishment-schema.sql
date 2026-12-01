@@ -771,7 +771,7 @@ CREATE TABLE establishment.reorganisation_pattern (
     reorganisation_pattern_id integer PRIMARY KEY,
     name text NOT NULL UNIQUE,
     CHECK ((reorganisation_pattern_id,name) IN (
-        (1,'Replacement'),(2,'Absorption'),(3,'Amalgamation'),(4,'Split'),
+        (1,'Succession'),(2,'Merge'),(3,'Amalgamation'),(4,'Split'),
         (5,'Spin-out'),(6,'Transfer between continuing establishments'),
         (7,'Complex reorganisation')))
 );

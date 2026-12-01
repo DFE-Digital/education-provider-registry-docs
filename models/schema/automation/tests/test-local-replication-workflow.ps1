@@ -1,0 +1,74 @@
+$ErrorActionPreference='Stop'
+$schema=Split-Path (Split-Path $PSScriptRoot)
+Import-Module (Join-Path $schema 'automation/EprLocalAutomation/EprLocalAutomation.psm1') -Force
+$module=Get-Module EprLocalAutomation
+& $module {
+    $script:ReplicationTestCalls=[Collections.Generic.List[string]]::new()
+    $script:ReplicationTestFailure=$false
+    function script:Invoke-Psql {
+        param($Target,$Output,$Command,$FailureMessage,[switch]$Quiet)
+        [void]$script:ReplicationTestCalls.Add($Command)
+        if($script:ReplicationTestFailure){throw 'Simulated unavailable read server'}
+        if($Output -eq 'Scalar'){return "establishment_subscription`ngovernance_subscription"}
+    }
+    function script:Invoke-LocalReplicationRecoveryScript {
+        param($Path)
+        [void]$script:ReplicationTestCalls.Add('recover-all-tables')
+    }
+}
+$target=New-PostgresTarget -Port 5433 -Database establishment
+$context=Start-LocalReplicationRefresh -Target $target
+Complete-LocalReplicationRefresh -Context $context
+$calls=& $module {$script:ReplicationTestCalls.ToArray()}
+if($calls.Count -ne 4 -or $calls[1] -notlike '*establishment_subscription DISABLE*' -or $calls[2] -notlike '*governance_subscription DISABLE*' -or $calls[3] -ne 'recover-all-tables'){throw 'Incorrect pause/recovery sequence'}
+& $module {$script:ReplicationTestCalls.Clear()}
+Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target $target -SkipReplication)
+Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target (New-PostgresTarget))
+if((& $module {$script:ReplicationTestCalls.Count}) -ne 0){throw 'Opt-out/legacy targets must not touch replication'}
+& $module {$script:ReplicationTestFailure=$true}
+$failed=$false
+try {$null=Start-LocalReplicationRefresh -Target $target}catch{$failed=$true}
+if(-not $failed -or (& $module {$script:ReplicationTestCalls.Count}) -ne 1){throw 'Unavailable read server did not stop before mutation'}
+
+# Exercise the actual combined wrapper with harmless stub child loaders.
+$sandbox=Join-Path ([IO.Path]::GetTempPath()) ('epr-replication-workflow-'+[guid]::NewGuid().ToString('N'))
+[void](New-Item -ItemType Directory -Path (Join-Path $sandbox 'EprLocalAutomation') -Force)
+$previousLog=$env:EPR_REPLICATION_WORKFLOW_LOG
+$previousFailure=$env:EPR_REPLICATION_WORKFLOW_FAILURE
+try {
+    Copy-Item -LiteralPath (Join-Path $schema 'automation/rebuild-from-local-bau.ps1') -Destination $sandbox
+    $stub=@'
+function New-BauSource {param($SqlServer,$Database,$SqlUser,$SqlPassword,$UseWindowsAuthentication) @{SqlPassword=$null}}
+function New-PostgresTarget {param($PostgresHost,$Port,$Database,$User) @{Port=$Port;Database=$Database;User=$User}}
+function Start-LocalReplicationRefresh {param($Target,$SkipReplication) Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG pause; @{Enabled=$true}}
+function Complete-LocalReplicationRefresh {param($Context) Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG recover}
+Export-ModuleMember -Function *
+'@
+    [IO.File]::WriteAllText((Join-Path $sandbox 'EprLocalAutomation/EprLocalAutomation.psm1'),$stub)
+    foreach($domain in @('establishment','governance')){
+        $child=@'
+param($SqlServer,$SourceDatabase,$SqlUser,$SqlPassword,$UseWindowsAuthentication,$PostgresHost,$PostgresUser,$FixtureDirectory,$KeepFixture,$PostgresPort,$PostgresDatabase,$PostgresPassword,[switch]$SkipReplication,[switch]$RetryExcluded)
+if(-not $SkipReplication){throw 'Child must defer recovery to the combined wrapper'}
+Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG '__DOMAIN__'
+if($env:EPR_REPLICATION_WORKFLOW_FAILURE -eq '__DOMAIN__'){throw 'Simulated migration failure'}
+'@
+        [IO.File]::WriteAllText((Join-Path $sandbox ('rebuild-'+$domain+'-from-local-bau.ps1')),$child.Replace('__DOMAIN__',$domain))
+    }
+    $env:EPR_REPLICATION_WORKFLOW_LOG=Join-Path $sandbox 'sequence.txt'
+    $env:EPR_REPLICATION_WORKFLOW_FAILURE=''
+    & (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -Establishment -Governance -EstablishmentDatabase establishment -GovernanceDatabase governance -GovernancePort 5433
+    if(((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne 'pause,establishment,governance,recover'){throw 'Combined recovery was not exactly once after both loads'}
+    Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
+    $env:EPR_REPLICATION_WORKFLOW_FAILURE='governance'
+    $failed=$false
+    try {& (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -Establishment -Governance -EstablishmentDatabase establishment -GovernanceDatabase governance -GovernancePort 5433}catch{$failed=$true}
+    if(-not $failed -or ((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne 'pause,establishment,governance'){throw 'Recovery ran after a failed combined load'}
+    'PASS: automatic pause/recovery, opt-out, legacy targets, preflight failure, combined recovery once, failed-load recovery skipped. No databases changed.'
+}finally{
+    $env:EPR_REPLICATION_WORKFLOW_LOG=$previousLog
+    $env:EPR_REPLICATION_WORKFLOW_FAILURE=$previousFailure
+    Get-ChildItem -LiteralPath (Join-Path $sandbox 'EprLocalAutomation') -File|ForEach-Object {Remove-Item -LiteralPath $_.FullName}
+    Remove-Item -LiteralPath (Join-Path $sandbox 'EprLocalAutomation')
+    Get-ChildItem -LiteralPath $sandbox -File|ForEach-Object {Remove-Item -LiteralPath $_.FullName}
+    Remove-Item -LiteralPath $sandbox
+}

@@ -59,7 +59,7 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
             if (!(bool)(await check.ExecuteScalarAsync(ct))!)
             {
                 throw new MissingSchemaException(
-                    "This database has no reorganisation tables. Rebuild it with the current establishment schema.");
+                    "The configured database has no reorganisation tables. Check that the app connects to read_projection and that the reorganisation tables are replicated.");
             }
         }
 
@@ -164,7 +164,7 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
                     : DeriveDate([p.ToOpenDate], [p.FromCloseDate]);
                 var v = via[(letter, p.Id)];
                 items.Add(new TimelineItem(letter + ":" + p.Id, kind, null, null,
-                    Titles.ForPair(kind, p.From.Name, p.To.Name), date, source,
+                    Titles.ForPair(kind, $"{p.From.Urn} {p.From.Name}", $"{p.To.Urn} {p.To.Name}", p.From.Urn == urn, p.To.Urn == urn), date, source,
                     v is null, ViaRef(v), list, [new ItemPair(kind, p.From.Urn, p.To.Urn)],
                     "Recorded as a pair, with no reorganisation."));
             }

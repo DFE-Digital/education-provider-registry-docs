@@ -1,4 +1,4 @@
-﻿@prefix est: <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
+@prefix est: <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -1254,20 +1254,20 @@ est:ReorganisationPattern
     skos:topConceptOf est:establishmentDetailsTaxonomy ;
     skos:prefLabel "Reorganisation pattern"@en ;
     skos:definition "The shape of an establishment reorganisation: how many establishments gave and received provision, and whether each closed, opened or carried on."@en ;
-    skos:narrower est:ReplacementPattern, est:AbsorptionPattern, est:AmalgamationPattern, est:SplitPattern, est:SpinOutPattern, est:TransferBetweenContinuingEstablishmentsPattern, est:ComplexReorganisationPattern ;
+    skos:narrower est:ReplacementPattern, est:MergePattern, est:AmalgamationPattern, est:SplitPattern, est:SpinOutPattern, est:TransferBetweenContinuingEstablishmentsPattern, est:ComplexReorganisationPattern ;
     est:status "Provisional"@en .
 
 est:ReplacementPattern
     a skos:Concept ;
     skos:inScheme est:establishmentDetailsTaxonomy ;
-    skos:prefLabel "Replacement"@en ;
+    skos:prefLabel "Succession"@en ;
     skos:broader est:ReorganisationPattern ;
     est:status "Provisional"@en .
 
-est:AbsorptionPattern
+est:MergePattern
     a skos:Concept ;
     skos:inScheme est:establishmentDetailsTaxonomy ;
-    skos:prefLabel "Absorption"@en ;
+    skos:prefLabel "Merge"@en ;
     skos:broader est:ReorganisationPattern ;
     est:status "Provisional"@en .
 

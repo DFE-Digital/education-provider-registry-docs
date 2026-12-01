@@ -37,28 +37,9 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM imported_reference_mapping) THEN
         RAISE EXCEPTION 'Load source-owned reference dictionaries before importing establishments';
     END IF;
-    FOR r IN SELECT * FROM (VALUES
-        ('admissions_policy','admissions_policy_id','source_admissions_policy_code',false),
-        ('boarding_provision','boarding_provision_id','source_boarding_provision_code',false),
-        ('nursery_provision','nursery_provision_id','source_nursery_provision_code',false),
-        ('sixth_form_provision','sixth_form_provision_id','source_sixth_form_provision_code',false),
-        ('specialist_provision_type','specialist_provision_type_id','source_specialist_provision_type_code',false),
-        ('further_education_type','further_education_type_id','source_further_education_type_code',true),
-        ('section_41_approval_status','section_41_approval_status_id','source_section_41_approval_status_code',true),
-        ('religious_character','religious_character_id','source_religious_character_code',true),
-        ('religious_ethos','religious_ethos_id','source_religious_ethos_code',true),
-        ('diocese','diocese_id','source_diocese_code',true)
-    ) v(reference_list,key_column,source_column,has_code) LOOP
-        -- Resolve each small dictionary once. JSON key lookup avoids a source
-        -- self-join and correlated dictionary scans for every establishment.
-        EXECUTE format('SELECT
-            coalesce(jsonb_object_agg(m.code,to_jsonb(t.%I)),''{}''::jsonb),
-            coalesce(jsonb_object_agg(m.code,true),''{}''::jsonb),
-            coalesce(jsonb_object_agg(m.code,true) FILTER (WHERE m.included AND t.%I IS NULL),''{}''::jsonb)
-            FROM imported_reference_mapping m
-            LEFT JOIN establishment.%I t ON t.code::text=m.code AND m.included
-            WHERE m.reference_list=$1',r.key_column,r.key_column,r.reference_list)
-            INTO resolved_map,known_map,missing_map USING r.reference_list;
+    FOR r IN SELECT * FROM establishment_reference_cache ORDER BY resolution_order LOOP
+        -- Reuse maps prepared before batching; retries reuse the same snapshot.
+        resolved_map:=r.resolved_map; known_map:=r.known_map; missing_map:=r.missing_map;
         EXECUTE format('SELECT EXISTS(SELECT 1 FROM source_establishment_fixture s
             WHERE nullif(btrim(s.%I),'''') IS NOT NULL AND NOT ($1 ? s.%I))',
             r.source_column,r.source_column) INTO invalid USING known_map;
@@ -68,9 +49,7 @@ BEGIN
                 INTO invalid USING missing_map;
             IF invalid THEN RAISE EXCEPTION 'Included source reference is missing from target: %',r.reference_list; END IF;
         END IF;
-        SELECT format_type(atttypid,atttypmod) INTO key_type
-        FROM pg_attribute WHERE attrelid='source_establishment_fixture'::regclass
-          AND attname=r.key_column AND NOT attisdropped;
+        key_type:=r.key_type;
         value_expression := format('(%L::jsonb ->> s.%I)::%s',resolved_map::text,r.source_column,key_type);
         IF assignments <> '' THEN
             assignments := assignments || ', ';
@@ -134,6 +113,33 @@ END $$;
 
 
 
+-- Resolve geography once for this attempt; failed attempts roll this back.
+INSERT INTO source_geography_fixture
+SELECT s.urn,
+       la.local_authority_area_id,
+       gor.government_office_region_id,
+       d.id,
+       w.id,
+       pc.id, l.id, m.id, ur.id
+FROM source_establishment_fixture AS s
+LEFT JOIN establishment.local_authority_area AS la
+  ON la.code = NULLIF(BTRIM(s.local_authority_code), '')::integer
+LEFT JOIN establishment.government_office_region AS gor
+  ON gor.code = NULLIF(BTRIM(s.government_office_region_code), '')
+LEFT JOIN establishment.district_administrative AS d
+  ON d.code = NULLIF(BTRIM(s.district_administrative_code), '')
+LEFT JOIN establishment.administrative_ward AS w
+  ON w.code = NULLIF(BTRIM(s.administrative_ward_code), '')
+LEFT JOIN establishment.parliamentary_constituency AS pc
+  ON pc.code = NULLIF(BTRIM(s.parliamentary_constituency_code), '')
+LEFT JOIN establishment.lsoa AS l
+  ON l.code = NULLIF(BTRIM(s.lsoa_code), '')
+LEFT JOIN establishment.msoa AS m
+  ON m.code = NULLIF(BTRIM(s.msoa_code), '')
+LEFT JOIN establishment.urban_rural AS ur
+  ON ur.code = NULLIF(BTRIM(s.urban_rural_code), '')
+
+;
 -- Geography reference data must be loaded before establishment geography. Do
 -- not silently turn a supplied BAU GOR code into a missing target relation.
 DO $$
@@ -141,54 +147,50 @@ BEGIN
     IF EXISTS (
         SELECT 1
         FROM source_establishment_fixture AS s
-        LEFT JOIN establishment.government_office_region AS gor
-          ON gor.code = NULLIF(BTRIM(s.government_office_region_code), '')
+        JOIN source_geography_fixture g ON g.urn=s.urn
         WHERE NULLIF(BTRIM(s.government_office_region_code), '') IS NOT NULL
           AND BTRIM(s.government_office_region_code) <> '0'
-          AND gor.government_office_region_id IS NULL
+          AND g.government_office_region_id IS NULL
     ) THEN
         RAISE EXCEPTION 'Establishment fixture contains a GOR code absent from establishment.government_office_region';
     END IF;
     IF EXISTS (
         SELECT 1
         FROM source_establishment_fixture AS s
-        LEFT JOIN establishment.district_administrative AS d
-          ON d.code = NULLIF(BTRIM(s.district_administrative_code), '')
+        JOIN source_geography_fixture g ON g.urn=s.urn
         WHERE NULLIF(BTRIM(s.district_administrative_code), '') IS NOT NULL
           AND BTRIM(s.district_administrative_code) <> '0'
-          AND d.id IS NULL
+          AND g.district_administrative_id IS NULL
     ) THEN
         RAISE EXCEPTION 'Establishment fixture contains a District Administrative code absent from establishment.district_administrative';
     END IF;
     IF EXISTS (
         SELECT 1
         FROM source_establishment_fixture AS s
-        LEFT JOIN establishment.administrative_ward AS w
-          ON w.code = NULLIF(BTRIM(s.administrative_ward_code), '')
+        JOIN source_geography_fixture g ON g.urn=s.urn
         WHERE NULLIF(BTRIM(s.administrative_ward_code), '') IS NOT NULL
           AND BTRIM(s.administrative_ward_code) <> '0'
-          AND w.id IS NULL
+          AND g.administrative_ward_id IS NULL
     ) THEN
         RAISE EXCEPTION 'Establishment fixture contains an Administrative Ward code absent from establishment.administrative_ward';
     END IF;
     IF EXISTS (
         SELECT 1
         FROM source_establishment_fixture AS s
-        LEFT JOIN establishment.parliamentary_constituency AS pc
-          ON pc.code = NULLIF(BTRIM(s.parliamentary_constituency_code), '')
+        JOIN source_geography_fixture g ON g.urn=s.urn
         WHERE NULLIF(BTRIM(s.parliamentary_constituency_code), '') IS NOT NULL
           AND BTRIM(s.parliamentary_constituency_code) <> '0'
-          AND pc.id IS NULL
+          AND g.parliamentary_constituency_id IS NULL
     ) THEN
         RAISE EXCEPTION 'Establishment fixture contains a Parliamentary Constituency code absent from establishment.parliamentary_constituency';
     END IF;
-    IF EXISTS (SELECT 1 FROM source_establishment_fixture AS s LEFT JOIN establishment.lsoa AS l ON l.code = NULLIF(BTRIM(s.lsoa_code), '') WHERE NULLIF(BTRIM(s.lsoa_code), '') IS NOT NULL AND BTRIM(s.lsoa_code) <> '0' AND l.id IS NULL) THEN
+    IF EXISTS (SELECT 1 FROM source_establishment_fixture AS s JOIN source_geography_fixture g ON g.urn=s.urn WHERE NULLIF(BTRIM(s.lsoa_code), '') IS NOT NULL AND BTRIM(s.lsoa_code) <> '0' AND g.lsoa_id IS NULL) THEN
         RAISE EXCEPTION 'Establishment fixture contains an LSOA code absent from establishment.lsoa';
     END IF;
-    IF EXISTS (SELECT 1 FROM source_establishment_fixture AS s LEFT JOIN establishment.msoa AS m ON m.code = NULLIF(BTRIM(s.msoa_code), '') WHERE NULLIF(BTRIM(s.msoa_code), '') IS NOT NULL AND BTRIM(s.msoa_code) <> '0' AND m.id IS NULL) THEN
+    IF EXISTS (SELECT 1 FROM source_establishment_fixture AS s JOIN source_geography_fixture g ON g.urn=s.urn WHERE NULLIF(BTRIM(s.msoa_code), '') IS NOT NULL AND BTRIM(s.msoa_code) <> '0' AND g.msoa_id IS NULL) THEN
         RAISE EXCEPTION 'Establishment fixture contains an MSOA code absent from establishment.msoa';
     END IF;
-    IF EXISTS (SELECT 1 FROM source_establishment_fixture AS s LEFT JOIN establishment.urban_rural AS ur ON ur.code = NULLIF(BTRIM(s.urban_rural_code), '') WHERE NULLIF(BTRIM(s.urban_rural_code), '') IS NOT NULL AND BTRIM(s.urban_rural_code) <> '0' AND ur.id IS NULL) THEN
+    IF EXISTS (SELECT 1 FROM source_establishment_fixture AS s JOIN source_geography_fixture g ON g.urn=s.urn WHERE NULLIF(BTRIM(s.urban_rural_code), '') IS NOT NULL AND BTRIM(s.urban_rural_code) <> '0' AND g.urban_rural_id IS NULL) THEN
         RAISE EXCEPTION 'Establishment fixture contains an urban/rural code absent from establishment.urban_rural';
     END IF;
 END;
@@ -243,12 +245,18 @@ ON CONFLICT (urn) DO UPDATE SET
     diocese_id = EXCLUDED.diocese_id,
     ofsted_link = EXCLUDED.ofsted_link;
 
+-- Resolve the generated/existing parent ID once for all owned substructures.
+INSERT INTO source_establishment_identity(urn,establishment_id)
+SELECT s.urn,e.establishment_id FROM source_establishment_fixture s
+JOIN establishment.establishment e ON e.urn=s.urn;
+ANALYZE source_establishment_identity;
+
 -- Geography is an optional owned substructure. A missing, blank or zero
 -- source local-authority code means that no local-authority relationship is
 -- recorded, rather than creating a sentinel authority record.
 DELETE FROM establishment.establishment_geography AS eg
 USING source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 WHERE eg.establishment_id = e.establishment_id;
 
 INSERT INTO establishment.establishment_geography (
@@ -257,29 +265,12 @@ INSERT INTO establishment.establishment_geography (
     parliamentary_constituency_id, lsoa_id, msoa_id, urban_rural_id
 )
 SELECT e.establishment_id,
-       la.local_authority_area_id,
-       gor.government_office_region_id,
-       d.id,
-       w.id,
-       pc.id, l.id, m.id, ur.id
+       g.local_authority_area_id,g.government_office_region_id,
+       g.district_administrative_id,g.administrative_ward_id,
+       g.parliamentary_constituency_id,g.lsoa_id,g.msoa_id,g.urban_rural_id
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
-LEFT JOIN establishment.local_authority_area AS la
-  ON la.code = NULLIF(BTRIM(s.local_authority_code), '')::integer
-LEFT JOIN establishment.government_office_region AS gor
-  ON gor.code = NULLIF(BTRIM(s.government_office_region_code), '')
-LEFT JOIN establishment.district_administrative AS d
-  ON d.code = NULLIF(BTRIM(s.district_administrative_code), '')
-LEFT JOIN establishment.administrative_ward AS w
-  ON w.code = NULLIF(BTRIM(s.administrative_ward_code), '')
-LEFT JOIN establishment.parliamentary_constituency AS pc
-  ON pc.code = NULLIF(BTRIM(s.parliamentary_constituency_code), '')
-LEFT JOIN establishment.lsoa AS l
-  ON l.code = NULLIF(BTRIM(s.lsoa_code), '')
-LEFT JOIN establishment.msoa AS m
-  ON m.code = NULLIF(BTRIM(s.msoa_code), '')
-LEFT JOIN establishment.urban_rural AS ur
-  ON ur.code = NULLIF(BTRIM(s.urban_rural_code), '')
+JOIN source_geography_fixture g ON g.urn=s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 WHERE (NULLIF(BTRIM(s.local_authority_code), '') IS NOT NULL
        AND NULLIF(BTRIM(s.local_authority_code), '')::integer <> 0)
    OR (NULLIF(BTRIM(s.government_office_region_code), '') IS NOT NULL
@@ -308,7 +299,7 @@ SELECT e.establishment_id,
        NULLIF(BTRIM(s.website), ''),
        NULLIF(BTRIM(s.telephone_number), '')
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 WHERE NULLIF(BTRIM(s.website), '') IS NOT NULL
    OR NULLIF(BTRIM(s.telephone_number), '') IS NOT NULL
 ON CONFLICT (establishment_id) DO UPDATE SET
@@ -327,7 +318,7 @@ SELECT e.establishment_id,
        s.reason_establishment_closed_id,
        s.last_changed_date
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 ON CONFLICT (establishment_id) DO UPDATE SET
     establishment_status_id = EXCLUDED.establishment_status_id,
     open_date = EXCLUDED.open_date,
@@ -349,7 +340,7 @@ SELECT e.establishment_id,
        s.address_postcode,
        s.address_uprn
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 LEFT JOIN establishment.establishment_to_site AS ets
   ON ets.establishment_id=e.establishment_id AND ets.is_main_site
 LEFT JOIN establishment.site AS ms ON ms.site_id=ets.site_id;
@@ -395,7 +386,7 @@ INSERT INTO establishment.capacity_and_pupil_measures (
 SELECT e.establishment_id, s.school_capacity, s.pupil_count,
        s.free_school_meal_measure, s.census_date
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 WHERE s.school_capacity IS NOT NULL OR s.pupil_count IS NOT NULL OR s.free_school_meal_measure IS NOT NULL
 ON CONFLICT (establishment_id) DO UPDATE SET
     school_capacity = EXCLUDED.school_capacity,
@@ -415,7 +406,7 @@ SELECT e.establishment_id,
        s.sixth_form_provision_id,
        s.has_special_classes
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 ON CONFLICT (establishment_id) DO UPDATE SET
     gender_of_entry_type_id = EXCLUDED.gender_of_entry_type_id,
     admissions_policy_id = EXCLUDED.admissions_policy_id,
@@ -430,7 +421,7 @@ INSERT INTO establishment.statutory_age_range (
 SELECT eap.education_admissions_and_provision_id,
        s.lower_statutory_age, s.upper_statutory_age
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 JOIN establishment.education_admissions_and_provision AS eap
   ON eap.establishment_id = e.establishment_id
 WHERE s.lower_statutory_age IS NOT NULL OR s.upper_statutory_age IS NOT NULL
@@ -444,11 +435,11 @@ ON CONFLICT (education_admissions_and_provision_id) DO UPDATE SET
 UPDATE establishment.specialist_provision sp
 SET specialist_provision_type_id=s.specialist_provision_type_id
 FROM source_establishment_fixture s
-JOIN establishment.establishment e ON e.urn=s.urn
+JOIN source_establishment_identity e ON e.urn=s.urn
 WHERE sp.establishment_id=e.establishment_id;
 
 DELETE FROM establishment.resourced_provision r
-USING establishment.specialist_provision sp, establishment.establishment e,
+USING establishment.specialist_provision sp, source_establishment_identity e,
       source_establishment_fixture s
 WHERE r.specialist_provision_id=sp.specialist_provision_id
   AND sp.establishment_id=e.establishment_id AND e.urn=s.urn
@@ -457,7 +448,7 @@ WHERE r.specialist_provision_id=sp.specialist_provision_id
        OR (s.resourced_provision_capacity IS NULL AND s.resourced_provision_pupil_count IS NULL));
 
 DELETE FROM establishment.sen_unit_provision u
-USING establishment.specialist_provision sp, establishment.establishment e,
+USING establishment.specialist_provision sp, source_establishment_identity e,
       source_establishment_fixture s
 WHERE u.specialist_provision_id=sp.specialist_provision_id
   AND sp.establishment_id=e.establishment_id AND e.urn=s.urn
@@ -468,14 +459,14 @@ WHERE u.specialist_provision_id=sp.specialist_provision_id
 INSERT INTO establishment.specialist_provision (establishment_id, specialist_provision_type_id)
 SELECT e.establishment_id, s.specialist_provision_type_id
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 WHERE s.specialist_provision_type_id IS NOT NULL
 ON CONFLICT (establishment_id) DO UPDATE SET specialist_provision_type_id = EXCLUDED.specialist_provision_type_id;
 
 INSERT INTO establishment.resourced_provision (specialist_provision_id, capacity, pupil_count)
 SELECT sp.specialist_provision_id, s.resourced_provision_capacity, s.resourced_provision_pupil_count
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 JOIN establishment.specialist_provision AS sp ON sp.establishment_id = e.establishment_id
 WHERE s.specialist_provision_type_id IN (1, 3)
   AND (s.resourced_provision_capacity IS NOT NULL OR s.resourced_provision_pupil_count IS NOT NULL)
@@ -485,7 +476,7 @@ ON CONFLICT (specialist_provision_id) DO UPDATE SET
 INSERT INTO establishment.sen_unit_provision (specialist_provision_id, capacity, pupil_count)
 SELECT sp.specialist_provision_id, s.sen_unit_capacity, s.sen_unit_pupil_count
 FROM source_establishment_fixture AS s
-JOIN establishment.establishment AS e ON e.urn = s.urn
+JOIN source_establishment_identity AS e ON e.urn=s.urn
 JOIN establishment.specialist_provision AS sp ON sp.establishment_id = e.establishment_id
 WHERE s.specialist_provision_type_id IN (2, 3)
   AND (s.sen_unit_capacity IS NOT NULL OR s.sen_unit_pupil_count IS NOT NULL)
@@ -494,4 +485,4 @@ ON CONFLICT (specialist_provision_id) DO UPDATE SET
 
 
 
-DELETE FROM source_main_site_fixture; DELETE FROM source_establishment_fixture;
+DELETE FROM source_establishment_identity; DELETE FROM source_geography_fixture; DELETE FROM source_main_site_fixture; DELETE FROM source_establishment_fixture;

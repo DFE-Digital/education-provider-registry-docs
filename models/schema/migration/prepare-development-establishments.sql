@@ -110,3 +110,51 @@ JOIN establishment.establishment AS e ON e.urn = s.urn
 LEFT JOIN establishment.establishment_to_site AS ets
   ON ets.establishment_id=e.establishment_id AND ets.is_main_site
 LEFT JOIN establishment.site AS ms ON ms.site_id=ets.site_id;
+-- Freeze source-to-target reference maps for this connection's migration.
+-- Dictionaries are loaded before preparation and remain fixed throughout the run.
+CREATE TEMP TABLE establishment_reference_cache (
+    resolution_order integer GENERATED ALWAYS AS IDENTITY,
+    reference_list text PRIMARY KEY,key_column text,source_column text,
+    resolved_map jsonb,known_map jsonb,missing_map jsonb,key_type text
+) ON COMMIT PRESERVE ROWS;
+DO $cache$
+DECLARE r record; resolved_map jsonb; known_map jsonb; missing_map jsonb; key_type text;
+BEGIN
+    FOR r IN SELECT * FROM (VALUES
+        ('admissions_policy','admissions_policy_id','source_admissions_policy_code',false),
+        ('boarding_provision','boarding_provision_id','source_boarding_provision_code',false),
+        ('nursery_provision','nursery_provision_id','source_nursery_provision_code',false),
+        ('sixth_form_provision','sixth_form_provision_id','source_sixth_form_provision_code',false),
+        ('specialist_provision_type','specialist_provision_type_id','source_specialist_provision_type_code',false),
+        ('further_education_type','further_education_type_id','source_further_education_type_code',true),
+        ('section_41_approval_status','section_41_approval_status_id','source_section_41_approval_status_code',true),
+        ('religious_character','religious_character_id','source_religious_character_code',true),
+        ('religious_ethos','religious_ethos_id','source_religious_ethos_code',true),
+        ('diocese','diocese_id','source_diocese_code',true)
+    ) v(reference_list,key_column,source_column,has_code) LOOP
+        EXECUTE format('SELECT
+            coalesce(jsonb_object_agg(m.code,to_jsonb(t.%I)),''{}''::jsonb),
+            coalesce(jsonb_object_agg(m.code,true),''{}''::jsonb),
+            coalesce(jsonb_object_agg(m.code,true) FILTER (WHERE m.included AND t.%I IS NULL),''{}''::jsonb)
+            FROM imported_reference_mapping m
+            LEFT JOIN establishment.%I t ON t.code::text=m.code AND m.included
+            WHERE m.reference_list=$1',r.key_column,r.key_column,r.reference_list)
+            INTO resolved_map,known_map,missing_map USING r.reference_list;
+        SELECT format_type(atttypid,atttypmod) INTO key_type
+        FROM pg_attribute WHERE attrelid='source_establishment_fixture'::regclass
+          AND attname=r.key_column AND NOT attisdropped;
+        INSERT INTO establishment_reference_cache(reference_list,key_column,source_column,resolved_map,known_map,missing_map,key_type)
+        VALUES(r.reference_list,r.key_column,r.source_column,resolved_map,known_map,missing_map,key_type);
+    END LOOP;
+END $cache$;
+
+-- Geography IDs resolved once per batch attempt, shared by checks and insertion.
+CREATE TEMP TABLE source_geography_fixture (
+    urn integer PRIMARY KEY,local_authority_area_id uuid,government_office_region_id uuid,
+    district_administrative_id uuid,administrative_ward_id uuid,
+    parliamentary_constituency_id uuid,lsoa_id uuid,msoa_id uuid,urban_rural_id integer
+) ON COMMIT PRESERVE ROWS;
+
+CREATE TEMP TABLE source_establishment_identity (
+    urn integer PRIMARY KEY,establishment_id uuid NOT NULL
+) ON COMMIT PRESERVE ROWS;

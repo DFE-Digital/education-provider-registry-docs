@@ -12,11 +12,12 @@ function Resolve-LinkedEstablishmentSelection {
     Write-Host "Selected URNs: $($Urn -join ', '); resolved linked set: $($resolved -join ', ')."
     return $resolved
 }
-function Import-EstablishmentReorganisations {
+function Import-ConfiguredReorganisations {
     param([Parameter(Mandatory)]$Source,[Parameter(Mandatory)]$Target,
           [Parameter(Mandatory)][string]$WorkingDirectory,[int[]]$Urn=@(),
-          [Parameter(Mandatory)][guid]$MigrationRunId)
-    $cases=(Get-Content -LiteralPath (Get-SchemaPath 'establishment/cases/reorganisation-migration-cases.json') -Raw | ConvertFrom-Json).cases
+          [Parameter(Mandatory)][guid]$MigrationRunId,
+          [string]$CaseFile=(Get-SchemaPath 'establishment/cases/reorganisation-migration-cases.json'))
+    $cases=(Get-Content -LiteralPath $CaseFile -Raw | ConvertFrom-Json).cases
     foreach ($case in $cases) {
         if (-not $case.migration_enabled) { continue }
         $caseUrns=@($case.urns | ForEach-Object {[int]$_} | Sort-Object -Unique)

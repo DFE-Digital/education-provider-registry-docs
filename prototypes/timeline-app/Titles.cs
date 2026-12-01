@@ -8,13 +8,23 @@ public static class Titles
         string Names(string outcome) => Join(people.Where(p => p.Outcome == outcome).Select(p => p.Name).ToList());
         var closed = Names("Closed");
         var opened = Names("Opened");
+        var continued = Names("Continued");
+        if (pattern == "Succession")
+        {
+            string References(string outcome) => Join(people.Where(p => p.Outcome == outcome)
+                .Select(p => $"{p.Urn} {p.Name}").ToList());
+            var entered = people.FirstOrDefault(p => p.IsEntered);
+            if (entered?.Outcome == "Closed") return $"Successor: {References("Opened")}";
+            if (entered?.Outcome == "Opened") return $"Predecessor: {References("Closed")}";
+            return $"{opened} succeeded {closed}";
+        }
 
         return pattern switch
         {
-            "Replacement" when closed != "" && cause == "Academy conversion" => $"{closed} converted to an academy",
-            "Replacement" when closed != "" => $"{closed} replaced",
-            "Absorption" when closed != "" => $"{closed} absorbed",
+            "Merge" when closed != "" && continued != "" => $"{closed} merged into {continued}",
+            "Merge" => "Provision merged into continuing establishments",
             "Amalgamation" when opened != "" => $"{opened} formed",
+            "Amalgamation" when continued != "" => $"{closed} amalgamated into {continued}",
             "Split" when closed != "" => $"{closed} split",
             "Spin-out" when opened != "" => $"{opened} spun out",
             "Transfer between continuing establishments" => "Provision transferred between establishments",
@@ -23,8 +33,10 @@ public static class Titles
         };
     }
 
-    public static string ForPair(string kind, string from, string to) =>
-        kind == "succession" ? $"{to} succeeded {from}" : $"Provision transferred from {from} to {to}";
+    public static string ForPair(string kind, string from, string to, bool enteredFrom = false, bool enteredTo = false) =>
+        kind == "succession"
+            ? enteredFrom ? $"Successor: {to}" : enteredTo ? $"Predecessor: {from}" : $"{to} succeeded {from}"
+            : $"Provision transferred from {from} to {to}";
 
     private static string Join(IReadOnlyList<string> names) => names.Count switch
     {

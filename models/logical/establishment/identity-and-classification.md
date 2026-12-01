@@ -360,7 +360,7 @@ These are the nine academy types recorded by establishments. The eight converter
 | 46 | Academy 16 to 19 sponsor led | Academy 16 to 19 | Sponsor led |
 | 57 | Academy secure 16 to 19 | Academy secure 16 to 19 | Null |
 
-The model implements [Option 3](../../../../docs/transformation/data/modelling/establishment-types/academy-establishment-types-and-route-options.md), amended by the [agreed changes](../../../../docs/transformation/data/modelling/establishment-types/establishment-type-requested-changes.md). The table's conceptual type is a projection determined by the detailed type code, not a category attribute. The ontology, vocabulary and SHACL retain their five conceptual academy types and separate route concept. Each detailed type supplies the route for `esto:hasAcademyRoute` where applicable.
+The model implements Option 3, amended by the agreed changes. The table's conceptual type is a projection determined by the detailed type code, not a category attribute. The ontology, vocabulary and SHACL retain their five conceptual academy types and separate route concept. Each detailed type supplies the route for `esto:hasAcademyRoute` where applicable.
 
 ## Education phase
 

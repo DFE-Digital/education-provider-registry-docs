@@ -1,0 +1,165 @@
+{
+    "cases":  [
+                  {
+                      "case_id":  "R05",
+                      "pattern":  "Spin-out",
+                      "migration_enabled":  true,
+                      "review_status":  "accepted_local_test_assumption",
+                      "urns":  [
+                                   137077,
+                                   141561
+                               ],
+                      "description":  "Assumed Rosedale Primary spin-out from Rosedale College (local test R05)",
+                      "participants":  [
+                                           {
+                                               "urn":  137077,
+                                               "name":  "Rosedale College",
+                                               "outcome":  "Continued"
+                                           },
+                                           {
+                                               "urn":  141561,
+                                               "name":  "Rosedale Primary School",
+                                               "outcome":  "Opened"
+                                           }
+                                       ],
+                      "source_link_ids":  [
+                                              19912,
+                                              19913
+                                          ],
+                      "review_note":  "Accepted local test assumption: provision moved from Rosedale College to Rosedale Primary; BAU split assertions do not independently prove the transfer.",
+                      "cause":  null,
+                      "effective_date":  null,
+                      "succession_pairs":  [
+
+                                           ],
+                      "effects":  [
+
+                                  ],
+                      "assumption_accepted_on":  "2026-11-27",
+                      "provision_transfer_pairs":  [
+                                                       {
+                                                           "origin_urn":  137077,
+                                                           "recipient_urn":  141561,
+                                                           "forward_link_type":  "2F",
+                                                           "reverse_link_type":  "1F"
+                                                       }
+                                                   ],
+                      "validation_date":  "2014-11-01"
+                  },
+                  {
+                      "case_id":  "R06",
+                      "pattern":  "Transfer between continuing establishments",
+                      "migration_enabled":  true,
+                      "review_status":  "accepted_local_test_assumption",
+                      "urns":  [
+                                   112451,
+                                   112445
+                               ],
+                      "description":  "Assumed separate Sedbergh School to Casterton transfer (local test R06)",
+                      "participants":  [
+                                           {
+                                               "urn":  112451,
+                                               "name":  "Sedbergh School",
+                                               "outcome":  "Continued"
+                                           },
+                                           {
+                                               "urn":  112445,
+                                               "name":  "Casterton, Sedbergh Preparatory School",
+                                               "outcome":  "Continued"
+                                           }
+                                       ],
+                      "source_link_ids":  [
+                                              17517,
+                                              17519
+                                          ],
+                      "review_note":  "Accepted local test assumption: School to Casterton is a separate transfer event. Source observations do not independently establish that transfer direction or event separation. R07 is now Merge and has no receiver-to-receiver transfer.",
+                      "cause":  null,
+                      "effective_date":  null,
+                      "succession_pairs":  [
+
+                                           ],
+                      "effects":  [
+
+                                  ],
+                      "assumption_accepted_on":  "2026-11-27",
+                      "provision_transfer_pairs":  [
+                                                       {
+                                                           "origin_urn":  112451,
+                                                           "recipient_urn":  112445,
+                                                           "forward_link_type":  "2O",
+                                                           "reverse_link_type":  "2P"
+                                                       }
+                                                   ],
+                      "validation_date":  "2013-09-20"
+                  },
+                  {
+                      "case_id":  "R07",
+                      "pattern":  "Merge",
+                      "migration_enabled":  true,
+                      "review_status":  "accepted_local_test_assumption",
+                      "urns":  [
+                                   121739,
+                                   112445,
+                                   112451
+                               ],
+                      "description":  "Sedbergh Junior School merged into continuing Casterton and Sedbergh School (reviewed classification R07)",
+                      "participants":  [
+                                           {
+                                               "urn":  121739,
+                                               "name":  "Sedbergh Junior School",
+                                               "outcome":  "Closed"
+                                           },
+                                           {
+                                               "urn":  112445,
+                                               "name":  "Casterton, Sedbergh Preparatory School",
+                                               "outcome":  "Continued"
+                                           },
+                                           {
+                                               "urn":  112451,
+                                               "name":  "Sedbergh School",
+                                               "outcome":  "Continued"
+                                           }
+                                       ],
+                      "source_link_ids":  [
+                                              17515,
+                                              17516,
+                                              17517,
+                                              17518,
+                                              17519,
+                                              17520
+                                          ],
+                      "review_note":  "Merge classification agreed 30 November 2026. Junior closes; both receivers Continue. Casterton has an age-range effect and Sedbergh School a capacity effect. No transfer between receivers is inferred from these effects. R06 remains a separate explicitly assumed test case.",
+                      "cause":  null,
+                      "effective_date":  null,
+                      "succession_pairs":  [
+                                               {
+                                                   "predecessor_urn":  121739,
+                                                   "successor_urn":  112445,
+                                                   "forward_link_type":  "2O",
+                                                   "reverse_link_type":  "1I"
+                                               },
+                                               {
+                                                   "predecessor_urn":  121739,
+                                                   "successor_urn":  112451,
+                                                   "forward_link_type":  "2P",
+                                                   "reverse_link_type":  "1I"
+                                               }
+                                           ],
+                      "effects":  [
+                                      {
+                                          "urn":  112445,
+                                          "effect":  "Age range changed"
+                                      },
+                                      {
+                                          "urn":  112451,
+                                          "effect":  "Capacity increased"
+                                      }
+                                  ],
+                      "assumption_accepted_on":  "2026-11-27",
+                      "provision_transfer_pairs":  [
+
+                                                   ],
+                      "validation_date":  "2013-09-20"
+                  }
+              ]
+}

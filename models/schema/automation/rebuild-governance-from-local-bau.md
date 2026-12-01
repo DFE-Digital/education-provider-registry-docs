@@ -48,3 +48,9 @@ SELECT count(*) FROM governance.governance_appointment;
 SELECT count(*) FROM governance.term_of_office;
 SELECT count(*) FROM governance.office_holder_assignment;
 ```
+
+## Automatic local replication recovery
+
+When targeting the configured transactional databases on port 5433 (`establishment` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local databases are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
+
+This uses the local recovery runbook. It does not start the timeline app.

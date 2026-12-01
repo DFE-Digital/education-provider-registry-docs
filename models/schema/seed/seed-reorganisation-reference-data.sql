@@ -1,6 +1,6 @@
 -- Target-owned lists; integer IDs are internal and are not BAU LinkType codes.
 INSERT INTO establishment.reorganisation_pattern VALUES
- (1,'Replacement'),(2,'Absorption'),(3,'Amalgamation'),(4,'Split'),
+ (1,'Succession'),(2,'Merge'),(3,'Amalgamation'),(4,'Split'),
  (5,'Spin-out'),(6,'Transfer between continuing establishments'),
  (7,'Complex reorganisation') ON CONFLICT DO NOTHING;
 INSERT INTO establishment.reorganisation_cause VALUES

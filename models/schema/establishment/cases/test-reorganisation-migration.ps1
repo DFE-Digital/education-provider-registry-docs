@@ -90,7 +90,7 @@ END $test$;
 '@
     $setup=$setup.Replace('__RUN_ID__',"$run").Replace('__FIXTURE__',$fixtureJson)
     foreach($urn in @(113557,130540)){
-        Import-EstablishmentReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -Urn $urn -MigrationRunId $run
+        Import-ConfiguredReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -Urn $urn -MigrationRunId $run
     }
     & $module {
         [void]$script:MigrationTestSql.AppendLine(@'
@@ -108,23 +108,23 @@ JOIN establishment.establishment_status s ON s.code::text=f.status_code WHERE f.
 '@)
     }
     # No URN filter: equivalent to the final phase of a full rebuild.
-    Import-EstablishmentReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -MigrationRunId $run
+    Import-ConfiguredReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -MigrationRunId $run
     & $module {
         [void]$script:MigrationTestSql.AppendLine('CREATE TEMP TABLE first_events AS SELECT * FROM establishment.establishment_reorganisation; CREATE TEMP TABLE first_pairs AS SELECT * FROM establishment.establishment_succession; CREATE TEMP TABLE first_transfers AS SELECT * FROM establishment.establishment_provision_transfer; CREATE TEMP TABLE first_effects AS SELECT * FROM establishment.reorganisation_effect; CREATE TEMP TABLE first_participants AS SELECT * FROM establishment.reorganisation_participant;')
     }
-    foreach($urn in @(136494,113557,135771,130546,130540,130541,130544,141384,141385,139979,137077,141561,112445,112451,121739)){
-        Import-EstablishmentReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -Urn $urn -MigrationRunId $run
+    foreach($urn in @(136494,113557,135771,130546,130540,130541,130544,141384,141385,139979,137077,141561,112445,112451,121739,102446)){
+        Import-ConfiguredReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -Urn $urn -MigrationRunId $run
     }
     foreach($negative in @(@('missing-link',139979),@('target-conflict',113557),@('event-conflict',113557))){
         & $module {param($mode) $script:MigrationTestMode=$mode} $negative[0]
-        Import-EstablishmentReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -Urn ([int]$negative[1]) -MigrationRunId $run
+        Import-ConfiguredReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -Urn ([int]$negative[1]) -MigrationRunId $run
     }
     $assert=@'
 DO $$ BEGIN
- IF (SELECT count(*) FROM establishment.establishment_reorganisation)<>7
- OR (SELECT count(*) FROM establishment.reorganisation_participant)<>18
- OR (SELECT count(*) FROM establishment.establishment_succession)<>9
- OR (SELECT count(*) FROM establishment.establishment_provision_transfer)<>3
+ IF (SELECT count(*) FROM establishment.establishment_reorganisation)<>8
+ OR (SELECT count(*) FROM establishment.reorganisation_participant)<>20
+ OR (SELECT count(*) FROM establishment.establishment_succession)<>10
+ OR (SELECT count(*) FROM establishment.establishment_provision_transfer)<>2
  OR (SELECT count(*) FROM establishment.reorganisation_effect)<>2
  OR EXISTS(SELECT * FROM first_transfers EXCEPT SELECT * FROM establishment.establishment_provision_transfer)
  OR EXISTS(SELECT * FROM first_effects EXCEPT SELECT * FROM establishment.reorganisation_effect)
@@ -138,12 +138,12 @@ DO $$ BEGIN
  THEN RAISE EXCEPTION 'An unagreed event date was inferred'; END IF;
  IF (SELECT count(DISTINCT p.reorganisation_outcome_id) FROM establishment.reorganisation_participant p
  JOIN establishment.establishment e USING(establishment_id) WHERE e.urn=135771)<>2
- THEN RAISE EXCEPTION 'Leeds absorption and amalgamation were conflated'; END IF;
+ THEN RAISE EXCEPTION 'Leeds merge and amalgamation were conflated'; END IF;
  IF EXISTS(SELECT 1 FROM migration.migration_run
- WHERE (SELECT count(*) FROM jsonb_each(notes::jsonb->'reorganisations') c WHERE c.value->>'status'='loaded')<>7)
- THEN RAISE EXCEPTION 'Expected seven loaded case outcomes in the migration evidence'; END IF;
+ WHERE (SELECT count(*) FROM jsonb_each(notes::jsonb->'reorganisations') c WHERE c.value->>'status'='loaded')<>8)
+ THEN RAISE EXCEPTION 'Expected eight loaded case outcomes in the migration evidence'; END IF;
 END $$;
-SELECT 'PASS: R01-R07; seven events, eighteen participants, nine successions, three transfers, two effects; missing endpoints; all endpoint selections; shared Leeds identity; duplicate assertions; stable UUIDs; three atomic rejections' AS result;
+SELECT 'PASS: R01-R08; eight events, twenty participants, ten successions, two transfers, two effects; missing endpoints; all endpoint selections; shared Leeds identity; duplicate assertions; stable UUIDs; three atomic rejections' AS result;
 ROLLBACK;
 '@
     $body=& $module {$script:MigrationTestSql.ToString()}

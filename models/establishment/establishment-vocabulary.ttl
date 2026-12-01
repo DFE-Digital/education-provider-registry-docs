@@ -1,4 +1,4 @@
-﻿@prefix est: <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
+@prefix est: <https://dfe-digital.github.io/education-provider-registry-docs/models/establishment/vocabulary/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -127,7 +127,7 @@ est:reorganisation
         est:EstablishmentReorganisation,
         est:ReorganisationPattern,
         est:ReplacementPattern,
-        est:AbsorptionPattern,
+        est:MergePattern,
         est:AmalgamationPattern,
         est:SplitPattern,
         est:SpinOutPattern,
@@ -2035,7 +2035,7 @@ est:AcademyConverterCloseReason
 
 est:ResultOfAmalgamationMergerCloseReason
     a skos:Concept ; skos:inScheme est:establishmentDetailsVocabulary ;
-    skos:prefLabel "Result of Amalgamation/Merger"@en ; skos:broader est:ReasonEstablishmentClosed ; skos:related est:AmalgamationPattern, est:AbsorptionPattern ; est:status "Provisional"@en .
+    skos:prefLabel "Result of Amalgamation/Merger"@en ; skos:broader est:ReasonEstablishmentClosed ; skos:related est:AmalgamationPattern, est:MergePattern ; est:status "Provisional"@en .
 
 est:ClosureCloseReason
     a skos:Concept ; skos:inScheme est:establishmentDetailsVocabulary ;
@@ -2408,7 +2408,7 @@ est:JobTitle
     skos:prefLabel "Job title"@en ;
     skos:altLabel "Preferred job title"@en, "Headteacher Preferred Job Title"@en ;
     skos:definition "The free-text job title recorded for the headteacher or principal, such as Headteacher, Executive Headteacher, Principal or Head of School."@en ;
-    skos:scopeNote "Open-ended: the live GIAS extract shows 387 distinct values, many of them formatting variants of the same underlying title (e.g. 'Headteacher', 'Head Teacher', 'Head teacher'). 'Executive Headteacher' is a title GOV.UK federation governance guidance associates with a headteacher who leads every school in a federation and holds one shared governing-board seat as a result - but this field is entered per establishment and is not validated against that specific meaning, so the title alone should not be treated as proof of cross-establishment leadership. v1.16: absorbed est:PreferredJobTitle, a pre-existing but never-implemented duplicate concept for the same GIAS field (HeadPreferredJobTitle) - its altLabel is preserved here."@en ;
+    skos:scopeNote "Open-ended: the live GIAS extract shows 387 distinct values, many of them formatting variants of the same underlying title (e.g. 'Headteacher', 'Head Teacher', 'Head teacher'). 'Executive Headteacher' is a title GOV.UK federation governance guidance associates with a headteacher who leads every school in a federation and holds one shared governing-board seat as a result - but this field is entered per establishment and is not validated against that specific meaning, so the title alone should not be treated as proof of cross-establishment leadership. v1.16: merged est:PreferredJobTitle, a pre-existing but never-implemented duplicate concept for the same GIAS field (HeadPreferredJobTitle) - its altLabel is preserved here."@en ;
     skos:broader est:HeadteacherOrPrincipal ;
     est:status "Preferred"@en ;
     dcterms:source "C#/database field: HeadPreferredJobTitle"@en ;
@@ -3878,27 +3878,27 @@ est:ReorganisationPattern
     skos:definition "The shape of an establishment reorganisation, decided by how many establishments gave and received provision, and whether each closed, opened or carried on."@en ;
     skos:scopeNote "Closed list of 7 values. Added v2.4."@en ;
     skos:broader est:EstablishmentReorganisation ;
-    skos:narrower est:ReplacementPattern, est:AbsorptionPattern, est:AmalgamationPattern, est:SplitPattern, est:SpinOutPattern, est:TransferBetweenContinuingEstablishmentsPattern, est:ComplexReorganisationPattern ;
+    skos:narrower est:ReplacementPattern, est:MergePattern, est:AmalgamationPattern, est:SplitPattern, est:SpinOutPattern, est:TransferBetweenContinuingEstablishmentsPattern, est:ComplexReorganisationPattern ;
     est:status "Provisional"@en .
 
 
 est:ReplacementPattern
     a skos:Concept ;
     skos:inScheme est:establishmentDetailsVocabulary ;
-    skos:prefLabel "Replacement"@en ;
-    skos:definition "One establishment closes and a new establishment opens to replace it."@en ;
-    skos:scopeNote "An academy conversion is usually a replacement: the maintained school closes and the academy opens as a new establishment. Added v2.4."@en ;
+    skos:prefLabel "Succession"@en ;
+    skos:definition "One predecessor establishment closes and one new successor establishment opens."@en ;
+    skos:scopeNote "An academy conversion is usually a succession: the maintained school closes and the academy opens as a new establishment. Added v2.4."@en ;
     skos:broader est:ReorganisationPattern ;
     skos:related est:AcademyConverterOpenReason, est:AcademyConverterCloseReason, est:FreshStartOpenReason, est:FreshStartCloseReason, est:ResultOfClosureOpenReason ;
     est:status "Provisional"@en .
 
 
-est:AbsorptionPattern
+est:MergePattern
     a skos:Concept ;
     skos:inScheme est:establishmentDetailsVocabulary ;
-    skos:prefLabel "Absorption"@en ;
-    skos:definition "One or more establishments close and an existing establishment carries on and takes over their provision, keeping its identity."@en ;
-    skos:scopeNote "Business registers call this a take-over. Added v2.4."@en ;
+    skos:prefLabel "Merge"@en ;
+    skos:definition "Provision combines into one or more existing establishments that continue and keep their identities. Contributors may close or continue; outcomes and effects are recorded separately."@en ;
+    skos:scopeNote "Includes single- and multiple-receiver merges. Continuing-origin transfers require independent evidence. Pattern ID 2."@en ;
     skos:broader est:ReorganisationPattern ;
     skos:related est:ResultOfAmalgamationMergerCloseReason ;
     est:status "Provisional"@en .
@@ -3908,8 +3908,8 @@ est:AmalgamationPattern
     a skos:Concept ;
     skos:inScheme est:establishmentDetailsVocabulary ;
     skos:prefLabel "Amalgamation"@en ;
-    skos:definition "Two or more establishments close and a new establishment opens in their place."@en ;
-    skos:scopeNote "Business registers call this a merger. Added v2.4."@en ;
+    skos:definition "One or more predecessor establishments close and combine into one successor establishment, which may be newly opened or may continue under its existing identity."@en ;
+    skos:scopeNote "Explicit BAU amalgamation classifications take precedence over inferred structure; the successor may be Opened or Continued. Definition broadened 28 November 2026."@en ;
     skos:broader est:ReorganisationPattern ;
     skos:related est:ResultOfAmalgamationOpenReason, est:ResultOfAmalgamationMergerCloseReason ;
     est:status "Provisional"@en .
@@ -3962,7 +3962,7 @@ est:ReorganisationCause
     skos:inScheme est:establishmentDetailsVocabulary ;
     skos:prefLabel "Reorganisation cause"@en ;
     skos:definition "Why an establishment reorganisation happened."@en ;
-    skos:scopeNote "An open list. The cause is separate from the pattern: an academy conversion is the cause of a replacement. It is never inferred from the pattern. Added v2.4."@en ;
+    skos:scopeNote "An open list. The cause is separate from the pattern: an academy conversion is the cause of a succession event. It is never inferred from the pattern. Added v2.4."@en ;
     skos:broader est:EstablishmentReorganisation ;
     skos:narrower est:AcademyConversionCause, est:FreshStartCause ;
     est:status "Provisional"@en .
@@ -3973,7 +3973,7 @@ est:AcademyConversionCause
     skos:inScheme est:establishmentDetailsVocabulary ;
     skos:prefLabel "Academy conversion"@en ;
     skos:definition "A maintained school converts to an academy."@en ;
-    skos:scopeNote "The maintained school closes and the academy opens as a new establishment, so the reorganisation is usually a replacement. Added v2.4."@en ;
+    skos:scopeNote "The maintained school closes and the academy opens as a new establishment, so the reorganisation is usually a succession event. Added v2.4."@en ;
     skos:broader est:ReorganisationCause ;
     skos:related est:AcademyConverterOpenReason, est:AcademyConverterCloseReason, est:ForAcademyCloseReason ;
     est:status "Provisional"@en .

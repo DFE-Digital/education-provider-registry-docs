@@ -27,6 +27,25 @@ SEN relationships then load only for successful establishments; invalid
 relationship rows are logged and skipped. Governance does not run. Model
 constraints remain intact.
 
+The development loader caches reference maps for the connection and reuses
+resolved geography and parent IDs within each batch. For a rollback-only check
+against a retained development-source CSV, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\tests\test-development-loader-performance.ps1" -SourceCsv "<development-establishments.csv>" -Port 5433 -Database establishment
+```
+
+The test copies reference data into unique transaction-local schemas, loads a
+sample using the real loader, and checks deliberate reference, geography, cast
+and lifecycle failures. It also checks excluded references and zero geography
+codes. All test writes roll back. To compare with an earlier implementation,
+add `-BaselineDirectory` pointing to a folder containing its preparation,
+batch and runner SQL as `loader-baseline-prepare.sql`,
+`loader-baseline-batch.sql` and `loader-baseline-runner.sql`. It compares
+field-level results and rejection messages, ignoring generated row IDs and
+test-schema names. Timings cover the sample workflow, not full migration or
+replication recovery.
+
 ```sql
 SELECT urn, sqlstate, error_message
 FROM migration.establishment_load_error

@@ -31,6 +31,7 @@ $script:EstablishmentSeedTables = @(
     'legal_entity_address', 'organisation_group_address', 'local_authority_area_council_period'
 )
 $script:MigrationSeedTables = @(
+    'reorganisation_link_observation','reorganisation_discovery_event','establishment_load_reconciliation',
     'establishment_load_error',
     'relationship_load_error',
     'migration_run', 'source_snapshot', 'source_record',

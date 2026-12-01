@@ -52,6 +52,27 @@ BEGIN
               OR (p.pair_kind='transfer' AND a.outcome<>'Continued') OR b.outcome NOT IN ('Opened','Continued')) THEN
         RAISE EXCEPTION 'Invalid pair directions for case %',case_key;
     END IF;
+    IF EXISTS(SELECT 1 FROM reorganisation_case_pair
+        WHERE forward_link_type IN ('2K','6.1','6.2') OR reverse_link_type IN ('2K','6.1','6.2')) AND pattern_id<>3 THEN
+        RAISE EXCEPTION 'Explicit BAU amalgamation codes require Amalgamation (pattern 3) for case %',case_key;
+    END IF;
+    IF pattern_id=2 AND (
+        EXISTS(SELECT 1 FROM reorganisation_case_pair x
+            JOIN reorganisation_case_participant r ON r.urn=x.successor_urn
+            WHERE r.outcome<>'Continued' OR x.forward_link_type IN ('1F','2F') OR x.reverse_link_type IN ('1F','2F'))
+        OR EXISTS(SELECT 1 FROM reorganisation_case_participant p WHERE NOT EXISTS
+            (SELECT 1 FROM reorganisation_case_pair x WHERE x.predecessor_urn=p.urn OR x.successor_urn=p.urn))) THEN
+        RAISE EXCEPTION 'Merge requires continuing receivers, evidenced pairs and no conflicting split classification for case %',case_key;
+    END IF;
+    IF pattern_id=3 AND (
+        EXISTS(SELECT 1 FROM reorganisation_case_pair WHERE pair_kind<>'succession'
+            OR forward_link_type IN ('1F','2F') OR reverse_link_type IN ('1F','2F'))
+        OR (SELECT count(DISTINCT successor_urn) FROM reorganisation_case_pair)<>1
+        OR (SELECT count(DISTINCT predecessor_urn) FROM reorganisation_case_pair)<1
+        OR EXISTS(SELECT 1 FROM reorganisation_case_participant p WHERE NOT EXISTS
+            (SELECT 1 FROM reorganisation_case_pair x WHERE x.predecessor_urn=p.urn OR x.successor_urn=p.urn))) THEN
+        RAISE EXCEPTION 'Amalgamation requires closed predecessor(s), one Opened/Continued successor and no conflicting split classification for case %',case_key;
+    END IF;
     -- Validate both source directions independently; their codes are scenario-specific.
     IF EXISTS(SELECT 1 FROM reorganisation_case_pair p WHERE
         NOT EXISTS(SELECT 1 FROM jsonb_to_recordset(payload->'source_links') AS l(urn integer,linked_urn integer,link_type text)

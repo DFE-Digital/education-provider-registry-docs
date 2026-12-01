@@ -27,7 +27,9 @@ param(
     [ValidateRange(1,10000)][int]$BatchSize=1000,
     [string]$FixtureDirectory=[IO.Path]::GetTempPath(),
     [string]$ExportDirectory,
-    [switch]$KeepFixture
+    [switch]$KeepFixture,
+    [switch]$RetryExcluded,
+    [switch]$SkipReplication
 )
 $ErrorActionPreference='Stop'
 Import-Module (Join-Path $PSScriptRoot 'EprLocalAutomation/EprLocalAutomation.psm1') -Force
@@ -49,24 +51,28 @@ $source=New-BauSource -SqlServer $SqlServer -Database $SourceDatabase -SqlUser $
 $target=New-PostgresTarget -PostgresHost $PostgresHost -Port $PostgresPort -Database $PostgresDatabase -User $PostgresUser -Password $PostgresPassword
 $workspace=New-RunWorkspace -ParentDirectory $FixtureDirectory
 $migrationRunId=[guid]::Empty
+$replication=$null
 try {
     Assert-PostgresConnection -Target $target
     # Resolve the complete linked selection before resetting the target. An
     # empty selection means all establishments and needs no graph expansion.
     $resolvedUrns=@(Resolve-LinkedEstablishmentSelection -Source $source -WorkingDirectory $workspace -Urn $requestedUrns)
     $referenceCsv=Export-BauReferenceData -Source $source -WorkingDirectory $workspace
+    $replication=Start-LocalReplicationRefresh -Target $target -SkipReplication:$SkipReplication
     Initialize-EstablishmentDatabase -Target $target -FromBau
     Import-BauReferenceData -Target $target -CsvPath $referenceCsv -SourceDatabase $source.Database -WorkingDirectory $workspace
     Import-GeographicReferenceData -Source $source -Target $target -WorkingDirectory $workspace
     $migrationRunId=Start-DevelopmentSeedRun -Source $source -Target $target
-    $result=Import-DevelopmentEstablishmentSeed -Source $source -Target $target -WorkingDirectory $workspace -Urn $resolvedUrns -BatchSize $BatchSize -MigrationRunId $migrationRunId
+    $result=Import-DevelopmentEstablishmentSeed -Source $source -Target $target -WorkingDirectory $workspace -Urn $resolvedUrns -BatchSize $BatchSize -MigrationRunId $migrationRunId -RetryExcluded:$RetryExcluded
     Import-DevelopmentRelationships -Source $source -Target $target -WorkingDirectory $workspace -MigrationRunId $migrationRunId
     Import-EstablishmentReorganisations -Source $source -Target $target -WorkingDirectory $workspace -Urn $resolvedUrns -MigrationRunId $migrationRunId
     Complete-DevelopmentSeedRun -Target $target -MigrationRunId $migrationRunId
     Write-Host "Development seed completed: $($result.source_candidates) source candidates, $($result.known_bad_excluded) cached exclusions, $($result.loaded) loaded, $($result.skipped) new rejections, $($result.attempted) attempted."
     Write-Host 'Skipped establishments: SELECT urn, sqlstate, error_message FROM migration.establishment_load_error ORDER BY urn;'
     if ($ExportDirectory) { Export-EstablishmentFixture -Target $target -OutputDirectory $ExportDirectory }
+    Complete-LocalReplicationRefresh -Context $replication
 } catch {
+    if($replication.Enabled){Write-Warning 'Migration or replication recovery failed. Subscriptions may remain paused; correct the failure before rerunning local replication recovery.'}
     if ($migrationRunId -ne [guid]::Empty) {
         try {Complete-DevelopmentSeedRun -Target $target -MigrationRunId $migrationRunId -Failed}
         catch {Write-Warning 'Could not record migration failure status.'}

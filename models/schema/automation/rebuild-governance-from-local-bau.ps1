@@ -20,7 +20,8 @@ param(
     [string]$PostgresUser = 'postgres',
     [string]$PostgresPassword = $env:PGPASSWORD,
     [string]$FixtureDirectory = [IO.Path]::GetTempPath(),
-    [switch]$KeepFixture
+    [switch]$KeepFixture,
+    [switch]$SkipReplication
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'EprLocalAutomation/EprLocalAutomation.psm1') -Force
@@ -28,11 +29,15 @@ $target = New-PostgresTarget -PostgresHost $PostgresHost -Port $PostgresPort -Da
 $source = New-BauSource -SqlServer $SqlServer -Database $SourceDatabase -SqlUser $SqlUser -SqlPassword $SqlPassword -UseWindowsAuthentication:$UseWindowsAuthentication
 $workspace = New-RunWorkspace -ParentDirectory $FixtureDirectory
 $retainWorkspace = [bool]$KeepFixture
+$replication=$null
 try {
+    $replication=Start-LocalReplicationRefresh -Target $target -SkipReplication:$SkipReplication
     $seedArguments = @{ Source=$source; Target=$target; WorkingDirectory=$workspace }
     if ($PSBoundParameters.ContainsKey('Urn')) { $seedArguments.Urn = $Urn }
     Import-BauGovernanceSeed @seedArguments
+    Complete-LocalReplicationRefresh -Context $replication
 } catch {
+    if($replication.Enabled){Write-Warning 'Migration or replication recovery failed. Subscriptions may remain paused; correct the failure before rerunning local replication recovery.'}
     $retainWorkspace = $true
     throw
 } finally {

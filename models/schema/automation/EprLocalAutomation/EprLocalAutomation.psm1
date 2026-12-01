@@ -33,6 +33,8 @@ Export-ModuleMember -Function @(
     'New-BauSource'
     'New-PostgresTarget'
     'Assert-PostgresConnection'
+    'Start-LocalReplicationRefresh'
+    'Complete-LocalReplicationRefresh'
     'Get-FixtureSelection'
     'New-RunWorkspace'
     'Remove-RunWorkspace'
@@ -44,6 +46,7 @@ Export-ModuleMember -Function @(
     'Initialize-EstablishmentDatabase'
     'Resolve-LinkedEstablishmentSelection'
     'Import-EstablishmentReorganisations'
+    'Import-ConfiguredReorganisations'
 
     # Loading from the local BAU copy
     'Import-BauGovernanceSeed'

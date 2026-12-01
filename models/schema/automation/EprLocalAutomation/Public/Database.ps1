@@ -12,7 +12,11 @@ function Assert-EstablishmentBuildInputs {
         (Get-SchemaPath 'seed/seed-academy-trust-reference-data.sql'),
         (Get-SchemaPath 'seed/seed-address-purposes.sql'),
         (Get-SchemaPath 'seed/seed-reorganisation-reference-data.sql'),
-        (Get-SchemaPath 'establishment/cases/reorganisation-migration-cases.json'),
+        (Get-SchemaPath 'migration/reorganisation-accepted-overrides.json'),
+        (Get-SchemaPath 'migration/reorganisation-discovery-schema.sql'),
+        (Get-SchemaPath 'migration/discover-establishment-reorganisations.sql'),
+        (Get-SchemaPath 'establishment/transforms/all-reorganisation-links-from-bau.sql'),
+        (Get-SchemaPath 'establishment/transforms/all-reorganisation-participants-from-bau.sql'),
         (Get-SchemaPath 'migration/load-reviewed-reorganisation.sql'),
         (Get-SchemaPath 'establishment/transforms/reorganisation-links-from-bau.sql'),
         (Get-SchemaPath 'establishment/transforms/reorganisation-participants-from-bau.sql'),
@@ -69,6 +73,7 @@ function Reset-EstablishmentSchema {
 
     Write-Step 'Recreating the migration schema'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/migration-schema.sql') -FailureMessage 'Migration schema rebuild failed'
+    Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/reorganisation-discovery-schema.sql') -FailureMessage 'Discovery evidence schema failed'
 }
 
 function Import-ReferenceSeed {
