@@ -265,7 +265,7 @@
                                               17517,
                                               17519
                                           ],
-                      "review_note":  "Accepted local test assumption: School to Casterton is a separate transfer event. Its reverse is allocated to R07. The source observations do not establish two independent events or transfer directions.",
+                      "review_note":  "Controlled regression fixture only. Retired as a real-world migration override on 3 December 2026: source observations do not establish this separate event or transfer direction. R07 contains no receiver-to-receiver transfer.",
                       "cause":  null,
                       "effective_date":  null,
                       "succession_pairs":  [

@@ -2,567 +2,567 @@
     {
         "urn":  30949,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:14.848215+00:00",
+        "first_seen":  "2026-12-02T16:41:43.962949+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  101969,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:19.948033+00:00",
+        "first_seen":  "2026-12-02T16:41:57.786381+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  102652,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:26.723382+00:00",
+        "first_seen":  "2026-12-02T16:42:14.137033+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  105128,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:32.048631+00:00",
+        "first_seen":  "2026-12-02T16:42:44.200176+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  105540,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:38.866106+00:00",
+        "first_seen":  "2026-12-02T16:42:58.155857+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  106255,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:43.311463+00:00",
+        "first_seen":  "2026-12-02T16:43:11.463465+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  107058,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:47.869172+00:00",
+        "first_seen":  "2026-12-02T16:43:28.429917+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  107067,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:49.50437+00:00",
+        "first_seen":  "2026-12-02T16:43:31.38294+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  107896,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:53.646897+00:00",
+        "first_seen":  "2026-12-02T16:43:49.439844+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  110107,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:38:59.273595+00:00",
+        "first_seen":  "2026-12-02T16:44:13.142571+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  110326,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:01.91931+00:00",
+        "first_seen":  "2026-12-02T16:44:20.910327+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  110592,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:08.662935+00:00",
+        "first_seen":  "2026-12-02T16:44:34.541492+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  111775,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:16.607806+00:00",
+        "first_seen":  "2026-12-02T16:44:51.682685+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  112829,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:22.35906+00:00",
+        "first_seen":  "2026-12-02T16:45:06.113394+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  112995,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:25.965453+00:00",
+        "first_seen":  "2026-12-02T16:45:16.749845+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  113637,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:32.043394+00:00",
+        "first_seen":  "2026-12-02T16:45:32.806231+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  114166,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:38.398344+00:00",
+        "first_seen":  "2026-12-02T16:45:49.220561+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  114308,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:41.278713+00:00",
+        "first_seen":  "2026-12-02T16:45:57.143862+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  114793,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:39:47.935464+00:00",
+        "first_seen":  "2026-12-02T16:46:16.422249+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  115067,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:39:54.181093+00:00",
+        "first_seen":  "2026-12-02T16:46:39.403574+00:00",
         "error_message":  "null value in column \"upper_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  115440,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:39:57.74366+00:00",
+        "first_seen":  "2026-12-02T16:46:46.885397+00:00",
         "error_message":  "null value in column \"lower_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  115871,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:06.340906+00:00",
+        "first_seen":  "2026-12-02T16:47:09.201342+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  116060,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:12.651617+00:00",
+        "first_seen":  "2026-12-02T16:47:24.066275+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  116421,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:19.111744+00:00",
+        "first_seen":  "2026-12-02T16:47:36.090255+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  116444,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:21.092771+00:00",
+        "first_seen":  "2026-12-02T16:47:38.377604+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  117052,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:28.624776+00:00",
+        "first_seen":  "2026-12-02T16:47:51.566189+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  118711,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:36.423238+00:00",
+        "first_seen":  "2026-12-02T16:48:09.998542+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  119035,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:41.259304+00:00",
+        "first_seen":  "2026-12-02T16:48:22.903973+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  120611,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:48.001114+00:00",
+        "first_seen":  "2026-12-02T16:48:45.898537+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  121145,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:40:55.970203+00:00",
+        "first_seen":  "2026-12-02T16:49:04.161506+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  124522,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:05.69955+00:00",
+        "first_seen":  "2026-12-02T16:49:31.772322+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  125013,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:13.939873+00:00",
+        "first_seen":  "2026-12-02T16:49:46.519034+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  125121,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:21.565403+00:00",
+        "first_seen":  "2026-12-02T16:49:56.015701+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  125156,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:26.706118+00:00",
+        "first_seen":  "2026-12-02T16:50:02.272789+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  125294,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:32.008667+00:00",
+        "first_seen":  "2026-12-02T16:50:11.746257+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  125299,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:32.803962+00:00",
+        "first_seen":  "2026-12-02T16:50:13.092019+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  126265,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:42.642726+00:00",
+        "first_seen":  "2026-12-02T16:50:24.663219+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  128679,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:41:49.1632+00:00",
+        "first_seen":  "2026-12-02T16:50:34.005454+00:00",
         "error_message":  "null value in column \"upper_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  131450,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:56.307725+00:00",
+        "first_seen":  "2026-12-02T16:50:44.016803+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  131590,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:41:59.018888+00:00",
+        "first_seen":  "2026-12-02T16:50:47.459207+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  131681,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:42:02.535031+00:00",
+        "first_seen":  "2026-12-02T16:50:50.990014+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  132229,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:42:09.562154+00:00",
+        "first_seen":  "2026-12-02T16:50:58.697002+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  132758,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:42:17.932918+00:00",
+        "first_seen":  "2026-12-02T16:51:14.415989+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  133177,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:42:22.106698+00:00",
+        "first_seen":  "2026-12-02T16:51:21.102832+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  134313,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:42:29.412651+00:00",
+        "first_seen":  "2026-12-02T16:51:30.100446+00:00",
         "error_message":  "null value in column \"upper_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  134459,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:42:36.424827+00:00",
+        "first_seen":  "2026-12-02T16:51:37.046239+00:00",
         "error_message":  "null value in column \"lower_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  134497,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:42:41.436277+00:00",
+        "first_seen":  "2026-12-02T16:51:43.004747+00:00",
         "error_message":  "null value in column \"lower_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  134584,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:42:48.896018+00:00",
+        "first_seen":  "2026-12-02T16:51:50.385325+00:00",
         "error_message":  "null value in column \"lower_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  134817,
         "sqlstate":  "23502",
-        "first_seen":  "2026-12-01T11:42:56.295366+00:00",
+        "first_seen":  "2026-12-02T16:51:59.595981+00:00",
         "error_message":  "null value in column \"lower_statutory_age\" of relation \"statutory_age_range\" violates not-null constraint",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  135009,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:05.490311+00:00",
+        "first_seen":  "2026-12-02T16:52:07.723518+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  135130,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:09.153582+00:00",
+        "first_seen":  "2026-12-02T16:52:10.817935+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  135142,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:11.773923+00:00",
+        "first_seen":  "2026-12-02T16:52:12.606735+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  136914,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:20.142515+00:00",
+        "first_seen":  "2026-12-02T16:52:26.311062+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  137420,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:30.035137+00:00",
+        "first_seen":  "2026-12-02T16:52:35.315498+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  137905,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:40.999046+00:00",
+        "first_seen":  "2026-12-02T16:52:45.380545+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  138166,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:43:50.075326+00:00",
+        "first_seen":  "2026-12-02T16:52:55.481296+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  141171,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:04.159725+00:00",
+        "first_seen":  "2026-12-02T16:53:09.316004+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  141791,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:12.913642+00:00",
+        "first_seen":  "2026-12-02T16:53:19.281173+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  142266,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:24.379907+00:00",
+        "first_seen":  "2026-12-02T16:53:32.891494+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  142967,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:35.019946+00:00",
+        "first_seen":  "2026-12-02T16:53:43.71087+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  142999,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:38.009342+00:00",
+        "first_seen":  "2026-12-02T16:53:46.929086+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  143373,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:46.991882+00:00",
+        "first_seen":  "2026-12-02T16:53:56.831373+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  143965,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:53.849685+00:00",
+        "first_seen":  "2026-12-02T16:54:04.875217+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  144058,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:44:58.009503+00:00",
+        "first_seen":  "2026-12-02T16:54:09.883567+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  146012,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:04.422578+00:00",
+        "first_seen":  "2026-12-02T16:54:19.646297+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  146025,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:05.992225+00:00",
+        "first_seen":  "2026-12-02T16:54:22.125097+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  146201,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:10.393368+00:00",
+        "first_seen":  "2026-12-02T16:54:26.863143+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  180172,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:13.747282+00:00",
+        "first_seen":  "2026-12-02T16:54:30.592856+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  180173,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:13.747396+00:00",
+        "first_seen":  "2026-12-02T16:54:30.593176+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  180180,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:13.747446+00:00",
+        "first_seen":  "2026-12-02T16:54:30.593267+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  180182,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:13.747492+00:00",
+        "first_seen":  "2026-12-02T16:54:30.593323+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  180184,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:13.747586+00:00",
+        "first_seen":  "2026-12-02T16:54:30.593601+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  180189,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:13.747725+00:00",
+        "first_seen":  "2026-12-02T16:54:30.593652+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  187989,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:15.222644+00:00",
+        "first_seen":  "2026-12-02T16:54:33.716449+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  198329,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:15.222718+00:00",
+        "first_seen":  "2026-12-02T16:54:33.716561+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  221368,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:16.627213+00:00",
+        "first_seen":  "2026-12-02T16:54:36.751663+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  266718,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:23.913845+00:00",
+        "first_seen":  "2026-12-02T16:54:44.974862+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  276460,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:27.012013+00:00",
+        "first_seen":  "2026-12-02T16:54:47.602576+00:00",
         "error_message":  "new row for relation \"resourced_provision\" violates check constraint \"resourced_provision_check1\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  317972,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:16.627483+00:00",
+        "first_seen":  "2026-12-02T16:54:36.751919+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  318381,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:16.627538+00:00",
+        "first_seen":  "2026-12-02T16:54:36.751993+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     },
     {
         "urn":  318382,
         "sqlstate":  "23514",
-        "first_seen":  "2026-12-01T11:45:16.627585+00:00",
+        "first_seen":  "2026-12-02T16:54:36.752045+00:00",
         "error_message":  "new row for relation \"establishment_lifecycle\" violates check constraint \"establishment_lifecycle_check\"",
         "source_database":  "gias_bau_test_local"
     }

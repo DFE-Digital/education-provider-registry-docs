@@ -17,6 +17,7 @@ BEGIN
               -- Reorganisation business rows are optional until cases are migrated.
               'establishment_reorganisation', 'reorganisation_participant',
               'reorganisation_effect', 'establishment_succession', 'establishment_provision_transfer',
+              'establishment_association',
               'legal_entity_address',
               'organisation_group_address',
               'academy_trust_classification',

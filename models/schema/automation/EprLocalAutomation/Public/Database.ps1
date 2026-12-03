@@ -12,7 +12,6 @@ function Assert-EstablishmentBuildInputs {
         (Get-SchemaPath 'seed/seed-academy-trust-reference-data.sql'),
         (Get-SchemaPath 'seed/seed-address-purposes.sql'),
         (Get-SchemaPath 'seed/seed-reorganisation-reference-data.sql'),
-        (Get-SchemaPath 'migration/reorganisation-accepted-overrides.json'),
         (Get-SchemaPath 'migration/reorganisation-discovery-schema.sql'),
         (Get-SchemaPath 'migration/discover-establishment-reorganisations.sql'),
         (Get-SchemaPath 'establishment/transforms/all-reorganisation-links-from-bau.sql'),

@@ -2,6 +2,16 @@ $ErrorActionPreference='Stop'
 $schema=Split-Path (Split-Path $PSScriptRoot)
 Import-Module (Join-Path $schema 'automation/EprLocalAutomation/EprLocalAutomation.psm1') -Force
 $module=Get-Module EprLocalAutomation
+$defaultTarget=New-PostgresTarget
+if($defaultTarget.Port -ne 5433 -or $defaultTarget.Database -ne 'establishment'){throw 'Default target must match the configured transactional Establishment database'}
+foreach($case in @(@('rebuild-establishment-from-local-bau.ps1','establishment'),@('rebuild-governance-from-local-bau.ps1','governance'),@('rebuild-establishment-from-checked-in-sql.ps1','establishment'))){
+    $tokens=$null;$errors=$null
+    $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $schema ('automation/'+$case[0])),[ref]$tokens,[ref]$errors)
+    if($errors.Count){throw "PowerShell parse failed for $($case[0])"}
+    $defaults=@{}
+    foreach($parameter in $ast.ParamBlock.Parameters){if($null -ne $parameter.DefaultValue -and $parameter.Name.VariablePath.UserPath -in @('PostgresPort','PostgresDatabase')){$defaults[$parameter.Name.VariablePath.UserPath]=$parameter.DefaultValue.SafeGetValue()}}
+    if($defaults.PostgresPort -ne 5433 -or $defaults.PostgresDatabase -ne $case[1]){throw "Incorrect transactional defaults for $($case[0])"}
+}
 & $module {
     $script:ReplicationTestCalls=[Collections.Generic.List[string]]::new()
     $script:ReplicationTestFailure=$false
@@ -23,7 +33,7 @@ $calls=& $module {$script:ReplicationTestCalls.ToArray()}
 if($calls.Count -ne 4 -or $calls[1] -notlike '*establishment_subscription DISABLE*' -or $calls[2] -notlike '*governance_subscription DISABLE*' -or $calls[3] -ne 'recover-all-tables'){throw 'Incorrect pause/recovery sequence'}
 & $module {$script:ReplicationTestCalls.Clear()}
 Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target $target -SkipReplication)
-Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target (New-PostgresTarget))
+Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target (New-PostgresTarget -Port 5432 -Database establishment_local))
 if((& $module {$script:ReplicationTestCalls.Count}) -ne 0){throw 'Opt-out/legacy targets must not touch replication'}
 & $module {$script:ReplicationTestFailure=$true}
 $failed=$false
@@ -49,6 +59,7 @@ Export-ModuleMember -Function *
         $child=@'
 param($SqlServer,$SourceDatabase,$SqlUser,$SqlPassword,$UseWindowsAuthentication,$PostgresHost,$PostgresUser,$FixtureDirectory,$KeepFixture,$PostgresPort,$PostgresDatabase,$PostgresPassword,[switch]$SkipReplication,[switch]$RetryExcluded)
 if(-not $SkipReplication){throw 'Child must defer recovery to the combined wrapper'}
+if($PostgresPort -ne 5433 -or $PostgresDatabase -ne '__DOMAIN__'){throw 'Child must receive configured transactional defaults'}
 Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG '__DOMAIN__'
 if($env:EPR_REPLICATION_WORKFLOW_FAILURE -eq '__DOMAIN__'){throw 'Simulated migration failure'}
 '@
@@ -56,12 +67,22 @@ if($env:EPR_REPLICATION_WORKFLOW_FAILURE -eq '__DOMAIN__'){throw 'Simulated migr
     }
     $env:EPR_REPLICATION_WORKFLOW_LOG=Join-Path $sandbox 'sequence.txt'
     $env:EPR_REPLICATION_WORKFLOW_FAILURE=''
-    & (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -Establishment -Governance -EstablishmentDatabase establishment -GovernanceDatabase governance -GovernancePort 5433
+    & (Join-Path $sandbox 'rebuild-from-local-bau.ps1')
     if(((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne 'pause,establishment,governance,recover'){throw 'Combined recovery was not exactly once after both loads'}
+    foreach($domain in @('Establishment','Governance')){
+        Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
+        $arguments=@{};$arguments[$domain]=$true
+        & (Join-Path $sandbox 'rebuild-from-local-bau.ps1') @arguments
+        if(((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne ('pause,'+$domain.ToLowerInvariant()+',recover')){throw 'Explicit single-domain selection changed'}
+    }
+    Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
+    $disabledRejected=$false
+    try {& (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -Establishment:$false -Governance:$false}catch{$disabledRejected=$true}
+    if(-not $disabledRejected -or (Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)){throw 'Explicitly disabled domains must fail before database work'}
     Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
     $env:EPR_REPLICATION_WORKFLOW_FAILURE='governance'
     $failed=$false
-    try {& (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -Establishment -Governance -EstablishmentDatabase establishment -GovernanceDatabase governance -GovernancePort 5433}catch{$failed=$true}
+    try {& (Join-Path $sandbox 'rebuild-from-local-bau.ps1')}catch{$failed=$true}
     if(-not $failed -or ((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne 'pause,establishment,governance'){throw 'Recovery ran after a failed combined load'}
     'PASS: automatic pause/recovery, opt-out, legacy targets, preflight failure, combined recovery once, failed-load recovery skipped. No databases changed.'
 }finally{

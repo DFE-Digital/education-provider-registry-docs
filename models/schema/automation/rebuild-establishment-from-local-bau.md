@@ -1,6 +1,6 @@
 # Seed establishments from local BAU
 
-Full and selected runs now use source-driven reorganisation discovery. The case catalogue is for regression tests; only the three accepted transfer assumptions remain explicit overrides. Use `-RetryExcluded` to retry cached core failures. The older case-specific implementation notes below describe the development history.
+Full and selected runs use source-driven reorganisation discovery without case overrides. The case catalogue is for regression tests only. Use `-RetryExcluded` to retry cached core failures. The older case-specific implementation notes below describe the development history.
 
 This command creates a development dataset in the disposable local PostgreSQL
 target. It loads core establishment records and their geography, contact,
@@ -14,13 +14,13 @@ to close (`3`) are included. Other statuses are excluded.
 From `education-provider-registry-docs`:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-establishment-from-local-bau.ps1" -SqlServer $bauSqlServer
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-establishment-from-local-bau.ps1"
 ```
 
 The source must be a local SQL Server copy, normally `gias_bau_test_local`.
 The command prompts for its reader password unless `EPR_BAU_SQL_PASSWORD` is
 set. Use `-UseWindowsAuthentication` for a local Windows-authenticated source.
-The target defaults to `establishment_local`, with PostgreSQL credentials in
+The target defaults to `127.0.0.1:5433/establishment`, with PostgreSQL credentials in
 `pgpass.conf` or `PGPASSWORD`.
 
 ## Loading and failures
@@ -36,7 +36,7 @@ loads **113557**. The same expansion applies to a list or selection file.
 From the workspace root:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-registry-docs\models\schema\automation\rebuild-establishment-from-local-bau.ps1" -Urn 113557 -PostgresPort 5433 -PostgresDatabase establishment
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-registry-docs\models\schema\automation\rebuild-establishment-from-local-bau.ps1" -Urn 113557
 ```
 
 For a list, use `-Urn "113557,136494"`. Omit the selection to migrate all eligible
@@ -51,11 +51,12 @@ Related establishments remain subject to the existing source status filters and
 rejection rules; a missing or rejected endpoint is recorded as a
 `reorganisation-dependency` rather than creating a partial event.
 
-The reorganisation phase implements R01-R07 from
-`establishment/cases/reorganisation-migration-cases.json`. The generic loader reads
-patterns, causes, participants, outcomes and directed succession pairs from that
-file. It validates each pair's two non-archived BAU assertions and checks source
-lifecycle dates against the target before writing the event in one transaction.
+The normal reorganisation phase discovers events from the complete local BAU
+links and lifecycle extracts using `migration/discover-establishment-reorganisations.sql`.
+It classifies, groups and validates events from source evidence without reading
+the case catalogue, an override file or a URN-specific cleanup script. The generic
+configured loader and `establishment/cases/reorganisation-migration-cases.json`
+are retained for controlled regression tests only.
 
 | Case | Pattern | Participants | Succession pairs |
 | --- | --- | --- | --- |

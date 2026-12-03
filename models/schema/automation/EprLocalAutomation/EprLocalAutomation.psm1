@@ -65,6 +65,7 @@ Export-ModuleMember -Function @(
 
     # Checked-in fixtures
     'Import-CheckedInEstablishmentFixture'
+    'Import-CheckedInReorganisationExamples'
     'Export-EstablishmentFixture'
 
     # Tests and reports

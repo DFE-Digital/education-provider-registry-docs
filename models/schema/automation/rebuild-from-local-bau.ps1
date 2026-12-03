@@ -1,9 +1,10 @@
 <#
 .SYNOPSIS
-Runs the independent Establishment and/or Governance local development seeds.
+Runs both Establishment and Governance local development seeds by default.
 .DESCRIPTION
-Choose -Establishment, -Governance, or both. Establishment runs first when both
-are selected. Each domain owns its schema, SQL and transaction boundaries.
+Omit domain switches to run both. Use -Establishment or -Governance to restrict
+the run to one domain. Establishment runs first when both are selected.
+Each domain owns its schema, SQL and transaction boundaries.
 #>
 [CmdletBinding()]
 param(
@@ -17,10 +18,10 @@ param(
     [string]$PostgresHost = '127.0.0.1',
     [string]$PostgresUser = 'postgres',
     [ValidateRange(1,65535)][int]$EstablishmentPort = 5433,
-    [ValidateSet('establishment_local','epr_establishment','establishment')][string]$EstablishmentDatabase = 'epr_establishment',
+    [ValidateSet('establishment_local','epr_establishment','establishment')][string]$EstablishmentDatabase = 'establishment',
     [string]$EstablishmentPassword = $env:PGPASSWORD,
-    [ValidateRange(1,65535)][int]$GovernancePort = 5434,
-    [ValidateSet('governance_local','epr_governance','governance')][string]$GovernanceDatabase = 'epr_governance',
+    [ValidateRange(1,65535)][int]$GovernancePort = 5433,
+    [ValidateSet('governance_local','epr_governance','governance')][string]$GovernanceDatabase = 'governance',
     [string]$GovernancePassword = $env:PGPASSWORD,
     [ValidateRange(1,999999)][int]$Urn,
     [string]$FixtureDirectory = [IO.Path]::GetTempPath(),
@@ -29,8 +30,12 @@ param(
     [switch]$RetryExcluded
 )
 $ErrorActionPreference = 'Stop'
+if (-not $PSBoundParameters.ContainsKey('Establishment') -and -not $PSBoundParameters.ContainsKey('Governance')) {
+    $Establishment=$true
+    $Governance=$true
+}
 if (-not $Establishment -and -not $Governance) {
-    throw 'Choose -Establishment, -Governance, or both switches.'
+    throw 'At least one domain must be enabled when domain switches are explicitly supplied.'
 }
 Import-Module (Join-Path $PSScriptRoot 'EprLocalAutomation/EprLocalAutomation.psm1') -Force
 # Resolve the shared source credential once. Domain scripts retain their own

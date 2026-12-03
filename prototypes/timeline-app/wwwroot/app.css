@@ -49,6 +49,7 @@ a { color: var(--link); }
 .key-box.continued { background: var(--continued); }
 .key-line { width: 24px; border-top: 2px solid var(--ink); }
 .key-line.dashed { border-top-style: dashed; }
+.key-line.dotted { border-top-style: dotted; border-color: #505a5f; }
 
 .timeline { display: flex; flex-direction: column; }
 .row { display: grid; grid-template-columns: 88px 32px minmax(0, 1fr); column-gap: 12px; }
@@ -80,32 +81,53 @@ a { color: var(--link); }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .badge { font-size: 12px; font-weight: 600; color: #fff; padding: 3px 9px; border-radius: 999px; }
 .badge.outline { font-weight: 500; color: var(--ink); border: 1px solid var(--spine); background: transparent; }
+.dq-badge { background: #fff3cd; color: #594300; }
+.dq-warning { border-left: 4px solid #b58500; padding: 6px 10px; font-size: 13px; background: #fff9e6; }
+.dq-warning summary { cursor: pointer; font-weight: 600; }
+.dq-warning ul { margin: 6px 0; padding-left: 20px; }
 
 .flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap: 10px; align-items: center; }
 .side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .arrow { display: flex; justify-content: center; }
 .person { display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); border-left-width: 4px; background: #fff; }
 .person.closed { background: var(--closed-fill); }
+.person.associated { background: #fff; }
+.key-box.association { background: #626a6e; }
+.association-flow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 10px; }
+.association-connector { font-size: 12px; color: var(--muted); }
+@media (max-width: 600px) { .association-flow { grid-template-columns: minmax(0,1fr); } }
 .person.entered { background: #e8f3e8; outline: 3px solid var(--ink); outline-offset: 0; }
 .person .name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.person .name a { color: inherit; text-decoration: none; }
+.person .name a { color: var(--link); text-decoration: underline; }
 .person .name a:hover { color: var(--link); text-decoration: underline; }
 .person .tag { font-size: 12px; font-weight: 600; }
 
 .pairs { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
 .pairs span { display: inline-flex; align-items: center; gap: 6px; }
 .note { margin: 0; font-size: 13px; color: var(--muted); }
+.relationship-cards { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 4px 0; }
+.relationship-group-title { font-size: 16px; font-weight: 600; margin: 0; }
+.relationship-flow { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); }
+.relationship-arrow { flex-direction: column; align-items: center; gap: 5px; }
+.edge-type { font-size: 11px; text-align: center; color: var(--muted); }
+.dated-flow { grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); }
+.link-observation, .link-caption { display: flex; flex-direction: column; gap: 4px; text-align: center; font-size: 12px; overflow-wrap: anywhere; }
+.link-date, .link-endpoints { font-size: 11px; color: var(--muted); }
+.relationship-arrow.recorded path { stroke: #505a5f; stroke-dasharray: 2 2; }
 .footnote { margin: 0; font-size: 13px; color: var(--muted); }
 
 @media (max-width: 600px) {
   .row { grid-template-columns: 64px 24px minmax(0, 1fr); column-gap: 8px; }
   .flow { grid-template-columns: minmax(0, 1fr); }
   .arrow { transform: rotate(90deg); }
+  .relationship-arrow { transform: none; }
+  .relationship-arrow svg { transform: rotate(90deg); }
 }
 
 [hidden] { display: none !important; }
 .show-button { min-height: 40px; padding: 8px 20px; border: 0; border-radius: 5px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
 .show-button:hover { background: #303536; }
 button:focus-visible { outline: 3px solid #ffdd00; outline-offset: 2px; }
+a.urn-link:focus-visible { outline: 3px solid #ffdd00; outline-offset: 2px; }
 .check { min-height: 32px; font-size: 14px; }
 @media (max-width: 600px) { .page { padding: 16px 12px 24px; } .intro h1 { font-size: 24px; } }

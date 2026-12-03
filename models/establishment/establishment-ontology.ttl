@@ -2499,7 +2499,7 @@ est:ProvisionChangeDirection
 est:Succession
     a owl:Class ;
     rdfs:label "Succession"@en ;
-    rdfs:comment "The fact that an establishment closed in a reorganisation and another establishment took over its provision. The successor can be newly opened or already exist. The predecessor and successor are always different establishments. Each pair is recorded once, whichever way it is read. Succession is a historical fact: it does not end when the successor later closes or has its own successor. Added v2.4."@en .
+    rdfs:comment "A source-recorded predecessor/successor pair within a reorganisation. Normally the predecessor closes and another establishment takes over its provision; the general source-classified Split relaxation can retain a Continued predecessor with two or more Opened receivers. Source provenance and lifecycle qualification are checked by migration. The predecessor and successor are always different establishments. Each pair is recorded once, whichever way it is read. Succession is a historical fact: it does not end when the successor later closes or has its own successor. Added v2.4."@en .
 
 est:ProvisionTransfer
     a owl:Class ;
@@ -3191,7 +3191,7 @@ est:AmalgamationPattern
 est:SplitPattern
     a owl:NamedIndividual, est:ReorganisationPattern ;
     rdfs:label "Split"@en ;
-    rdfs:comment "One establishment closes and its provision goes to two or more establishments, new or existing. Business registers call this a break-up. Added v2.4."@en .
+    rdfs:comment "One establishment normally closes and its provision goes to two or more establishments, new or existing. Explicit source-classified Split evidence can also support one Continued origin and two or more Opened receivers when migration validates reciprocal source links and matching lifecycle dates. This is a general relaxation, not a URN-specific exception. Business registers call the closed-origin form a break-up. Added v2.4."@en .
 
 est:SpinOutPattern
     a owl:NamedIndividual, est:ReorganisationPattern ;

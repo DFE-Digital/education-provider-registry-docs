@@ -3,24 +3,16 @@
 From the `education-provider-registry-docs` repository root:
 
 ```powershell
-# Establishment only.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1" -SqlServer "localhost" -Establishment
-
-# Governance only; keeps the already-loaded Establishment database.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1" -SqlServer "localhost" -Governance
-
-# Both domains, Establishment followed by Governance.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1" -SqlServer "localhost" -Establishment -Governance
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1"
 ```
 
-At least one domain switch is required.
+Both domains run by default, Establishment followed by Governance. Optional
+`-Establishment` or `-Governance` switches restrict the run to one domain.
+Explicitly disabling both domains is rejected before any database work.
 
-For the single **EPR Transation** instance on port 5433, containing databases
-`establishment` and `governance`, explicitly override the older defaults:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1" -SqlServer "localhost" -Establishment -Governance -EstablishmentPort 5433 -GovernancePort 5433 -EstablishmentDatabase "establishment" -GovernanceDatabase "governance"
-```
+The defaults use the configured transactional instance on port 5433, containing
+databases `establishment` and `governance`. No port or database overrides are
+needed for the commands above. The source defaults to `localhost/gias_bau_test_local`.
 
 Both password-file entries use the same transactional instance administrator
 password, with database names `establishment` and `governance` and port 5433.
@@ -39,17 +31,20 @@ remain independently runnable. There is no shared transaction across databases.
 A failure stops the wrapper; a completed Establishment load is retained if the
 later Governance load fails. Logged Establishment data rejections do not stop it.
 
+Explicit overrides remain available for alternative local targets, including
+the earlier `epr_*` and `*_local` database names.
+
 | Domain | Default target | Override parameters |
 | --- | --- | --- |
-| Establishment | `127.0.0.1:5433/epr_establishment` | `-EstablishmentPort`, `-EstablishmentDatabase`, `-EstablishmentPassword` |
-| Governance | `127.0.0.1:5434/epr_governance` | `-GovernancePort`, `-GovernanceDatabase`, `-GovernancePassword` |
+| Establishment | `127.0.0.1:5433/establishment` | `-EstablishmentPort`, `-EstablishmentDatabase`, `-EstablishmentPassword` |
+| Governance | `127.0.0.1:5433/governance` | `-GovernancePort`, `-GovernanceDatabase`, `-GovernancePassword` |
 
 Both databases must already exist. Configure their separate entries in
-`%APPDATA%\postgresql\pgpass.conf` using each instance's own password:
+`%APPDATA%\postgresql\pgpass.conf` using the transactional administrator password:
 
 ```text
-127.0.0.1:5433:epr_establishment:postgres:<establishment-password>
-127.0.0.1:5434:epr_governance:postgres:<governance-password>
+127.0.0.1:5433:establishment:postgres:<transactional-password>
+127.0.0.1:5433:governance:postgres:<transactional-password>
 ```
 
 Shared parameters include `-PostgresHost`, `-PostgresUser`, `-SqlServer`,

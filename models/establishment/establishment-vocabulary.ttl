@@ -3919,8 +3919,8 @@ est:SplitPattern
     a skos:Concept ;
     skos:inScheme est:establishmentDetailsVocabulary ;
     skos:prefLabel "Split"@en ;
-    skos:definition "One establishment closes and its provision goes to two or more establishments, new or existing."@en ;
-    skos:scopeNote "Business registers call this a break-up. Added v2.4."@en ;
+    skos:definition "One establishment normally closes and its provision goes to two or more establishments, new or existing. A source-classified Split may retain one Continued origin with two or more Opened receivers when explicit reciprocal Split evidence and matching lifecycle dates support the event."@en ;
+    skos:scopeNote "Business registers call the closed-origin form a break-up. The source-classified continuing-origin relaxation is general, not URN-specific; source provenance and grouping dates are checked by migration. Added v2.4."@en ;
     skos:broader est:ReorganisationPattern ;
     skos:related est:SplitSchoolOpenReason ;
     est:status "Provisional"@en .

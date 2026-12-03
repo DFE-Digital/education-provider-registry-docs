@@ -15,7 +15,8 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 
 var connectionString = builder.Configuration.GetConnectionString("Registry")
     ?? throw new InvalidOperationException("ConnectionStrings:Registry is not set.");
-builder.Services.AddSingleton(new TimelineStore(NpgsqlDataSource.Create(connectionString)));
+using var sourceReader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "data", "establishment-links.csv"));
+builder.Services.AddSingleton(new TimelineStore(NpgsqlDataSource.Create(connectionString), new SourceLinks(sourceReader)));
 
 var app = builder.Build();
 app.UseDefaultFiles();

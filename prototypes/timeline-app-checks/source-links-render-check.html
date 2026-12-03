@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Recorded source links rendering check</title>
+<link rel="stylesheet" href="../timeline-app/wwwroot/app.css">
+<body>
+<input id="urn-input"><button id="clear"></button><input id="connected-input" type="checkbox">
+<div id="prompt"></div><div id="summary"></div><div id="message"></div>
+<div id="timeline" style="max-width:1000px;margin:20px"></div><div id="legend"></div><form id="search"></form><button id="show"></button>
+<pre id="result">NOT RUN</pre>
+<script>
+window.addEventListener('error', event => { document.getElementById('result').textContent = 'FAIL: ' + event.message; });
+</script>
+<script src="../timeline-app/wwwroot/app.js"></script>
+<script>
+try {
+  const item = {
+    key: 'r:merger', kind: 'reorganisation', pattern: 'Merge', direct: true,
+    title: 'Sedbergh Junior School merged into Casterton and Sedbergh School',
+    participants: [
+      { urn:121739, name:'Sedbergh Junior School', outcome:'Closed', side:'from', effects:[], isEntered:false },
+      { urn:112445, name:'Casterton, Sedbergh Preparatory School', outcome:'Continued', side:'to', effects:['Age range changed'], isEntered:true },
+      { urn:112451, name:'Sedbergh School', outcome:'Continued', side:'to', effects:['Capacity increased'], isEntered:false }
+    ],
+    pairs: [{ kind:'succession', fromUrn:121739, toUrn:112445 }, { kind:'succession', fromUrn:121739, toUrn:112451 }],
+    sourceLinks: [
+      { fromUrn: 112445, toUrn: 112451, toName: 'Sedbergh School', label: 'Merged - expansion of school capacity', linkDate: '2013-09-20' },
+      { fromUrn: 112445, toUrn: 121739, toName: 'Sedbergh Junior School', label: 'Closure', linkDate: '2013-09-20' }
+    ]
+  };
+  const view = card(item, {urn:112445,name:'Casterton, Sedbergh Preparatory School'});
+  const cards = view.querySelectorAll('article');
+  if (cards.length !== 2) throw new Error('Expected two separate relationship cards');
+  if (cards[0].dataset.from !== '121739' || cards[0].dataset.to !== '112445') throw new Error('Succession direction changed');
+  if (cards[1].dataset.from !== '112445' || cards[1].dataset.to !== '112451') throw new Error('Capacity link direction changed');
+  if (cards[1].querySelector('h2').textContent !== 'Merged - expansion of school capacity') throw new Error('Capacity label missing');
+  if (!cards[1].querySelector('.arrow.recorded') || view.querySelector('.reverse')) throw new Error('Arrows must point left to right');
+  if (!cards[1].textContent.includes('Link dated 20 Sept 2013')) throw new Error('Link date changed');
+  for (const relation of cards) {
+    if (!relation.querySelector('.relationship-flow > .person:first-child').textContent.includes(relation.dataset.from)) throw new Error('Source establishment must be on the left');
+    if (!relation.querySelector('.relationship-flow > .person:last-child').textContent.includes(relation.dataset.to)) throw new Error('Destination establishment must be on the right');
+    if (!relation.querySelector('.person.entered').textContent.includes('112445')) throw new Error('Selected establishment highlight was lost');
+  }
+  if (view.querySelector('table') || view.textContent.includes('Provision transfer')) throw new Error('Source table or assumed transfer remains');
+  if (!view.textContent.includes('One merger event')) throw new Error('Cards must share one event');
+  if (view.textContent.includes('\u00c2') || !view.textContent.includes('\u00b7')) throw new Error('Middle dot encoding is broken');
+  const reciprocal = {...item, sourceLinks:[{fromUrn:112451,toUrn:112445,label:'Merged - change in age range',linkDate:null}]};
+  const reverseView = card(reciprocal,{urn:112451,name:'Sedbergh School'});
+  if (reverseView.querySelectorAll('article')[1].querySelector('h2').textContent !== 'Merged - change in age range') throw new Error('Reciprocal label changed');
+  if (!reverseView.textContent.includes('Link dated not recorded')) throw new Error('Missing link date invented');
+  if (!reverseView.querySelectorAll('article')[1].querySelector('.person:first-child').textContent.includes('112451')) throw new Error('Reciprocal source must also appear on the left');
+  const noSource = card({...item,sourceLinks:[]},{urn:112445,name:'Casterton'});
+  if (noSource.querySelector('.recorded')) throw new Error('Peer relationship invented without evidence');
+  item.sourceLinks[0].label = '<img src=x onerror=alert(1)>';
+  if (card(item,{urn:112445,name:'Casterton'}).querySelector('img')) throw new Error('Source text was interpreted as HTML');
+  item.sourceLinks[0].label = 'Merged - expansion of school capacity';
+  item.date = '2013-09-09';
+  data = {found:true,urn:112445,establishment:{urn:112445,name:'Casterton, Sedbergh Preparatory School'},items:[item],associations:[]};
+  render();
+  if (!document.getElementById('summary').textContent.startsWith('Showing 1 reorganisation')) throw new Error('Relationship cards counted as separate events');
+  if (document.getElementById('timeline').querySelectorAll('article').length !== 2) throw new Error('Timeline did not render two cards');
+  const poplar = {
+    key:'r:poplar',kind:'reorganisation',pattern:'Merge',direct:true,
+    title:'Poplar Grove School merged into Brent River College',date:'2014-10-01',dateSource:'closure',
+    participants:[
+      {urn:131441,name:'Poplar Grove School',outcome:'Closed',side:'from',effects:[],isEntered:true,closeDate:'2014-10-01'},
+      {urn:133660,name:'Brent River College',outcome:'Continued',side:'to',effects:['Capacity increased'],isEntered:false}
+    ],
+    pairs:[{kind:'succession',fromUrn:131441,toUrn:133660}],
+    sourceLinks:[{fromUrn:131441,toUrn:133660,label:'Expansion',linkDate:'2014-10-21'}]
+  };
+  data = {found:true,urn:131441,establishment:{urn:131441,name:'Poplar Grove School'},items:[poplar],associations:[]};
+  render();
+  const when = document.querySelector('.when');
+  if (!when.textContent.includes('1 Oct 2014') || when.querySelector('small').textContent !== 'School closure date') throw new Error('Timeline closure date basis missing');
+  const caption = document.querySelector('.arrow .link-caption');
+  if (!caption.textContent.includes('Expansion') || !caption.textContent.includes('Link dated 21 Oct 2014')) throw new Error('Original expansion link date missing from arrow');
+  if (!document.querySelector('.person.closed').textContent.includes('Close date: 1 Oct 2014')) throw new Error('Establishment closure date changed');
+  if (timelineDateLabel({...poplar,dateSource:'opening'}) !== 'School opening date') throw new Error('Opening date mislabeled');
+  if (timelineDateLabel({...poplar,dateSource:'reviewed'}) !== 'Event effective date') throw new Error('Reviewed date mislabeled');
+  if (timelineDateLabel({...poplar,date:null}) !== null) throw new Error('Unknown date given a false basis');
+  document.getElementById('result').textContent = 'PASS: two relationship cards, shared event, correct arrows, reciprocal labels, dates, absent evidence and safe text rendering';
+} catch (error) {
+  document.getElementById('result').textContent = 'FAIL: ' + error.message;
+}
+</script>
+</body>
+</html>

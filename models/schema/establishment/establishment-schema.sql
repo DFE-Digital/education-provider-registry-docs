@@ -859,12 +859,33 @@ CREATE INDEX establishment_provision_transfer_reorganisation_idx
     ON establishment.establishment_provision_transfer(establishment_reorganisation_id);
 
 COMMENT ON TABLE establishment.establishment_succession IS
-    'One direct closed-predecessor/successor pair. No pair type, expiry or current flag; event pattern and cause classify grouped pairs.';
+    'One source-recorded predecessor/successor pair. Lifecycle inconsistencies are retained with event DQ warnings, without forcing the predecessor Closed. Event pattern and cause classify grouped pairs.';
 COMMENT ON TABLE establishment.establishment_provision_transfer IS
     'One direct continuing-origin/recipient pair. Creation still requires reviewed evidence; no automatic LinkType mapping.';
 COMMENT ON COLUMN establishment.establishment_reorganisation.effective_date IS
     'Reviewed business date, not a source link, recording or import date. Grouped pairs use this date only.';
 COMMENT ON TABLE establishment.reorganisation_effect IS
     'Records that a change occurred, not before/after values; closed participants have no effects.';
+
+-- Ongoing arrangements between establishments, independent of reorganisations.
+CREATE TABLE establishment.establishment_association_type (
+    establishment_association_type_id integer PRIMARY KEY,
+    name text NOT NULL UNIQUE,
+    CHECK ((establishment_association_type_id,name) IN
+        ((1,'Sixth-form partnership'),(2,'Children''s centre association')))
+);
+CREATE TABLE establishment.establishment_association (
+    establishment_association_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    establishment_association_type_id integer NOT NULL REFERENCES establishment.establishment_association_type,
+    first_establishment_id uuid NOT NULL REFERENCES establishment.establishment,
+    second_establishment_id uuid NOT NULL REFERENCES establishment.establishment,
+    link_date date,
+    CHECK(first_establishment_id<>second_establishment_id),
+    UNIQUE(establishment_association_type_id,first_establishment_id,second_establishment_id)
+);
+CREATE INDEX establishment_association_second_idx ON establishment.establishment_association(second_establishment_id);
+CREATE INDEX establishment_association_first_idx ON establishment.establishment_association(first_establishment_id);
+COMMENT ON TABLE establishment.establishment_association IS
+    'An ongoing association, not a reorganisation. Sixth-form roles: first is centre, second is participating school. Children centre links are undirected and canonicalised by URN. Link date is a source recording date, not a reviewed start/end date; conflicting dates remain null with source evidence retained.';
 
 COMMIT;

@@ -41,3 +41,53 @@ urn|area_code|source_type_name|source_status_code|open_date|close_date|observed_
 139844|873|Academy converter|1|2013-07-01|NULL|2026-11-06
 142869|928|Free schools|1|2016-09-01|NULL|2026-11-06
 148341|865|Other independent school|8|2018-11-10|2018-11-10|2026-11-06
+105373|351|Other independent school|1|1980-09-30|NULL|2026-12-03
+105374|351|Other independent school|2|1980-09-30|2018-05-23|2026-12-03
+107953|383|Foundation school|2|NULL|2018-08-31|2026-12-03
+112445|943|Other independent school|1|1914-01-01|NULL|2026-12-03
+112451|943|Other independent school|1|1909-01-01|NULL|2026-12-03
+115575|916|Community school|2|NULL|2018-08-31|2026-12-03
+116236|850|Community school|2|NULL|2018-01-01|2026-12-03
+116237|850|Community school|1|NULL|NULL|2026-12-03
+117236|919|Community school|1|NULL|NULL|2026-12-03
+117288|919|Community school|2|NULL|2018-04-16|2026-12-03
+120633|925|Community school|2|NULL|2011-10-31|2026-12-03
+120634|925|Community school|2|NULL|2009-12-31|2026-12-03
+120636|925|Community school|2|NULL|2009-12-31|2026-12-03
+120699|925|Foundation school|2|NULL|2011-07-31|2026-12-03
+120700|925|Foundation school|2|NULL|2009-12-31|2026-12-03
+121739|909|Other independent school|2|1942-01-01|2013-09-09|2026-12-03
+122175|929|Community school|2|NULL|2009-08-31|2026-12-03
+122200|929|Community school|2|NULL|2009-08-31|2026-12-03
+122208|929|Community school|2|NULL|2009-08-31|2026-12-03
+122241|929|Community school|2|NULL|2009-08-31|2026-12-03
+122244|929|Community school|1|NULL|NULL|2026-12-03
+122252|929|Community school|2|NULL|2004-08-31|2026-12-03
+122253|929|Community school|2|NULL|2009-08-31|2026-12-03
+122316|929|Community school|2|NULL|2006-03-31|2026-12-03
+122337|929|Community school|2|NULL|2003-11-30|2026-12-03
+122342|929|Community school|2|NULL|2009-08-31|2026-12-03
+122359|929|Community school|2|NULL|2009-08-31|2026-12-03
+130486|340|Further education|2|NULL|2017-12-11|2026-12-03
+130488|342|Further education|1|NULL|NULL|2026-12-03
+130490|343|Further education|1|NULL|NULL|2026-12-03
+130527|372|Further education|1|NULL|NULL|2026-12-03
+130529|372|Further education|2|NULL|2017-01-31|2026-12-03
+130779|891|Further education|2|NULL|2016-02-01|2026-12-03
+131222|929|Voluntary aided school|2|2006-04-01|2018-08-31|2026-12-03
+131441|304|Pupil referral unit|2|1994-09-01|2014-10-01|2026-12-03
+132951|925|Sixth form centres|1|1995-10-26|NULL|2026-12-03
+133660|304|Pupil referral unit|1|2002-10-02|NULL|2026-12-03
+134474|929|Voluntary controlled school|2|2003-12-01|2009-08-31|2026-12-03
+134729|929|Voluntary controlled school|2|2004-09-01|2009-08-31|2026-12-03
+135387|343|Foundation school|2|2009-09-01|2017-12-01|2026-12-03
+135886|929|Academy sponsor led|1|2009-09-01|NULL|2026-12-03
+136044|925|Academy sponsor led|1|2010-01-01|NULL|2026-12-03
+137213|925|Academy converter|1|2011-08-01|NULL|2026-12-03
+137667|925|Academy converter|1|2011-11-01|NULL|2026-12-03
+140046|850|Other independent special school|1|2013-08-27|NULL|2026-12-03
+143910|850|Other independent special school|2|2017-04-12|2018-02-12|2026-12-03
+145956|929|Academy converter|1|2018-07-01|NULL|2026-12-03
+145957|929|Academy special converter|1|2018-07-01|NULL|2026-12-03
+146297|383|Academy converter|1|2018-09-01|NULL|2026-12-03
+146326|916|Academy sponsor led|1|2018-09-01|NULL|2026-12-03

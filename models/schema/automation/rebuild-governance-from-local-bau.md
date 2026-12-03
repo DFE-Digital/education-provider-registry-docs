@@ -1,20 +1,20 @@
 # Seed Governance from local BAU
 
 Run from the `education-provider-registry-docs` repository root after creating
-`epr_governance` on port 5434:
+`governance` on the configured transactional instance, port 5433:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-governance-from-local-bau.ps1" -SqlServer "localhost" -PostgresHost "127.0.0.1" -PostgresPort 5434 -PostgresDatabase "epr_governance"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-governance-from-local-bau.ps1"
 ```
 
 Add this connection to `%APPDATA%\postgresql\pgpass.conf`, replacing the password
-with the one chosen when initialising the Governance instance:
+with the transactional PostgreSQL administrator password:
 
 ```text
-127.0.0.1:5434:epr_governance:postgres:<your-governance-instance-password>
+127.0.0.1:5433:governance:postgres:<transactional-password>
 ```
 
-SQL Server defaults to `gias_bau_test_local`, login `reader`. The password comes
+The source defaults to `localhost/gias_bau_test_local`, login `reader`. The password comes
 from `EPR_BAU_SQL_PASSWORD` or a prompt. Use `-UseWindowsAuthentication` for
 Windows authentication. PostgreSQL also accepts `PGPASSWORD` or
 `-PostgresPassword`. Neither password is stored in the repository.

@@ -50,17 +50,17 @@ function New-BauSource {
 function New-PostgresTarget {
     <#
     .SYNOPSIS
-    Describes a local PostgreSQL database to write to.
+    Describes a local PostgreSQL target; defaults to the transactional Establishment database.
     .DESCRIPTION
     The password is optional; without it, psql uses pgpass.conf.
     .EXAMPLE
     $target = New-PostgresTarget
-    $governance = New-PostgresTarget -Database governance_local
+    $governance = New-PostgresTarget -Database governance
     #>
     param(
         [string]$PostgresHost = '127.0.0.1',
-        [int]$Port = 5432,
-        [string]$Database = 'establishment_local',
+        [int]$Port = 5433,
+        [string]$Database = 'establishment',
         [string]$User = 'postgres',
         [string]$Password = $env:PGPASSWORD
     )

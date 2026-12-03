@@ -19,6 +19,7 @@ DECLARE
     case_key text := payload->>'case_id';
     pattern_id integer; cause_id integer; event_id uuid; existing_events uuid[];
     missing_urns text; boundary_start date; boundary_end date; result jsonb;
+    continued_source_split boolean := false; replaced_events uuid[];
 BEGIN
     SELECT reorganisation_pattern_id INTO pattern_id FROM establishment.reorganisation_pattern WHERE name=payload->>'pattern';
     IF pattern_id IS NULL OR pattern_id NOT BETWEEN 1 AND 7 THEN
@@ -44,11 +45,30 @@ BEGIN
     SELECT 'transfer',origin_urn,recipient_urn,forward_link_type,reverse_link_type
     FROM jsonb_to_recordset(coalesce(payload->'provision_transfer_pairs','[]'))
         AS p(origin_urn integer,recipient_urn integer,forward_link_type text,reverse_link_type text);
+    continued_source_split := pattern_id=4
+        AND EXISTS (SELECT 1 FROM reorganisation_case_pair x JOIN reorganisation_case_participant p ON p.urn=x.predecessor_urn WHERE p.outcome='Continued')
+        AND (SELECT count(DISTINCT predecessor_urn) FROM reorganisation_case_pair)=1
+        AND (SELECT count(DISTINCT successor_urn) FROM reorganisation_case_pair)>=2
+        AND NOT EXISTS (SELECT 1 FROM reorganisation_case_pair WHERE pair_kind<>'succession' OR forward_link_type<>'2F' OR reverse_link_type<>'1F');
+    IF pattern_id=4 AND (
+        (SELECT count(DISTINCT predecessor_urn) FROM reorganisation_case_pair)<>1
+        OR (SELECT count(DISTINCT successor_urn) FROM reorganisation_case_pair)<2
+        OR EXISTS (SELECT 1 FROM reorganisation_case_pair WHERE pair_kind<>'succession')
+        OR EXISTS (SELECT 1 FROM reorganisation_case_pair x
+            JOIN reorganisation_case_participant p ON p.urn=x.predecessor_urn
+            WHERE p.outcome<>'Closed' AND NOT (continued_source_split AND p.outcome='Continued'))
+        OR EXISTS (SELECT 1 FROM reorganisation_case_participant p WHERE NOT EXISTS
+            (SELECT 1 FROM reorganisation_case_pair x WHERE x.predecessor_urn=p.urn OR x.successor_urn=p.urn))
+        OR (continued_source_split AND EXISTS (SELECT 1 FROM reorganisation_case_pair
+            WHERE forward_link_type<>'2F' OR reverse_link_type<>'1F'))
+    ) THEN
+        RAISE EXCEPTION 'Split requires one Closed origin and multiple receivers; Continued origin requires explicit reciprocal BAU Split evidence for case %',case_key;
+    END IF;
     IF NOT EXISTS(SELECT 1 FROM reorganisation_case_pair)
        OR EXISTS(SELECT 1 FROM reorganisation_case_pair p
            JOIN reorganisation_case_participant a ON a.urn=p.predecessor_urn
            JOIN reorganisation_case_participant b ON b.urn=p.successor_urn
-           WHERE (p.pair_kind='succession' AND a.outcome<>'Closed')
+           WHERE (p.pair_kind='succession' AND a.outcome<>'Closed' AND NOT (continued_source_split AND a.outcome='Continued'))
               OR (p.pair_kind='transfer' AND a.outcome<>'Continued') OR b.outcome NOT IN ('Opened','Continued')) THEN
         RAISE EXCEPTION 'Invalid pair directions for case %',case_key;
     END IF;
@@ -99,6 +119,25 @@ BEGIN
            OR (outcome='Opened' AND open_date<boundary_end)) THEN
         RAISE EXCEPTION 'BAU opening/closure chronology conflicts with case % outcomes',case_key;
     END IF;
+    IF continued_source_split AND (
+        boundary_start IS NULL OR boundary_end IS NULL
+        OR (SELECT count(*) FROM reorganisation_case_participant WHERE outcome='Continued')<>1
+        OR EXISTS (SELECT 1 FROM reorganisation_case_participant WHERE outcome='Continued'
+            AND (open_date>=boundary_start OR close_date<=boundary_end OR (status_code='2' AND close_date IS NULL)))
+        OR EXISTS (SELECT 1 FROM reorganisation_case_pair x
+            JOIN reorganisation_case_participant p ON p.urn=x.successor_urn
+            WHERE p.outcome<>'Opened' OR p.open_date<>boundary_start)
+        OR EXISTS (SELECT 1 FROM reorganisation_case_pair x WHERE NOT EXISTS
+            (SELECT 1 FROM jsonb_to_recordset(payload->'source_links') AS l(urn integer,linked_urn integer,link_type text,link_date text)
+             WHERE l.urn=x.predecessor_urn AND l.linked_urn=x.successor_urn AND l.link_type='2F'
+               AND nullif(l.link_date,'NULL')::date=boundary_start))
+        OR EXISTS (SELECT 1 FROM reorganisation_case_pair x WHERE NOT EXISTS
+            (SELECT 1 FROM jsonb_to_recordset(payload->'source_links') AS l(urn integer,linked_urn integer,link_type text,link_date text)
+             WHERE l.urn=x.successor_urn AND l.linked_urn=x.predecessor_urn AND l.link_type='1F'
+               AND nullif(l.link_date,'NULL')::date=boundary_start))
+    ) THEN
+        RAISE EXCEPTION 'Source-classified Split requires a continuing origin, new receivers and matching dated Split evidence for case %',case_key;
+    END IF;
     UPDATE reorganisation_case_participant p SET establishment_id=e.establishment_id
     FROM establishment.establishment e WHERE e.urn=p.urn;
     SELECT string_agg(urn::text,', ' ORDER BY urn) INTO missing_urns FROM reorganisation_case_participant WHERE establishment_id IS NULL;
@@ -115,6 +154,46 @@ BEGIN
             WHERE s.code::text IS DISTINCT FROM p.status_code OR l.open_date IS DISTINCT FROM p.open_date
                 OR l.close_date IS DISTINCT FROM p.close_date) THEN
             RAISE EXCEPTION 'Target lifecycle differs from BAU for case %; reload its establishments',case_key;
+        END IF;
+        -- A source-classified Split may replace earlier inferred spin-out events.
+        -- Validate their entire membership before consolidating; never take unrelated pairs.
+        IF continued_source_split THEN
+            SELECT array_agg(DISTINCT t.establishment_reorganisation_id) FILTER(WHERE t.establishment_reorganisation_id IS NOT NULL)
+            INTO replaced_events FROM establishment.establishment_provision_transfer t
+            JOIN reorganisation_case_participant a ON a.establishment_id=t.origin_establishment_id
+            JOIN reorganisation_case_participant b ON b.establishment_id=t.recipient_establishment_id
+            JOIN reorganisation_case_pair x ON x.predecessor_urn=a.urn AND x.successor_urn=b.urn;
+            IF cardinality(replaced_events)>0 THEN
+                IF EXISTS (SELECT 1 FROM establishment.establishment_reorganisation r
+                    WHERE r.establishment_reorganisation_id=ANY(replaced_events)
+                    AND (r.reorganisation_pattern_id<>5 OR r.effective_date IS NOT NULL OR r.reorganisation_cause_id IS NOT NULL))
+                  OR EXISTS (SELECT 1 FROM establishment.reorganisation_participant p
+                    WHERE p.establishment_reorganisation_id=ANY(replaced_events) AND NOT EXISTS
+                      (SELECT 1 FROM reorganisation_case_participant c WHERE c.establishment_id=p.establishment_id AND c.outcome_id=p.reorganisation_outcome_id))
+                  OR EXISTS (SELECT 1 FROM establishment.establishment_succession WHERE establishment_reorganisation_id=ANY(replaced_events))
+                  OR EXISTS (SELECT 1 FROM establishment.reorganisation_effect f JOIN establishment.reorganisation_participant p USING(reorganisation_participant_id)
+                    WHERE p.establishment_reorganisation_id=ANY(replaced_events))
+                  OR EXISTS (SELECT 1 FROM establishment.establishment_provision_transfer t
+                    WHERE t.establishment_reorganisation_id=ANY(replaced_events) AND (t.effective_date IS NOT NULL OR NOT EXISTS
+                      (SELECT 1 FROM reorganisation_case_pair x JOIN reorganisation_case_participant a ON a.urn=x.predecessor_urn
+                       JOIN reorganisation_case_participant b ON b.urn=x.successor_urn
+                       WHERE a.establishment_id=t.origin_establishment_id AND b.establishment_id=t.recipient_establishment_id)))
+                THEN RAISE EXCEPTION 'Source Split replacement conflicts with existing event data for case %',case_key; END IF;
+                event_id:=md5('gias-reviewed-reorganisation:'||case_key)::uuid;
+                INSERT INTO establishment.establishment_reorganisation(establishment_reorganisation_id,reorganisation_pattern_id,description)
+                VALUES(event_id,4,payload->>'description') ON CONFLICT DO NOTHING;
+                UPDATE migration.reorganisation_link_observation SET establishment_reorganisation_id=event_id,
+                    reason='General source Split rule replaces inferred spin-out; see migration run evidence'
+                    WHERE establishment_reorganisation_id=ANY(replaced_events);
+                UPDATE migration.reorganisation_discovery_event SET establishment_reorganisation_id=event_id,
+                    disposition='superseded',reason='General source Split rule replaces inferred spin-out'
+                    WHERE establishment_reorganisation_id=ANY(replaced_events);
+                UPDATE migration.reorganisation_dq_warning SET establishment_reorganisation_id=event_id
+                    WHERE establishment_reorganisation_id=ANY(replaced_events);
+                DELETE FROM establishment.establishment_provision_transfer WHERE establishment_reorganisation_id=ANY(replaced_events);
+                DELETE FROM establishment.reorganisation_participant WHERE establishment_reorganisation_id=ANY(replaced_events);
+                DELETE FROM establishment.establishment_reorganisation WHERE establishment_reorganisation_id=ANY(replaced_events);
+            END IF;
         END IF;
         SELECT array_agg(DISTINCT s.establishment_reorganisation_id) FILTER(WHERE s.establishment_reorganisation_id IS NOT NULL)
         INTO existing_events FROM (
@@ -193,7 +272,11 @@ BEGIN
         result:=jsonb_build_object('status','loaded','event_id',event_id,
             'participants',(SELECT count(*) FROM reorganisation_case_participant),
             'succession_pairs',(SELECT count(*) FROM reorganisation_case_pair WHERE pair_kind='succession'),
-            'provision_transfers',(SELECT count(*) FROM reorganisation_case_pair WHERE pair_kind='transfer'),'evidence',payload);
+            'provision_transfers',(SELECT count(*) FROM reorganisation_case_pair WHERE pair_kind='transfer'),
+            'classification_basis',CASE WHEN continued_source_split THEN 'source_split_continued_origin' ELSE 'configured_mapping' END,
+            'replaced_inferred_event_ids',coalesce(to_jsonb(replaced_events),
+                (SELECT notes::jsonb->'reorganisations'->case_key->'replaced_inferred_event_ids'
+                 FROM migration.migration_run WHERE migration_run_id='__RUN_ID__')),'evidence',payload);
         RAISE NOTICE 'Case % loaded: % participants, % pairs',case_key,
             (SELECT count(*) FROM reorganisation_case_participant),(SELECT count(*) FROM reorganisation_case_pair);
     END IF;

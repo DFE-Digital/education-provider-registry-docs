@@ -86,13 +86,20 @@ function Import-CheckedInEstablishmentFixture {
             @($maintenanceRows.urn | Select-Object -Unique).Count -ne $targetUrns.Count) {
             throw 'Checked-in maintenance observations must cover each selected establishment exactly once.'
         }
-        $maintenanceCsv = Join-Path $maintenanceWorkspace 'selected-maintenance-source-observations.csv'
         $maintenanceLines = @(Get-Content -LiteralPath (Get-SchemaPath 'seed/fixtures/maintenance-source-observations.csv'))
-        $selectedLines = @($maintenanceLines[0]) + @($maintenanceLines | Select-Object -Skip 1 |
-            Where-Object { ($_ -split '\|',2)[0] -in $targetUrns })
-        [System.IO.File]::WriteAllLines($maintenanceCsv, [string[]]$selectedLines, [System.Text.UTF8Encoding]::new($false))
-        Import-MaintenanceObservationFixture -Target $Target -CsvPath $maintenanceCsv `
-            -SourceDatabase 'gias_bau_test_local' -WorkingDirectory $maintenanceWorkspace
+        # Each captured observation date is its own snapshot. Do not relabel older
+        # sanity observations with the newer timeline fixture capture date.
+        $batch=0
+        foreach($capture in ($maintenanceRows|Group-Object observed_date)){
+            $batch++
+            $captureUrns=@($capture.Group.urn)
+            $maintenanceCsv = Join-Path $maintenanceWorkspace ("selected-maintenance-$batch.csv")
+            $selectedLines = @($maintenanceLines[0]) + @($maintenanceLines | Select-Object -Skip 1 |
+                Where-Object { ($_ -split '\|',2)[0] -in $captureUrns })
+            [System.IO.File]::WriteAllLines($maintenanceCsv, [string[]]$selectedLines, [System.Text.UTF8Encoding]::new($false))
+            Import-MaintenanceObservationFixture -Target $Target -CsvPath $maintenanceCsv `
+                -SourceDatabase 'gias_bau_test_local' -WorkingDirectory $maintenanceWorkspace
+        }
     } finally { Remove-RunWorkspace -Path $maintenanceWorkspace }
 }
 

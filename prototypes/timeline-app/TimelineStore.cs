@@ -5,9 +5,13 @@ namespace ReorganisationTimeline;
 
 public sealed record EstablishmentRef(int Urn, string Name);
 
-public sealed record ItemParticipant(int Urn, string Name, string Outcome, IReadOnlyList<string> Effects, string Side, bool IsEntered);
+public sealed record ItemParticipant(int Urn, string Name, string Outcome, IReadOnlyList<string> Effects, string Side, bool IsEntered, string? Status = null,
+    DateOnly? OpenDate = null, DateOnly? CloseDate = null, string? OpenReason = null, string? CloseReason = null);
 
 public sealed record ItemPair(string Kind, int FromUrn, int ToUrn);
+
+public sealed record TimelineAssociation(Guid Id, string Type, DateOnly? LinkDate,
+    IReadOnlyList<ItemParticipant> Participants);
 
 public sealed record TimelineItem(
     string Key,
@@ -21,7 +25,9 @@ public sealed record TimelineItem(
     EstablishmentRef? Via,
     IReadOnlyList<ItemParticipant> Participants,
     IReadOnlyList<ItemPair> Pairs,
-    string? Note);
+    string? Note,
+    IReadOnlyList<string>? Warnings = null,
+    IReadOnlyList<SourceLink>? SourceLinks = null);
 
 public sealed record TimelineResponse(
     int Urn,
@@ -29,7 +35,8 @@ public sealed record TimelineResponse(
     EstablishmentRef? Establishment,
     bool Connected,
     bool Truncated,
-    IReadOnlyList<TimelineItem> Items);
+    IReadOnlyList<TimelineItem> Items,
+    IReadOnlyList<TimelineAssociation> Associations);
 
 public sealed class MissingSchemaException(string message) : Exception(message);
 
@@ -38,7 +45,7 @@ public sealed class MissingSchemaException(string message) : Exception(message);
 /// for an establishment. When asked, it follows them to connected establishments.
 /// Every request reads inside one read-only, repeatable-read transaction.
 /// </summary>
-public sealed class TimelineStore(NpgsqlDataSource dataSource)
+public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourceLinks)
 {
     private const int MaxSteps = 20;
     private const int MaxItems = 300;
@@ -54,19 +61,19 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
         await ExecuteAsync(connection, "SET TRANSACTION READ ONLY; SET LOCAL search_path = establishment;", ct);
 
         await using (var check = new NpgsqlCommand(
-            "SELECT to_regclass('establishment.establishment_reorganisation') IS NOT NULL", connection))
+            "SELECT to_regclass('establishment.establishment_reorganisation') IS NOT NULL AND to_regclass('establishment.establishment_association') IS NOT NULL", connection))
         {
             if (!(bool)(await check.ExecuteScalarAsync(ct))!)
             {
                 throw new MissingSchemaException(
-                    "The configured database has no reorganisation tables. Check that the app connects to read_projection and that the reorganisation tables are replicated.");
+                    "The configured database needs the current reorganisation and association tables. Run the updated transactional migration and replicate these tables to read_projection.");
             }
         }
 
         var root = await ReadEstablishmentAsync(connection, urn, ct);
         if (root is null)
         {
-            return new TimelineResponse(urn, false, null, connected, false, []);
+            return new TimelineResponse(urn, false, null, connected, false, [], []);
         }
 
         // Breadth-first search over shared reorganisations and standalone pairs.
@@ -110,6 +117,8 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
         var effects = await ReadEffectsAsync(connection, participants.Select(p => p.ParticipantId).ToArray(), ct);
         var successions = await ReadPairsAsync(connection, SuccessionSql, reorgIds, successionIds, ct);
         var transfers = await ReadPairsAsync(connection, TransferSql, reorgIds, transferIds, ct);
+        // Direct ongoing associations are shown separately, never traversed as succession.
+        var associations = await ReadAssociationsAsync(connection, root.Id, urn, ct);
         await transaction.CommitAsync(ct);
 
         var people = new Dictionary<Guid, Person> { [root.Id] = root };
@@ -135,7 +144,7 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
             var list = members.Select(m => new ItemParticipant(
                 m.Urn, m.Name, m.Outcome, effects.GetValueOrDefault(m.ParticipantId) ?? [],
                 IsFrom(m.Urn, m.Outcome, origins, receivers, pairs.Count) ? "from" : "to",
-                m.Urn == urn)).ToList();
+                m.Urn == urn, m.Status)).ToList();
 
             var (date, source) = r.EffectiveDate is DateOnly d
                 ? (d, "reviewed")
@@ -143,9 +152,12 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
                              members.Where(m => m.Outcome == "Closed").Select(m => m.CloseDate));
 
             var key = (Kind: 'r', r.Id);
+            // The connected flag controls event discovery, not membership within an event.
+            // Always retain every participant, pair and effect in a selected reorganisation.
             items.Add(new TimelineItem("r:" + r.Id, "reorganisation", r.Pattern, r.Cause,
                 Titles.ForReorganisation(r.Pattern, r.Cause, list), date, source,
-                via[key] is null, ViaRef(via[key]), list, pairs, r.Description));
+                via[key] is null, ViaRef(via[key]), list, pairs, r.Description,
+                LifecycleWarnings(list, pairs), sourceLinks.ForParticipants(list, urn)));
         }
 
         foreach (var (kind, letter, rows) in new[] { ("succession", 's', successions), ("transfer", 't', transfers) })
@@ -170,12 +182,65 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
             }
         }
 
+        // Load lifecycle details once for all displayed cards, including associations and standalone pairs.
+        var displayedUrns = items.SelectMany(i => i.Participants).Concat(associations.SelectMany(a => a.Participants))
+            .Select(p => p.Urn).Distinct().ToArray();
+        var lifecycle = new Dictionary<int, ItemParticipant>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT e.urn, l.open_date, l.close_date, opened.name, closed.name, status.name
+            FROM establishment.establishment e
+            LEFT JOIN establishment.establishment_lifecycle l USING(establishment_id)
+            LEFT JOIN establishment.reason_establishment_opened opened USING(reason_establishment_opened_id)
+            LEFT JOIN establishment.reason_establishment_closed closed USING(reason_establishment_closed_id)
+            LEFT JOIN establishment.establishment_status status USING(establishment_status_id)
+            WHERE e.urn = ANY(@urns)
+            """, connection))
+        {
+            command.Parameters.AddWithValue("urns", displayedUrns);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+                lifecycle[reader.GetInt32(0)] = new ItemParticipant(reader.GetInt32(0), "", "", [], "", false,
+                    StringOrNull(reader, 5), DateOrNull(reader, 1), DateOrNull(reader, 2), StringOrNull(reader, 3), StringOrNull(reader, 4));
+        }
+        ItemParticipant WithLifecycle(ItemParticipant p) => lifecycle.TryGetValue(p.Urn, out var l)
+            ? p with { Status = l.Status, OpenDate = l.OpenDate, CloseDate = l.CloseDate, OpenReason = l.OpenReason, CloseReason = l.CloseReason }
+            : p;
+        items = items.Select(i => i with { Participants = i.Participants.Select(WithLifecycle).ToList() }).ToList();
+        associations = associations.Select(a => a with { Participants = a.Participants.Select(WithLifecycle).ToList() }).ToList();
+
         items = items
             .OrderBy(i => i.Date is null)
             .ThenByDescending(i => i.Date)
             .ThenBy(i => i.Title, StringComparer.Ordinal)
             .ToList();
-        return new TimelineResponse(urn, true, new EstablishmentRef(root.Urn, root.Name), connected, truncated, items);
+        return new TimelineResponse(urn, true, new EstablishmentRef(root.Urn, root.Name), connected, truncated, items, associations);
+    }
+
+    private static async Task<List<TimelineAssociation>> ReadAssociationsAsync(
+        NpgsqlConnection connection, Guid rootId, int urn, CancellationToken ct)
+    {
+        const string sql = """
+            SELECT a.establishment_association_id,t.name,a.link_date,a.establishment_association_type_id,
+                   first_e.urn,first_e.name,second_e.urn,second_e.name
+            FROM establishment.establishment_association a
+            JOIN establishment.establishment_association_type t USING(establishment_association_type_id)
+            JOIN establishment.establishment first_e ON first_e.establishment_id=a.first_establishment_id
+            JOIN establishment.establishment second_e ON second_e.establishment_id=a.second_establishment_id
+            WHERE a.first_establishment_id=@root OR a.second_establishment_id=@root
+            ORDER BY a.link_date DESC NULLS LAST,first_e.urn,second_e.urn
+            """;
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("root", rootId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var result = new List<TimelineAssociation>();
+        while (await reader.ReadAsync(ct))
+        {
+            var sixthForm = reader.GetInt32(3) == 1;
+            result.Add(new TimelineAssociation(reader.GetGuid(0), reader.GetString(1), DateOrNull(reader, 2),
+                [new(reader.GetInt32(4),reader.GetString(5),sixthForm ? "Sixth-form centre" : "Associated establishment",[],"from",reader.GetInt32(4)==urn),
+                 new(reader.GetInt32(6),reader.GetString(7),sixthForm ? "Participating school" : "Associated establishment",[],"to",reader.GetInt32(6)==urn)]));
+        }
+        return result;
     }
 
     // An establishment is on the "before" side if provision leaves it and nothing arrives.
@@ -187,9 +252,9 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
     private static (DateOnly?, string?) DeriveDate(IEnumerable<DateOnly?> openings, IEnumerable<DateOnly?> closures)
     {
         var opened = openings.Where(d => d is not null).Min();
-        if (opened is not null) return (opened, "lifecycle");
+        if (opened is not null) return (opened, "opening");
         var closed = closures.Where(d => d is not null).Max();
-        return closed is not null ? (closed, "lifecycle") : (null, null);
+        return closed is not null ? (closed, "closure") : (null, null);
     }
 
     private static async Task ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken ct)
@@ -263,6 +328,17 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
         return result;
     }
 
+    // Origin describes the direction of provision, not closure. A continued origin
+    // may legitimately remain open, including after a spin-out or provision transfer.
+    // Flag an open origin only when its recorded event outcome is Closed.
+    // Authoritative DQ records remain in the migration schema.
+    public static IReadOnlyList<string> LifecycleWarnings(IReadOnlyList<ItemParticipant> participants, IReadOnlyList<ItemPair> pairs) =>
+        participants.Where(p => p.Outcome == "Closed"
+            && p.Status?.StartsWith("Open", StringComparison.OrdinalIgnoreCase) == true
+            && pairs.Any(pair => pair.FromUrn == p.Urn))
+        .Select(p => $"{p.Urn} {p.Name} has a Closed outcome for this reorganisation but is currently recorded as {p.Status}. Review closure dates and any reopening evidence.")
+        .ToList();
+
     private sealed record ReorganisationRow(Guid Id, string Pattern, string? Cause, DateOnly? EffectiveDate, string? Description);
 
     private static async Task<List<ReorganisationRow>> ReadReorganisationsAsync(NpgsqlConnection connection, Guid[] ids, CancellationToken ct)
@@ -287,17 +363,18 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
     }
 
     private sealed record ParticipantRow(Guid ReorganisationId, Guid ParticipantId, Guid EstablishmentId, int Urn,
-        string Name, string Outcome, DateOnly? OpenDate, DateOnly? CloseDate);
+        string Name, string Outcome, DateOnly? OpenDate, DateOnly? CloseDate, string? Status);
 
     private static async Task<List<ParticipantRow>> ReadParticipantsAsync(NpgsqlConnection connection, Guid[] ids, CancellationToken ct)
     {
         const string sql = """
             SELECT rp.establishment_reorganisation_id, rp.reorganisation_participant_id, e.establishment_id, e.urn, e.name,
-                   o.name, l.open_date, l.close_date
+                   o.name, l.open_date, l.close_date, status.name
             FROM reorganisation_participant rp
             JOIN establishment e ON e.establishment_id = rp.establishment_id
             JOIN reorganisation_outcome o ON o.reorganisation_outcome_id = rp.reorganisation_outcome_id
             LEFT JOIN establishment_lifecycle l ON l.establishment_id = e.establishment_id
+            LEFT JOIN establishment_status status ON status.establishment_status_id=l.establishment_status_id
             WHERE rp.establishment_reorganisation_id = ANY(@ids)
             ORDER BY e.urn
             """;
@@ -308,7 +385,7 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource)
         while (await reader.ReadAsync(ct))
         {
             result.Add(new ParticipantRow(reader.GetGuid(0), reader.GetGuid(1), reader.GetGuid(2), reader.GetInt32(3),
-                reader.GetString(4), reader.GetString(5), DateOrNull(reader, 6), DateOrNull(reader, 7)));
+                reader.GetString(4), reader.GetString(5), DateOrNull(reader, 6), DateOrNull(reader, 7), StringOrNull(reader, 8)));
         }
         return result;
     }

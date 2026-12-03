@@ -19,7 +19,8 @@ We call this topic **establishment reorganisation**, the term DfE and councils a
 
 The reorganisation says what happened. Participants, outcomes and effects say what it did to each establishment. Succession and provision transfer say where provision went.
 
-Ongoing associations, such as sixth-form partnerships, aren't reorganisations. They are outside this model. See [Ongoing associations](#ongoing-associations).
+Ongoing associations, such as sixth-form partnerships, are separate from reorganisations. They are implemented in the [association model](establishment-association-logical-model.md).
+
 
 
 ## ERD
@@ -148,6 +149,8 @@ What shape did this reorganisation take: succession, merge, amalgamation, split 
 | Transfer between continuing establishments | Provision moves between establishments that all carry on, and none is created. |
 | Complex reorganisation | Two or more establishments give provision and two or more receive it. |
 
+The Closed-origin rule for Split remains the default. A general source-classified relaxation permits a Continued origin with two or more Opened receivers when reciprocal BAU Split School observations (`2F`/`1F`), matching opening/link dates and the origin's lifecycle support the grouping. This is data driven and requires no URN-specific mapping or individual approval. See the [general relaxation](../../../../docs/transformation/data/modelling/reorganisation/source-classified-split-relaxation.md).
+
 *Transfer between continuing establishments* isn't in the taxonomy yet. We found the gap while writing the rules. Without it, a nursery moving from one open school to another open school has no pattern. It needs business confirmation.
 
 A change affecting only one establishment belongs in its dated attribute history. It does not create a reorganisation. Effects record changes that accompany a reorganisation between establishments.
@@ -156,7 +159,7 @@ Explicit BAU amalgamation codes (`2K`, `6.1`, `6.2`) select pattern 3 ahead of t
 
 ### Pattern rules
 
-The pattern is stored because it is the classification people search for and review. It must also agree with the reorganisation's participants and pairs. A mismatch means the pattern or the participants are wrong, and the reorganisation is held for review.
+The pattern is stored because it is the classification people search for and review. It must also agree with the reorganisation's participants and pairs. A mismatch is flagged for review. A supported source assertion remains visible with warnings; uncertain direction or conflicting classifications still prevent an invented relationship.
 
 In these rules, a **giver** is a participant that is the predecessor or origin in at least one of the reorganisation's pairs. A **receiver** is a participant that is the successor or recipient in at least one pair. A participant can be both.
 
@@ -165,10 +168,12 @@ In these rules, a **giver** is a participant that is the predecessor or origin i
 | Succession | Exactly one, closed | Exactly one, opened | One succession |
 | Merge | One or more; Closed or Continued | One or more, all Continued | Succession from closed givers; independently evidenced provision transfers from continuing givers |
 | Amalgamation | One or more, all closed | Exactly one, opened or continued | Succession only |
-| Split | Exactly one, closed | Two or more, opened or continued | Succession only |
+| Split | Exactly one; Closed normally, Continued under the source-classified relaxation | Two or more; all Opened for a Continued origin | Succession only |
 | Spin-out | Exactly one, continued | One or more, all opened | Provision transfer only |
 | Transfer between continuing establishments | One or more, all continued | One or more, all continued | Provision transfer only |
 | Complex reorganisation | Two or more | Two or more | Any mix |
+
+For a qualifying source-classified Split, retain the origin's Continued outcome and record the source predecessor/successor pairs as successions. Do not infer provision transfers merely from that outcome. Source provenance and grouping evidence stay in the migration audit, outside the business schema. SHACL permits the corresponding one-Continued-origin, two-or-more-Opened-receivers shape; migration checks the BAU evidence and dates.
 
 Every reorganisation involves at least two distinct establishments, and every participant appears in a succession or provision-transfer pair within that event.
 
@@ -281,7 +286,7 @@ One effect type replaces each combined BAU label. `2Q` "Merged - expansion in sc
 
 ## Establishment succession
 
-`establishment_succession` records that provision moved from an establishment that closed. The succession creation rules still apply in full.
+`establishment_succession` records a source predecessor/successor assertion. The normal business case has a closed predecessor; retained lifecycle discrepancies carry warnings rather than forcing closure. The succession creation rules still apply in full.
 
 Business-friendly pattern:
 
@@ -292,7 +297,7 @@ Which establishment closed, and which establishment took over its provision?
 | Column | Required | Meaning and rule |
 | --- | --- | --- |
 | `establishment_succession_id` | Yes | Generated opaque technical key. |
-| `predecessor_establishment_id` | Yes | The establishment that closed. |
+| `predecessor_establishment_id` | Yes | The source predecessor; normally Closed, or Continued under the source-classified Split relaxation. |
 | `successor_establishment_id` | Yes | The establishment that took over its provision. |
 | `establishment_reorganisation_id` | No | The reorganisation that produced this pair, where we know it. |
 | `effective_date` | No | Only used when there is no reorganisation. See [Dates](#dates). |
@@ -324,7 +329,7 @@ Provision transfer needs its own creation rules, written like the succession rul
 - Succession must not form a cycle. Following successors must never lead back to the start.
 - A pair can exist without a reorganisation. Most migrated BAU links will start that way, because the source records pairs, not reorganisations. We group pairs into a reorganisation only when the evidence supports it.
 - When a pair belongs to a reorganisation, both establishments must be participants in that reorganisation.
-- A succession predecessor must have outcome Closed in its reorganisation. A provision-transfer origin must not.
+- A succession predecessor normally has outcome Closed. The general source-classified Split relaxation permits one Continued origin with two or more Opened receivers, qualified by migration evidence. A provision-transfer origin must not have outcome Closed.
 - The same two establishments can't have both a succession and a provision transfer from the same reorganisation.
 - We don't store a type on either pair. The pattern and cause of the reorganisation classify it. This replaces `establishment_succession_type` in the original proposal.
 
@@ -343,7 +348,10 @@ When we later group a pair into a reorganisation, its date moves to the reorgani
 
 ## Ongoing associations
 
-Sixth-form partnerships and children's centre links aren't reorganisations, so they don't belong in this model. Each needs its own named relationship, with start and end dates and participant roles. We should first check whether they fit the group model since GIAS already has group types for children's centres.
+Sixth-form partnerships and children's centre links are implemented in separate
+association tables. Sixth-form roles distinguish centre and participating school;
+CC links are undirected. The source link date is retained separately from any
+unestablished membership period. See the [association model](establishment-association-logical-model.md).
 
 ## Examples
 
@@ -389,9 +397,3 @@ Sixth-form partnerships and children's centre links aren't reorganisations, so t
 | Effects | Casterton: Age range changed. Sedbergh School: Capacity increased. |
 | Succession | 121739 → 112445; 121739 → 112451 |
 | Provision transfer | Record only if separate evidence establishes a transfer and its direction between the continuing schools. |
-
-The event remains Merge whether or not a transfer between the continuing receivers is established. Age-range and capacity effects do not establish such a transfer.
-
-These six BAU links become one reorganisation, three participants, two effects and up to four pairs.
-
-

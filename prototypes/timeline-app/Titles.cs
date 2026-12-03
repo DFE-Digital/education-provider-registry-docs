@@ -16,6 +16,12 @@ public static class Titles
             var entered = people.FirstOrDefault(p => p.IsEntered);
             if (entered?.Outcome == "Closed") return $"Successor: {References("Opened")}";
             if (entered?.Outcome == "Opened") return $"Predecessor: {References("Closed")}";
+            if (entered is not null && closed == "")
+            {
+                var others = Join(people.Where(p => p.Urn != entered.Urn)
+                    .Select(p => $"{p.Urn} {p.Name}").ToList());
+                return entered.Side == "from" ? $"Successor: {others}" : $"Predecessor: {others}";
+            }
             return $"{opened} succeeded {closed}";
         }
 
@@ -26,6 +32,7 @@ public static class Titles
             "Amalgamation" when opened != "" => $"{opened} formed",
             "Amalgamation" when continued != "" => $"{closed} amalgamated into {continued}",
             "Split" when closed != "" => $"{closed} split",
+            "Split" when continued != "" && opened != "" => $"Split from {continued} to {opened}",
             "Spin-out" when opened != "" => $"{opened} spun out",
             "Transfer between continuing establishments" => "Provision transferred between establishments",
             _ when closed != "" => $"{closed} reorganised",

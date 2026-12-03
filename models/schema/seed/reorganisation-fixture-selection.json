@@ -1,0 +1,209 @@
+{
+    "organisationType":  "establishment-fixture-set",
+    "capturedOn":  "2026-12-03",
+    "source":  "Local BAU-derived data; examples checked against the 30 November public links extract",
+    "urns":  [
+                 105373,
+                 105374,
+                 107953,
+                 112445,
+                 112451,
+                 115575,
+                 116236,
+                 116237,
+                 117236,
+                 117288,
+                 120633,
+                 120634,
+                 120636,
+                 120699,
+                 120700,
+                 121739,
+                 122175,
+                 122200,
+                 122208,
+                 122241,
+                 122244,
+                 122252,
+                 122253,
+                 122316,
+                 122337,
+                 122342,
+                 122359,
+                 130486,
+                 130488,
+                 130490,
+                 130527,
+                 130529,
+                 130779,
+                 131222,
+                 131441,
+                 132951,
+                 133660,
+                 134474,
+                 134729,
+                 135387,
+                 135886,
+                 136044,
+                 137213,
+                 137667,
+                 140046,
+                 143910,
+                 145956,
+                 145957,
+                 146297,
+                 146326
+             ],
+    "examples":  [
+                     {
+                         "code":  "2",
+                         "label":  "Successor",
+                         "urn":  115575,
+                         "linked_urn":  146326,
+                         "link_date":  "2018-09-01",
+                         "source_link_id":  30001
+                     },
+                     {
+                         "code":  "1",
+                         "label":  "Predecessor",
+                         "urn":  146297,
+                         "linked_urn":  107953,
+                         "link_date":  "2018-09-01",
+                         "source_link_id":  29938
+                     },
+                     {
+                         "code":  "1L",
+                         "label":  "Predecessor - merged",
+                         "urn":  130488,
+                         "linked_urn":  130486,
+                         "link_date":  "2017-12-11",
+                         "source_link_id":  28610
+                     },
+                     {
+                         "code":  "6",
+                         "label":  "Successor - merged",
+                         "urn":  130486,
+                         "linked_urn":  130488,
+                         "link_date":  "2017-12-11",
+                         "source_link_id":  28611
+                     },
+                     {
+                         "code":  "6.1",
+                         "label":  "Predecessor - amalgamated",
+                         "urn":  131222,
+                         "linked_urn":  122244,
+                         "link_date":  "2018-08-31",
+                         "source_link_id":  28712
+                     },
+                     {
+                         "code":  "6.2",
+                         "label":  "Successor - amalgamated",
+                         "urn":  117288,
+                         "linked_urn":  117236,
+                         "link_date":  "2018-04-17",
+                         "source_link_id":  29567
+                     },
+                     {
+                         "code":  "5",
+                         "label":  "Sixth Form Centre School",
+                         "urn":  132951,
+                         "linked_urn":  137667,
+                         "link_date":  "2018-07-02",
+                         "source_link_id":  29947
+                     },
+                     {
+                         "code":  "2K",
+                         "label":  "Result of Amalgamation",
+                         "urn":  143910,
+                         "linked_urn":  140046,
+                         "link_date":  "2018-02-12",
+                         "source_link_id":  28715
+                     },
+                     {
+                         "code":  "4",
+                         "label":  "Sixth Form Centre Link",
+                         "urn":  137667,
+                         "linked_urn":  132951,
+                         "link_date":  "2018-07-02",
+                         "source_link_id":  29946
+                     },
+                     {
+                         "code":  "2F",
+                         "label":  "Successor - Split School",
+                         "urn":  135886,
+                         "linked_urn":  145957,
+                         "link_date":  "2018-07-01",
+                         "source_link_id":  29929
+                     },
+                     {
+                         "code":  "1F",
+                         "label":  "Predecessor - Split School",
+                         "urn":  145957,
+                         "linked_urn":  135886,
+                         "link_date":  "2018-07-01",
+                         "source_link_id":  29928
+                     },
+                     {
+                         "code":  "9",
+                         "label":  "Other",
+                         "urn":  130529,
+                         "linked_urn":  130527,
+                         "link_date":  "2017-02-01",
+                         "source_link_id":  27074
+                     },
+                     {
+                         "code":  "2Q",
+                         "label":  "Merged - expansion in school capacity and changer in age range",
+                         "urn":  105373,
+                         "linked_urn":  105374,
+                         "link_date":  "2018-05-23",
+                         "source_link_id":  29487
+                     },
+                     {
+                         "code":  "2O",
+                         "label":  "Merged - change in age range",
+                         "urn":  116237,
+                         "linked_urn":  116236,
+                         "link_date":  "2018-01-01",
+                         "source_link_id":  28548
+                     },
+                     {
+                         "code":  "2P",
+                         "label":  "Merged - expansion of school capacity",
+                         "urn":  130490,
+                         "linked_urn":  135387,
+                         "link_date":  "2017-12-01",
+                         "source_link_id":  28546
+                     },
+                     {
+                         "code":  "1I",
+                         "label":  "Closure",
+                         "urn":  112445,
+                         "linked_urn":  121739,
+                         "link_date":  "2013-09-20",
+                         "source_link_id":  17520
+                     },
+                     {
+                         "code":  "2A",
+                         "label":  "Expansion",
+                         "urn":  131441,
+                         "linked_urn":  133660,
+                         "link_date":  "2014-10-21",
+                         "source_link_id":  19813
+                     }
+                 ],
+    "absentCodes":  [
+                        "CC",
+                        "0"
+                    ],
+    "expectedUnresolvedLinkIds":  [
+                                      17517,
+                                      17519,
+                                      19812,
+                                      27074,
+                                      28546,
+                                      28548,
+                                      29487
+                                  ],
+    "expectedUnresolvedReason":  "Consequence-only and Other observations are retained without inferring an unsupported directed event; companion evidence may establish an event separately."
+}

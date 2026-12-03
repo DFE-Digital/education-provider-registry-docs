@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS migration.reorganisation_link_observation (
     PRIMARY KEY(migration_run_id,source_link_id)
 );
 ALTER TABLE migration.reorganisation_link_observation ADD COLUMN IF NOT EXISTS source_label text;
+ALTER TABLE migration.reorganisation_link_observation ADD COLUMN IF NOT EXISTS
+    establishment_association_id uuid REFERENCES establishment.establishment_association;
 CREATE INDEX IF NOT EXISTS reorganisation_observation_disposition_idx
 ON migration.reorganisation_link_observation(migration_run_id,disposition);
 CREATE TABLE IF NOT EXISTS migration.reorganisation_discovery_event (

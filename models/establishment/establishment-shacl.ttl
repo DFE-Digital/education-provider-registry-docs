@@ -3391,16 +3391,44 @@ est:ReorganisationPairsShape
             }
         """ ;
     ] ;
+
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:prefixes <https://dfe-digital.github.io/education-provider-registry-docs/shapes/> ;
-        sh:message "{?establishment} is a predecessor in this reorganisation, so its outcome must be closed."@en ;
+        sh:message "{?establishment} is a predecessor, so its outcome must be Closed unless it is the Continued origin of a source-classified Split with at least two Opened receivers."@en ;
         sh:select """
             SELECT DISTINCT $this ?establishment WHERE {
                 $this esto:resultsInSuccession/esto:hasPredecessorEstablishment ?establishment .
                 $this esto:hasReorganisationParticipation ?participation .
                 ?participation esto:hasParticipant ?establishment .
                 FILTER NOT EXISTS { ?participation esto:hasReorganisationOutcome est:ClosedInReorganisation . }
+                # BAU provenance is checked by migration, outside the business graph.
+                # The business model permits the corresponding general Split shape.
+                FILTER NOT EXISTS {
+                    $this esto:hasReorganisationPattern est:SplitPattern .
+                    ?participation esto:hasReorganisationOutcome est:ContinuedThroughReorganisation .
+                    FILTER NOT EXISTS {
+                        $this esto:resultsInSuccession/esto:hasPredecessorEstablishment ?otherOrigin .
+                        FILTER (?otherOrigin != ?establishment)
+                    }
+                    {
+                        SELECT ?split WHERE {
+                            ?split esto:resultsInSuccession/esto:hasSuccessorEstablishment ?receiver ;
+                                esto:hasReorganisationParticipation ?receiverParticipation .
+                            ?receiverParticipation esto:hasParticipant ?receiver ;
+                                esto:hasReorganisationOutcome est:OpenedInReorganisation .
+                        } GROUP BY ?split HAVING (COUNT(DISTINCT ?receiver) >= 2)
+                    }
+                    FILTER (?split = $this)
+                    FILTER NOT EXISTS {
+                        $this esto:resultsInSuccession/esto:hasSuccessorEstablishment ?otherReceiver .
+                        FILTER NOT EXISTS {
+                            $this esto:hasReorganisationParticipation ?otherParticipation .
+                            ?otherParticipation esto:hasParticipant ?otherReceiver ;
+                                esto:hasReorganisationOutcome est:OpenedInReorganisation .
+                        }
+                    }
+                }
             }
         """ ;
     ] ;

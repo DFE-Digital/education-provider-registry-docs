@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Establishment reorganisations</title>
+<title>Establishment reorganisations and associations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
@@ -13,13 +13,13 @@
 <div class="wrap">
 
 <header class="intro">
-<h1>Establishment reorganisations</h1>
-<p>See which establishments closed, opened or continued. Latest changes appear first.</p>
+<h1>Establishment reorganisations and associations</h1>
+<p>View changes and ongoing links between establishments. Latest changes appear first.</p>
 </header>
 
 <form id="search" class="search" novalidate>
 <label for="urn-input" class="search-label">URN</label>
-<span class="hint">Enter an establishment's URN to see only the reorganisations it took part in.</span>
+<span class="hint">Enter an establishment's URN to see its reorganisations and associations.</span>
 <div class="search-row">
 <input id="urn-input" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="For example 135771">
 <button type="button" id="show" class="show-button">Show</button>
@@ -38,12 +38,14 @@ Include connected reorganisations
 
 <p id="summary" class="summary" aria-live="polite" hidden></p>
 
-<div class="legend">
+<div id="legend" class="legend">
 <span><span class="key-box closed"></span>Closed</span>
 <span><span class="key-box opened"></span>Opened</span>
 <span><span class="key-box continued"></span>Continued</span>
 <span><span class="key-line"></span>Succession</span>
 <span><span class="key-line dashed"></span>Provision transfer</span>
+<span><span class="key-line dotted"></span>Recorded relationship</span>
+<span><span class="key-box association"></span>Association</span>
 </div>
 
 <div id="message" class="panel" hidden>

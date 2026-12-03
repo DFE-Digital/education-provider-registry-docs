@@ -26,6 +26,7 @@ try {
                 Where-Object {[int]$_.urn -in $selected})
             if($dataset -eq 'links'){
                 if($script:MigrationTestMode -eq 'missing-link'){$rows=@($rows | Where-Object {$_.source_link_id -ne '19544'})}
+                if($script:MigrationTestMode -eq 'missing-ncea-link'){$rows=@($rows | Where-Object {$_.source_link_id -ne '29927'})}
                 # Repeated source assertions must never create duplicate target pairs.
                 $rows=@($rows)+@($rows)
             }
@@ -38,6 +39,19 @@ try {
             $sql=[regex]::Replace($sql,'(?m)^BEGIN;\s*$','')
             $sql=[regex]::Replace($sql,'(?m)^COMMIT;\s*$','SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;')
             $expected=$null
+            if($script:MigrationTestMode -eq 'no-split-evidence'){
+                $sql=$sql.Replace('"forward_link_type":"2F"','"forward_link_type":"2"')
+                $expected='Split requires one Closed origin'
+            }
+            if($script:MigrationTestMode -eq 'missing-ncea-link'){$expected='BAU reciprocal link assertions'}
+            if($script:MigrationTestMode -eq 'wrong-split-date'){
+                $sql=$sql.Replace('"validation_date":"2018-07-01"','"validation_date":"2018-07-02"')
+                $expected='BAU opening/closure chronology conflicts'
+            }
+            if($script:MigrationTestMode -eq 'split-membership-conflict'){
+                $sql="INSERT INTO establishment.reorganisation_participant(establishment_reorganisation_id,establishment_id,reorganisation_outcome_id) VALUES(md5('ncea-inferred:145956')::uuid,md5('fixture:135771')::uuid,3);"+$sql
+                $expected='Source Split replacement conflicts'
+            }
             if($script:MigrationTestMode -eq 'missing-link'){$expected='BAU reciprocal link assertions'}
             if($script:MigrationTestMode -eq 'target-conflict'){
                 $sql="UPDATE establishment.establishment_lifecycle SET open_date='2012-01-01' WHERE establishment_id=md5('fixture:136494')::uuid;"+$sql
@@ -146,7 +160,44 @@ END $$;
 SELECT 'PASS: R01-R08; eight events, twenty participants, ten successions, two transfers, two effects; missing endpoints; all endpoint selections; shared Leeds identity; duplicate assertions; stable UUIDs; three atomic rejections' AS result;
 ROLLBACK;
 '@
+    $discoveryEvidence=Get-Content -Encoding UTF8 -LiteralPath (Join-Path $root 'migration/reorganisation-discovery-schema.sql') -Raw
+    $assert=$assert.Replace('ROLLBACK;',($discoveryEvidence+"`nROLLBACK;"))
     $body=& $module {$script:MigrationTestSql.ToString()}
+    & $module {
+        $script:MigrationTestSql=[Text.StringBuilder]::new()
+        [void]$script:MigrationTestSql.AppendLine(@'
+INSERT INTO establishment.establishment_reorganisation(establishment_reorganisation_id,reorganisation_pattern_id,description)
+SELECT md5('ncea-inferred:'||urn)::uuid,5,'Controlled prior inferred spin-out '||urn FROM (VALUES(145956),(145957)) x(urn);
+INSERT INTO establishment.reorganisation_participant(establishment_reorganisation_id,establishment_id,reorganisation_outcome_id)
+SELECT md5('ncea-inferred:'||receiver)::uuid,md5('fixture:'||member)::uuid,outcome
+FROM (VALUES(145956,135886,3),(145956,145956,2),(145957,135886,3),(145957,145957,2)) x(receiver,member,outcome);
+INSERT INTO establishment.establishment_provision_transfer(origin_establishment_id,recipient_establishment_id,establishment_reorganisation_id)
+SELECT md5('fixture:135886')::uuid,md5('fixture:'||urn)::uuid,md5('ncea-inferred:'||urn)::uuid FROM (VALUES(145956),(145957)) x(urn);
+'@)
+    }
+    foreach($mode in @('no-split-evidence','missing-ncea-link','wrong-split-date','split-membership-conflict','valid','valid')){
+        & $module {param($value) $script:MigrationTestMode=$value} $mode
+        Import-ConfiguredReorganisations -Source @{Database='controlled-fixture'} -Target @{} -WorkingDirectory $workspace -MigrationRunId $run -Urn 135886 -CaseFile (Join-Path $PSScriptRoot 'fixtures/continued-origin-split-cases.json')
+    }
+    $splitBody=& $module {$script:MigrationTestSql.ToString()}
+    $splitAssertions=@'
+DO $$ BEGIN
+ IF (SELECT count(*) FROM establishment.establishment_reorganisation)<>9
+ OR (SELECT count(*) FROM establishment.establishment_succession)<>12
+ OR (SELECT count(*) FROM establishment.establishment_provision_transfer)<>2
+ THEN RAISE EXCEPTION 'Source-classified Split did not consolidate the inferred events without affecting unrelated events'; END IF;
+ IF (SELECT count(*) FROM establishment.reorganisation_participant p
+ JOIN establishment.establishment_reorganisation r USING(establishment_reorganisation_id)
+ WHERE r.reorganisation_pattern_id=4 AND p.establishment_id=md5('fixture:135886')::uuid AND p.reorganisation_outcome_id=3)<>1
+ THEN RAISE EXCEPTION 'Source Split must retain its Continued origin'; END IF;
+ IF (SELECT jsonb_array_length(notes::jsonb #> '{reorganisations,CONTINUED_SPLIT_FIXTURE,replaced_inferred_event_ids}') FROM migration.migration_run)<>2
+ OR (SELECT notes::jsonb #>> '{reorganisations,CONTINUED_SPLIT_FIXTURE,classification_basis}' FROM migration.migration_run)<>'source_split_continued_origin'
+ THEN RAISE EXCEPTION 'Source classification or replacement audit was lost on rerun'; END IF;
+END $$;
+SELECT 'PASS: general Continued-origin Split; two inferred spin-outs consolidated; source evidence, date and membership guards; idempotent rerun with audit preserved' AS result;
+ROLLBACK;
+'@
+    $assert=$assert.Replace('ROLLBACK;',($splitBody+$splitAssertions))
     $sql=($ddl+[Environment]::NewLine+$seed+[Environment]::NewLine+$setup+[Environment]::NewLine+$body+[Environment]::NewLine+$assert).
         Replace('CREATE SCHEMA establishment;',"CREATE SCHEMA $schema;").Replace('establishment.',"$schema.").
         Replace('CREATE SCHEMA migration;',"CREATE SCHEMA $evidenceSchema;").Replace('migration.',"$evidenceSchema.")
