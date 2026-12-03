@@ -26,6 +26,8 @@ function Assert-EstablishmentBuildInputs {
         (Get-SchemaPath 'migration/apply-development-establishment-batch.sql'),
         (Get-SchemaPath 'establishment/transforms/development-establishment-counts-from-bau.sql'),
         (Get-SchemaPath 'migration/load-development-party-relationships.sql'),
+        (Get-SchemaPath 'establishment/transforms/development-group-addresses-from-bau.sql'),
+        (Get-SchemaPath 'migration/load-development-group-addresses.sql'),
         (Get-SchemaPath 'migration/load-development-establishment-sen.sql'),
         (Get-SchemaPath 'migration/load-development-organisation-groups.sql'),
         (Get-SchemaPath 'migration/load-development-maintenance-observations.sql'),

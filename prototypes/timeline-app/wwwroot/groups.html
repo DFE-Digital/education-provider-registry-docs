@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page">
+<div class="wrap">
+<nav class="site-nav" aria-label="Prototype navigation">
+<a href="/">Home</a>
+<a href="/reorganisations.html">Reorganisation search</a>
+</nav>
+
+<header class="intro">
+<h1>Establishment group</h1>
+<p>Search a group UID to see its details and establishments.</p>
+</header>
+
+<form id="group-search" class="search" novalidate>
+<label for="uid-input" class="search-label">Group UID</label>
+<span class="hint">Enter a GIAS group UID.</span>
+<div class="search-row">
+<input id="uid-input" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="For example 16336">
+<button type="submit" class="show-button">Show</button>
+<button type="button" id="group-clear" class="link-button" hidden>Clear</button>
+</div>
+</form>
+
+<div id="group-prompt" class="panel">
+<h2>Enter a group UID</h2>
+<p>Group governance is not included in this prototype.</p>
+</div>
+
+<p id="group-summary" class="summary" aria-live="polite" hidden></p>
+
+<div id="group-message" class="panel" hidden>
+<h2 id="group-message-title"></h2>
+<p id="group-message-text"></p>
+</div>
+
+<section id="group-result" class="group-result" hidden>
+<header class="group-heading">
+<p class="eyebrow">Establishment group</p>
+<h2 id="group-name"></h2>
+<p class="group-uid-line">UID: <a id="group-uid-link" target="_blank" rel="noopener noreferrer"></a></p>
+</header>
+
+<h3>Details</h3>
+<dl id="group-details" class="group-details"></dl>
+
+<section class="group-establishments">
+<h3 id="establishment-heading">Establishments</h3>
+<div id="establishment-list" class="establishment-list"></div>
+</section>
+</section>
+</div>
+</main>
+<script src="groups.js"></script>
+</body>
+</html>

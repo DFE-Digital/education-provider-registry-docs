@@ -11,6 +11,12 @@ void Expect(string actual, string expected)
     checkedCount++;
 }
 
+Expect(GroupStore.IsValidUid("16336").ToString(), "True");
+Expect(GroupStore.IsValidUid("00016336").ToString(), "True");
+Expect(GroupStore.IsValidUid("").ToString(), "False");
+Expect(GroupStore.IsValidUid("16 336").ToString(), "False");
+Expect(GroupStore.IsValidUid(new string('1', 21)).ToString(), "False");
+
 Expect(Titles.ForReorganisation("Succession", null, [oldSchool, newSchool]),
     "Successor: 402322 Llangattock C.I.W. Primary School");
 Expect(Titles.ForReorganisation("Succession", null, [oldSchool with { IsEntered = false }, newSchool with { IsEntered = true }]),
@@ -113,4 +119,20 @@ if (args.Contains("--verify-sedbergh"))
     Expect(split.SourceLinks!.Count(l=>l.Label=="Successor - Split School").ToString(),"2");
     Expect(split.Title,"Split from NCEA Duke's Secondary School to NCEA Bishop's Primary School and NCEA Castle School");
 }
-Console.WriteLine($"PASS: {checkedCount} timeline language, lifecycle and source-link checks. Web app was not started.");
+
+var groupArgument = args.FirstOrDefault(a => a.StartsWith("--verify-group=", StringComparison.Ordinal));
+if (groupArgument is not null)
+{
+    var uid = groupArgument["--verify-group=".Length..];
+    if (!GroupStore.IsValidUid(uid)) throw new ArgumentException("Supply a numeric group UID after --verify-group=.");
+    await using var db = NpgsqlDataSource.Create("Host=127.0.0.1;Port=5432;Database=read_projection;Username=postgres;Options=-c default_transaction_read_only=on");
+    var group = await new GroupStore(db).LoadAsync(uid, CancellationToken.None);
+    if (!group.Found || group.Group is null)
+        throw new InvalidOperationException($"Group UID {uid} was not found in read_projection.");
+    Expect(group.Group.Uid, uid);
+    if (group.Establishments.Count == 0)
+        throw new InvalidOperationException($"Group UID {uid} has no establishment members in read_projection.");
+    Console.WriteLine($"PASS: group UID {uid} returned {group.Establishments.Count} establishments.");
+}
+
+Console.WriteLine($"PASS: {checkedCount} prototype language, lifecycle, source-link and group UID checks. Web app was not started.");

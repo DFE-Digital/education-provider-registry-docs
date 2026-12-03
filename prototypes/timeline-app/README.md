@@ -1,6 +1,6 @@
-# Reorganisation timeline
+# Establishment registry prototype
 
-A one-page .NET 10 web app that shows an establishment's reorganisations as a timeline, latest at the top. Enter a URN and select **Show** to see the reorganisations it took part in. Toggle "Include connected reorganisations" to immediately refresh the displayed timeline with or without additional events involving related establishments. Typing or pressing Enter in the text box does not search; an edited URN only takes effect when Show is selected.
+A .NET 10 prototype with a home page, an establishment reorganisation search and a group search.
 
 It reads the local Read Projection database, replicated from the transactional server, using a read-only connection.
 
@@ -13,7 +13,10 @@ cd education-provider-registry-docs/prototypes/timeline-app
 dotnet run
 ```
 
-Then open <http://localhost:5090>. The API demo uses port 5080, so you can run both at once.
+Then open <http://localhost:5090>. The home page links to both searches. The API demo uses port 5080, so you can run both at once.
+
+- Reorganisation search: <http://localhost:5090/reorganisations.html>
+- Group search: <http://localhost:5090/groups.html>
 
 For the checked-in static migration, run these commands from the repository root:
 
@@ -28,7 +31,9 @@ and restores logical replication to `5432/read_projection`. The prototype uses
 its normal read-only projection connection for both static and BAU loads. No
 seed-specific launch profile is needed. Try URNs 135886, 112445, 131441 or 132951.
 
-To prefill a URN, use `http://localhost:5090/?urn=135771`, then select **Show**.
+To prefill a URN, use `http://localhost:5090/reorganisations.html?urn=135771`, then select **Show**. Existing `/?urn=...` links redirect to the reorganisation page.
+
+To prefill a group UID, use `http://localhost:5090/groups.html?uid=16336`.
 
 ## Connecting to a different database
 
@@ -49,6 +54,7 @@ The password comes from your `pgpass.conf`, as it does for the API demo.
 - **Titles** are generated from the pattern, cause and participants, because the database stores no title. For example, "Joseph Priestley College amalgamated into Leeds City College".
 - **Connected search** stops after 20 steps or 300 entries, and the summary says so.
 - **Recorded relationships** between continuing merger participants appear as labelled connections in separate relationship cards alongside the selected establishment's succession relationships. The original labels and link dates come from the packaged public links extract dated 30 November 2026, not a live website request. A recorded relationship has a dotted arrow and does not assert a provision transfer. Sharing event participants does not itself prove source-link event membership.
+- **Group search** looks up GIAS group UIDs and displays group identifiers, type, address and organisation identifiers, followed by its current establishment members. Member rows expand to show establishment details; only one row can be open at a time. Group UIDs link to their GIAS group page. Governance is not included.
 
 Every establishment can be looked up. 
 
@@ -58,10 +64,11 @@ If reorganisation tables are missing, check the connection override and the [loc
 
 | File | Purpose |
 | --- | --- |
-| [Program.cs](Program.cs) | Serves the page and `GET /api/timeline?urn=…&connected=true` |
+| [Program.cs](Program.cs) | Serves the pages, `GET /api/timeline?urn=…&connected=true` and `GET /api/group?uid=…` |
 | [TimelineStore.cs](TimelineStore.cs) | Reads the database in one read-only transaction and follows connected establishments |
+| [GroupStore.cs](GroupStore.cs) | Reads group details and current member establishments in one read-only transaction |
 | [Titles.cs](Titles.cs) | Plain-English titles for each pattern |
-| [wwwroot/](wwwroot/) | The page: `index.html`, `app.css` and `app.js` |
+| [wwwroot/](wwwroot/) | Home page and search pages: `index.html`, `reorganisations.html`, `groups.html` and their scripts/styles |
 
 ## Succession language
 

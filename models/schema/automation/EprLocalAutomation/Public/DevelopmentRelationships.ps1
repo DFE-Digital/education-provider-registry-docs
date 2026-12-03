@@ -34,6 +34,7 @@ function Import-DevelopmentRelationships {
     $datasets=@(
         @{Name='party';Transform='development-party-relationships-from-bau.sql';Load='load-development-party-relationships.sql';Variables=@{}},
         @{Name='organisation-group';Transform='development-organisation-groups-from-bau.sql';Load='load-development-organisation-groups.sql';Variables=@{}},
+        @{Name='group-address';Transform='development-group-addresses-from-bau.sql';Load='load-development-group-addresses.sql';Variables=@{}},
         @{Name='sen';Transform='establishment-sen-from-bau.sql';Load='load-development-establishment-sen.sql';Variables=@{URN='NULL'}},
         @{Name='maintenance';Transform='maintenance-responsibility-from-bau.sql';Variables=@{URNS='0';ALL_SOURCE=1}}
     )

@@ -4,7 +4,7 @@ Seeds the disposable local target with BAU establishments for development.
 .DESCRIPTION
 Imports Open, Closed and Open-but-proposed-to-close establishments and their
 core geography, contact, lifecycle, site, measure and provision rows, followed
-by lossy current party, maintenance and SEN relationships.
+by development party, group-address, maintenance and SEN data.
 Failed batches are rolled back and split. Failed individual establishments
 are skipped and recorded in migration.establishment_load_error.
 It does not migrate governance. Relationship rows that do not fit the model are

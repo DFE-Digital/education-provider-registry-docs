@@ -5,8 +5,16 @@ Full and selected runs use source-driven reorganisation discovery without case o
 This command creates a development dataset in the disposable local PostgreSQL
 target. It loads core establishment records and their geography, contact,
 lifecycle, main site, measures and provision tables, then a lossy development
-set of party, group, maintenance and SEN relationships. Governance is not
+set of party, group, group-address, maintenance and SEN data. Governance is not
 imported. This is not a reviewed full migration.
+
+For current BAU groups represented in the loaded establishment selection,
+populated `EstablishmentGroup` primary address blocks are mapped to the legal
+entity or organisation group's administrative address; populated contact blocks
+map to contact addresses. BAU county codes are resolved to county names, and
+“Not recorded” is left unset. Address start dates are unknown and are not
+inferred from group opening dates. Existing current address associations are
+preserved; a conflicting current address is logged rather than overwritten.
 
 Source establishments with status Open (`1`), Closed (`2`) or Open, but proposed
 to close (`3`) are included. Other statuses are excluded.
@@ -84,7 +92,11 @@ Focused loader tests use isolated schemas and controlled source links:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-registry-docs\models\schema\establishment\cases\test-reorganisation-migration.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-registry-docs\models\schema\automation\tests\test-development-group-address-loader.ps1"
 ```
+
+The group-address loader test rolls back all database changes when it completes.
+
 ### Rebuilding the dataset
 
 The command recreates the disposable target schemas, loads reference dictionaries
