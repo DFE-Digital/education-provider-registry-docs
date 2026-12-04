@@ -15,13 +15,37 @@
     string Anchor(LinkedItem item) => "change-" + item.Key.Replace(":", "-");
     string ChangeLabel(LinkedItem item) => item.Pattern ?? (item.Kind == "succession" ? "Succession" : "Provision transfer");
     string Link(int otherUrn) => $"/establishment/{otherUrn}?from={Uri.EscapeDataString(thisUrl)}#history";
-    IEnumerable<string> Roles(LinkedItem item, int participantUrn)
+    IEnumerable<string> Roles(LinkedItem item, LinkedParticipant participant)
     {
-        if (item.Pairs.Any(p => p.Kind == "succession" && p.FromUrn == participantUrn)) yield return "Predecessor";
-        if (item.Pairs.Any(p => p.Kind == "succession" && p.ToUrn == participantUrn)) yield return "Successor";
-        if (item.Pairs.Any(p => p.Kind == "transfer" && p.FromUrn == participantUrn)) yield return "Origin";
-        if (item.Pairs.Any(p => p.Kind == "transfer" && p.ToUrn == participantUrn)) yield return "Recipient";
+        if (item.Pairs.Any(p => p.Kind == "succession" && p.FromUrn == participant.Urn) && participant.Outcome != "Predecessor") yield return "Predecessor";
+        if (item.Pairs.Any(p => p.Kind == "succession" && p.ToUrn == participant.Urn) && participant.Outcome != "Successor") yield return "Successor";
+        if (item.Pairs.Any(p => p.Kind == "transfer" && p.FromUrn == participant.Urn) && participant.Outcome != "Origin") yield return "Origin";
+        if (item.Pairs.Any(p => p.Kind == "transfer" && p.ToUrn == participant.Urn) && participant.Outcome != "Recipient") yield return "Recipient";
     }
+
+    // Timeline layout, as in the timeline prototype. A provider goes on the
+    // "before" side if provision leaves it and nothing arrives. With no pairs,
+    // closed providers go on the "before" side.
+    bool IsBefore(LinkedItem item, LinkedParticipant p) => item.Pairs.Count == 0
+        ? p.Outcome == "Closed"
+        : item.Pairs.Any(x => x.FromUrn == p.Urn) && !item.Pairs.Any(x => x.ToUrn == p.Urn);
+    string PatternClass(LinkedItem item) => "app-timeline--" + (item.Pattern ?? "pair").ToLowerInvariant()
+        .Replace(' ', '-').Replace("transfer-between-continuing-establishments", "transfer");
+    string OutcomeClass(string outcome) => outcome switch
+    {
+        "Closed" or "Predecessor" => "closed",
+        "Continued" or "Origin" => "continued",
+        _ => "opened",
+    };
+    string? DateLabel(LinkedItem item) => item.OrderingDateSource switch
+    {
+        "Effective date" => "Event effective date",
+        "Opening date of the new provider" => "School opening date",
+        "Closing date" => "School closure date",
+        _ => null,
+    };
+    string Plural(int n, string word) => $"{n} {word}{(n == 1 ? "" : "s")}";
+    int? YearOf(LinkedItem item) => item.OrderingDate?.Year;
 }
 
 <h2 class="govuk-heading-l govuk-!-margin-bottom-2">History</h2>
@@ -94,123 +118,140 @@
     <p class="govuk-body">No reorganisations are recorded for this provider.</p>
 }
 
-@foreach (var item in links.Items)
+@if (links.Items.Count > 0)
 {
-    <div class="govuk-summary-card app-reorganisation" id="@Anchor(item)">
-        <div class="govuk-summary-card__title-wrapper">
-            <h4 class="govuk-summary-card__title">@item.Title(urn)</h4>
-            <ul class="govuk-summary-card__actions">
-                <li class="govuk-summary-card__action"><strong class="govuk-tag govuk-tag--blue">@ChangeLabel(item)</strong></li>
-                @if (item.Cause is not null)
-                {
-                    <li class="govuk-summary-card__action"><strong class="govuk-tag govuk-tag--grey">@item.Cause</strong></li>
-                }
-            </ul>
-        </div>
-        <div class="govuk-summary-card__content">
-            <dl class="govuk-summary-list">
-                <div class="govuk-summary-list__row">
-                    <dt class="govuk-summary-list__key">Date</dt>
-                    <dd class="govuk-summary-list__value">
-                        <span>@(Format.Date(item.OrderingDate) ?? "Not recorded")</span>
-                        @if (item.OrderingDateSource is not null)
-                        {
-                            <div class="govuk-hint govuk-!-margin-bottom-0">@item.OrderingDateSource</div>
-                        }
-                    </dd>
-                </div>
-                @if (item.Kind != "reorganisation")
-                {
-                    <div class="govuk-summary-list__row">
-                        <dt class="govuk-summary-list__key">Recorded as</dt>
-                        <dd class="govuk-summary-list__value">A @(item.Kind == "succession" ? "succession" : "provision transfer") without a reorganisation</dd>
-                    </div>
-                }
-                @if (!item.Direct)
-                {
-                    <div class="govuk-summary-list__row">
-                        <dt class="govuk-summary-list__key">Connected through</dt>
-                        <dd class="govuk-summary-list__value">
-                            @if (item.Via is { } via) { <a class="govuk-link" href="@Link(via.Urn)">@via.Name</a> } else { <text>Another provider</text> }
-                        </dd>
-                    </div>
-                }
-            </dl>
+    <ul class="app-timeline-legend" aria-label="Key">
+        <li><span class="app-timeline-legend__box app-timeline-legend__box--closed"></span>Closed</li>
+        <li><span class="app-timeline-legend__box app-timeline-legend__box--opened"></span>Opened</li>
+        <li><span class="app-timeline-legend__box app-timeline-legend__box--continued"></span>Continued</li>
+        <li><span class="app-timeline-legend__line"></span>Succession</li>
+        <li><span class="app-timeline-legend__line app-timeline-legend__line--dashed"></span>Provision transfer</li>
+    </ul>
 
-            <table class="govuk-table govuk-!-margin-bottom-4">
-                <caption class="govuk-table__caption govuk-table__caption--s">Providers in this change</caption>
-                <thead class="govuk-table__head">
-                    <tr class="govuk-table__row">
-                        <th scope="col" class="govuk-table__header">Provider</th>
-                        <th scope="col" class="govuk-table__header">Role</th>
-                        <th scope="col" class="govuk-table__header">Outcome</th>
-                        <th scope="col" class="govuk-table__header">Changes</th>
-                    </tr>
-                </thead>
-                <tbody class="govuk-table__body">
-                    @foreach (var participant in item.Participants)
-                    {
-                        var isThis = participant.Urn == urn;
-                        <tr class="govuk-table__row @(isThis ? "app-this-record" : null)">
-                            <td class="govuk-table__cell">
-                                @if (isThis)
-                                {
-                                    <strong>@participant.Name</strong>
-                                    <span class="govuk-visually-hidden">(this provider)</span>
-                                }
-                                else
-                                {
-                                    <a class="govuk-link" href="@Link(participant.Urn)">@participant.Name</a>
-                                }
-                                <span class="govuk-hint govuk-!-margin-bottom-0">URN @participant.Urn@(participant.Status is null ? "" : $" · currently {participant.Status.ToLowerInvariant()}")</span>
-                            </td>
-                            <td class="govuk-table__cell">@string.Join(", ", Roles(item, participant.Urn))</td>
-                            <td class="govuk-table__cell">
-                                @if (item.Kind == "reorganisation")
-                                {
-                                    <strong class="govuk-tag @Format.TagClass(participant.Outcome)">@participant.Outcome</strong>
-                                }
-                                else
-                                {
-                                    <span class="govuk-hint govuk-!-margin-bottom-0">Not recorded</span>
-                                }
-                            </td>
-                            <td class="govuk-table__cell">
-                                @if (participant.Effects.Count > 0)
-                                {
-                                    <ul class="govuk-list govuk-!-margin-bottom-0">@foreach (var effect in participant.Effects) { <li>@effect</li> }</ul>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-
-            <h5 class="govuk-heading-s govuk-!-margin-bottom-2">Where provision went</h5>
-            <ul class="govuk-list govuk-!-margin-bottom-0">
-                @foreach (var pair in item.Pairs)
+    <ol class="app-timeline">
+        @{
+            int? lastYear = null;
+            var first = true;
+        }
+        @foreach (var item in links.Items)
+        {
+            var year = YearOf(item);
+            if (first || year != lastYear)
+            {
+                if (!first && lastYear is int previous && year is int current && previous - current > 1)
                 {
-                    var from = item.Participants.First(p => p.Urn == pair.FromUrn);
-                    var to = item.Participants.First(p => p.Urn == pair.ToUrn);
-                    <li>
-                        @from.Name <span aria-hidden="true">→</span><span class="govuk-visually-hidden"> to</span> @to.Name
-                        <span class="govuk-hint govuk-!-display-inline">(@(pair.Kind == "succession" ? "succession" : "provision transfer"))</span>
+                    <li class="app-timeline__row app-timeline__row--gap" aria-hidden="true">
+                        <span></span>
+                        <span class="app-timeline__gap-spine"><span></span></span>
+                        <span class="app-timeline__gap-label">No entries recorded @(current + 1)@(previous - current > 2 ? $" to {previous - 1}" : "")</span>
                     </li>
                 }
-            </ul>
-
-            @if (item.Warnings.Count > 0)
-            {
-                <div class="govuk-warning-text govuk-!-margin-top-4 govuk-!-margin-bottom-0">
-                    <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
-                    <strong class="govuk-warning-text__text">
-                        <span class="govuk-visually-hidden">Warning</span>
-                        @string.Join(" ", item.Warnings) Check the closing dates.
-                    </strong>
-                </div>
+                var count = links.Items.Count(x => YearOf(x) == year);
+                <li class="app-timeline__row app-timeline__row--year">
+                    <span class="app-timeline__year">@(year?.ToString() ?? "Undated")</span>
+                    <span class="app-timeline__year-spine" aria-hidden="true"><span class="app-timeline__line"></span><span class="app-timeline__dot"></span><span class="app-timeline__line"></span></span>
+                    <span class="app-timeline__year-count">@Plural(count, "reorganisation")@(year is null ? " with unknown dates" : "")</span>
+                </li>
+                lastYear = year;
+                first = false;
             }
-        </div>
-    </div>
+            var before = item.Participants.Where(p => IsBefore(item, p)).ToList();
+            var after = item.Participants.Where(p => !IsBefore(item, p)).ToList();
+            var transferOnly = item.Pairs.Count > 0 && item.Pairs.All(p => p.Kind == "transfer");
+            <li class="app-timeline__row @PatternClass(item)" id="@Anchor(item)">
+                <span class="app-timeline__when">
+                    @(Format.Date(item.OrderingDate) ?? "Date unknown")
+                    @if (DateLabel(item) is { } label)
+                    {
+                        <small>@label</small>
+                    }
+                </span>
+                <span class="app-timeline__event-spine" aria-hidden="true">
+                    <span class="app-timeline__top"></span>
+                    <span class="app-timeline__marker @(item.OrderingDate is null ? "app-timeline__marker--undated" : null)"></span>
+                    <span class="app-timeline__rest"></span>
+                </span>
+                <article class="app-timeline-card">
+                    <div class="app-timeline-card__head">
+                        <div class="app-timeline-card__title">
+                            <h4 class="govuk-heading-s govuk-!-margin-bottom-0">@item.Title(urn)</h4>
+                            @if (item.Direct)
+                            {
+                                <span class="app-timeline-card__relation app-timeline-card__relation--direct">Direct: @urn @Model.Record.Name took part</span>
+                            }
+                            else
+                            {
+                                <span class="app-timeline-card__relation">Connected through @if (item.Via is { } via) { <a class="govuk-link" href="@Link(via.Urn)">@via.Urn @via.Name</a> } else { <text>another provider</text> }</span>
+                            }
+                        </div>
+                        <div class="app-timeline-card__badges">
+                            <span class="app-timeline-badge">@(item.Pattern ?? "Pair without a reorganisation")</span>
+                            @if (item.Cause is not null)
+                            {
+                                <span class="app-timeline-badge app-timeline-badge--outline">@item.Cause</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="app-timeline-card__flow">
+                        @foreach (var side in new[] { before, after })
+                        {
+                            <div class="app-timeline-card__side">
+                                @foreach (var p in side)
+                                {
+                                    var outcomeClass = OutcomeClass(p.Outcome);
+                                    var isThis = p.Urn == urn;
+                                    var facts = Roles(item, p).Append(p.Outcome)
+                                        .Append(p.Status is not null && !p.Status.Equals(p.Outcome, StringComparison.OrdinalIgnoreCase) ? "Currently " + p.Status.ToLowerInvariant() : null)
+                                        .Append(p.Effects.Count > 0 ? string.Join(", ", p.Effects).ToLowerInvariant() : null)
+                                        .Where(f => !string.IsNullOrEmpty(f));
+                                    var showClose = p.CloseDate is not null || p.Outcome == "Closed" || string.Equals(p.Status, "Closed", StringComparison.OrdinalIgnoreCase);
+                                    <div class="app-timeline-person app-timeline-person--@outcomeClass @(isThis ? "app-timeline-person--this" : null)">
+                                        <span class="app-timeline-person__name">
+                                            @if (isThis)
+                                            {
+                                                <strong>@p.Urn</strong> @p.Name<span class="govuk-visually-hidden"> (this provider)</span>
+                                            }
+                                            else
+                                            {
+                                                @p.Urn <a class="govuk-link" href="@Link(p.Urn)">@p.Name</a>
+                                            }
+                                        </span>
+                                        <span class="app-timeline-person__outcome">@string.Join(" · ", facts)</span>
+                                        <span class="app-timeline-person__fact">Open date: @(Format.Date(p.OpenDate) ?? "Not recorded") · Opening reason: @(p.OpenReason ?? "Not recorded")</span>
+                                        @if (showClose)
+                                        {
+                                            <span class="app-timeline-person__fact">Close date: @(Format.Date(p.CloseDate) ?? "Not recorded") · Closure reason: @(p.CloseReason ?? "Not recorded")</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            if (side == before)
+                            {
+                                <div class="app-timeline-card__arrow @(transferOnly ? "app-timeline-card__arrow--transfer" : null)">
+                                    <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path d="M2 8h18M15 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                    <span class="govuk-visually-hidden">@(transferOnly ? "provision transferred to" : "succeeded by")</span>
+                                </div>
+                            }
+                        }
+                    </div>
+                    @if (item.Warnings.Count > 0)
+                    {
+                        <details class="govuk-details app-timeline-card__warning govuk-!-margin-bottom-0">
+                            <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data quality warnings (@item.Warnings.Count)</span></summary>
+                            <div class="govuk-details__text">
+                                <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">@foreach (var warning in item.Warnings) { <li>@warning</li> }</ul>
+                            </div>
+                        </details>
+                    }
+                </article>
+            </li>
+        }
+        <li class="app-timeline__row app-timeline__row--end">
+            <span></span>
+            <span class="app-timeline__end-spine" aria-hidden="true"><span></span></span>
+            <span class="app-timeline__end-label">End of timeline</span>
+        </li>
+    </ol>
 }
 
 <h3 class="govuk-heading-m govuk-!-margin-top-6">Associations</h3>

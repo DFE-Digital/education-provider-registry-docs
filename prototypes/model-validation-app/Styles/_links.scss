@@ -1,24 +1,5 @@
 @use "govuk-frontend/dist/govuk" as *;
 
-// Reorganisation cards on the History tab use GOV.UK summary cards and tables.
-// These rules only align the tags and mark the provider being viewed.
-.app-reorganisation .govuk-summary-card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: govuk-spacing(2);
-}
-
-.app-reorganisation .govuk-summary-card__action {
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.app-this-record .govuk-table__cell:first-child {
-    box-shadow: inset 5px 0 0 govuk-functional-colour("brand");
-    padding-left: govuk-spacing(3);
-}
-
 .app-query-timings .govuk-table {
     margin-bottom: 0;
 }
@@ -40,4 +21,330 @@
         background-color: govuk-colour("black");
         color: govuk-colour("yellow");
     }
+}
+
+// Reorganisation timeline on the History tab. Layout, colours and card shapes
+// follow prototypes/timeline-app, set in GOV.UK type.
+$app-timeline-ink: #0b0c0c;
+$app-timeline-muted: #505a5f;
+$app-timeline-border: #d8dde0;
+$app-timeline-spine: #b1b4b6;
+$app-timeline-ground: #f6f7f8;
+$app-timeline-closed: #505a5f;
+$app-timeline-closed-fill: #f3f2f1;
+$app-timeline-opened: #1d70b8;
+$app-timeline-continued: #00703c;
+
+$app-timeline-patterns: (
+    "succession": #1d70b8,
+    "merge": #b85c00,
+    "amalgamation": #6f3c97,
+    "split": #00706b,
+    "spin-out": #a8326b,
+    "transfer": #4c2c92,
+    "complex-reorganisation": #383f43,
+    "pair": #505a5f,
+);
+
+.app-timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: govuk-spacing(3);
+    margin: 0 0 govuk-spacing(3);
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: $app-timeline-muted;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+.app-timeline-legend__box {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+
+    &--closed { background: $app-timeline-closed; }
+    &--opened { background: $app-timeline-opened; }
+    &--continued { background: $app-timeline-continued; }
+}
+
+.app-timeline-legend__line {
+    width: 24px;
+    border-top: 2px solid $app-timeline-ink;
+
+    &--dashed { border-top-style: dashed; }
+}
+
+.app-timeline {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 govuk-spacing(6);
+    padding: govuk-spacing(3) govuk-spacing(3) govuk-spacing(2) 0;
+    list-style: none;
+    background: $app-timeline-ground;
+}
+
+.app-timeline__row {
+    display: grid;
+    grid-template-columns: 110px 32px minmax(0, 1fr);
+    column-gap: 12px;
+
+    &--year,
+    &--gap,
+    &--end {
+        align-items: center;
+    }
+}
+
+.app-timeline__year {
+    font-size: 19px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.app-timeline__year-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 36px;
+}
+
+.app-timeline__line {
+    flex: 1;
+    border-left: 2px solid $app-timeline-spine;
+}
+
+.app-timeline__dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: $app-timeline-ink;
+}
+
+.app-timeline__year-count,
+.app-timeline__gap-label,
+.app-timeline__end-label {
+    font-size: 14px;
+    color: $app-timeline-muted;
+}
+
+.app-timeline__gap-label { font-style: italic; }
+
+.app-timeline__gap-spine {
+    display: flex;
+    justify-content: center;
+    height: 28px;
+
+    span { border-left: 2px dashed $app-timeline-spine; }
+}
+
+.app-timeline__end-spine {
+    display: flex;
+    justify-content: center;
+
+    span {
+        width: 14px;
+        height: 14px;
+        border: 2px solid $app-timeline-spine;
+        border-radius: 50%;
+        background: $app-timeline-ground;
+    }
+}
+
+.app-timeline__when {
+    padding-top: 16px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+
+    small {
+        display: block;
+        margin-top: 2px;
+        font-size: 12px;
+        font-weight: 400;
+        color: $app-timeline-muted;
+    }
+}
+
+.app-timeline__event-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.app-timeline__top {
+    height: 14px;
+    border-left: 2px solid $app-timeline-spine;
+}
+
+.app-timeline__rest {
+    flex: 1;
+    border-left: 2px solid $app-timeline-spine;
+}
+
+.app-timeline__marker {
+    width: 18px;
+    height: 18px;
+    border: 3px solid $app-timeline-ground;
+    border-radius: 50%;
+
+    &--undated { opacity: .6; }
+}
+
+// Each pattern colours its spine marker and badge.
+@each $name, $colour in $app-timeline-patterns {
+    .app-timeline--#{$name} {
+        .app-timeline__marker {
+            background: $colour;
+            box-shadow: 0 0 0 2px $colour;
+        }
+
+        .app-timeline-badge:not(.app-timeline-badge--outline) { background: $colour; }
+    }
+}
+
+.app-timeline-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 4px 0;
+    padding: 12px 14px;
+    border: 1px solid $app-timeline-border;
+    border-radius: 8px;
+    background: govuk-colour("white");
+}
+
+.app-timeline-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.app-timeline-card__title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.app-timeline-card__relation {
+    font-size: 14px;
+    color: $app-timeline-muted;
+
+    &--direct {
+        font-weight: 700;
+        color: $app-timeline-ink;
+    }
+}
+
+.app-timeline-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.app-timeline-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: govuk-colour("white");
+
+    &--outline {
+        border: 1px solid $app-timeline-spine;
+        background: transparent;
+        color: $app-timeline-ink;
+        font-weight: 400;
+    }
+}
+
+.app-timeline-card__flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+}
+
+.app-timeline-card__side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.app-timeline-card__arrow {
+    display: flex;
+    justify-content: center;
+    color: $app-timeline-ink;
+
+    &--transfer path { stroke-dasharray: 4 3; }
+}
+
+.app-timeline-person {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 10px;
+    border: 1px solid $app-timeline-border;
+    border-left-width: 4px;
+    border-radius: 8px;
+    background: govuk-colour("white");
+
+    &--closed {
+        border-left-color: $app-timeline-closed;
+        background: $app-timeline-closed-fill;
+
+        .app-timeline-person__outcome { color: $app-timeline-closed; }
+    }
+
+    &--opened {
+        border-left-color: $app-timeline-opened;
+
+        .app-timeline-person__outcome { color: $app-timeline-opened; }
+    }
+
+    &--continued {
+        border-left-color: $app-timeline-continued;
+
+        .app-timeline-person__outcome { color: $app-timeline-continued; }
+    }
+
+    &--this {
+        outline: 3px solid $app-timeline-ink;
+        background: #e8f3e8;
+    }
+}
+
+.app-timeline-person__name {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.app-timeline-person__outcome,
+.app-timeline-person__fact {
+    font-size: 14px;
+}
+
+.app-timeline-person__outcome { font-weight: 700; }
+.app-timeline-person__fact { color: $app-timeline-muted; }
+
+.app-timeline-card__warning {
+    padding: 6px 10px;
+    border-left: 4px solid #b58500;
+    background: #fff9e6;
+    font-size: 14px;
+}
+
+@include govuk-media-query($until: tablet) {
+    .app-timeline__row { grid-template-columns: 70px 24px minmax(0, 1fr); column-gap: 8px; }
+    .app-timeline-card__flow { grid-template-columns: minmax(0, 1fr); }
+    .app-timeline-card__arrow { transform: rotate(90deg); }
 }
