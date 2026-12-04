@@ -175,7 +175,7 @@ Every connection is read-only. The connection string turns on `default_transacti
 - **Negotiation.** `Accept` and `Accept-Encoding` support quality values. You get gzip when you ask for it, and a 406 when nothing you accept is available.
 - **ETags.** SHA-256 of the exact bytes sent, after gzip, as Base64url. `If-None-Match` uses weak comparison and accepts `*`. A match returns 304.
 - **Headers.** `API-Version`, `API-Status`, `X-Request-ID` and `Data-Last-Refreshed-At` go on every response, including 429s.
-- **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `establishment_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp.
+- **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `establishment_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp. If the database has no `establishment_subscription`, such as a plain copy without replication, the demo uses the latest `last_changed_date` in `establishment_lifecycle` instead.
 - **One consistent view.** Each request reads in one repeatable-read transaction.
 - **Representation.** Nulls, empty strings, empty objects and empty arrays are left out. Zero and false are kept. Codes keep their leading zeroes.
 - **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. Linked establishment arrays follow the ordering rules in the linked establishments specification.

@@ -104,10 +104,16 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
 
     // ---------------------------------------------------------------- queries
 
+    // With no subscription (a plain local copy), fall back to the latest lifecycle
+    // change date. A subscription that hasn't synced yet still returns null.
     private const string RefreshSql = """
-        SELECT max(latest_end_time)
-        FROM pg_stat_subscription
-        WHERE subname = 'establishment_subscription'
+        SELECT CASE
+            WHEN EXISTS (SELECT 1 FROM pg_subscription WHERE subname = 'establishment_subscription')
+            THEN (SELECT max(latest_end_time) FROM pg_stat_subscription
+                  WHERE subname = 'establishment_subscription')
+            ELSE (SELECT max(last_changed_date)::timestamp AT TIME ZONE 'UTC'
+                  FROM establishment_lifecycle)
+        END
         """;
 
     private const string CoreSql = """
