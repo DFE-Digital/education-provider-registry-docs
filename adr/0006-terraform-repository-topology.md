@@ -65,7 +65,7 @@ We need to decide:
 - How connection details pass from one repo to another
 - Where the ETL is configured, and how we retire it
 
-This ADR is about Terraform. It doesn't change who owns the databases. In every option, the Establishment API owns the establishment database and the Governance API owns the governance database, as the [container view](../../../../education-provider-registry-docs/documentation/service/container-diagram.md#data-ownership-and-publication) shows. The owning teams keep their schemas and publications, and the read side keeps its subscriptions and read models, as the [replication specification](../../../../education-provider-registry-docs/documentation/service/etl/epr-logical-replication-configuration.md) sets out. The options differ in where the Terraform that creates the servers and databases lives. 
+This ADR is about Terraform. It doesn't change who owns the databases. In every option, the Establishment API owns the establishment database and the Governance API owns the governance database The owning teams keep their schemas and publications, and the read side keeps its subscriptions and read models. The options differ in where the Terraform that creates the servers and databases lives. 
 
 ## Decision
 
