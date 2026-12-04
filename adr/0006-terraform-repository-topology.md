@@ -2,7 +2,7 @@
 
 ## Status
 
-Open — decision pending. The architecture approvers decide.
+Open — decision pending
 
 ## Date
 
