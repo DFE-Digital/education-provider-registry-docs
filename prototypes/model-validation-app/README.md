@@ -29,7 +29,7 @@ It tests two things:
 You need the .NET 10 SDK, Node.js, and a Read Projection with the establishment schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
 
 ```bash
-cd docs/claude/model-validation-app
+cd prototypes/model-validation-app
 npm install
 npm run build
 dotnet run
