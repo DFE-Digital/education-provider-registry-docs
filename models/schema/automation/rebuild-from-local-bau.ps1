@@ -26,6 +26,7 @@ param(
     [ValidateRange(1,999999)][int]$Urn,
     [string]$FixtureDirectory = [IO.Path]::GetTempPath(),
     [switch]$KeepFixture,
+    [string]$ExportFixtureDirectory,
     [switch]$SkipReplication,
     [switch]$RetryExcluded
 )
@@ -37,6 +38,7 @@ if (-not $PSBoundParameters.ContainsKey('Establishment') -and -not $PSBoundParam
 if (-not $Establishment -and -not $Governance) {
     throw 'At least one domain must be enabled when domain switches are explicitly supplied.'
 }
+if ($ExportFixtureDirectory -and -not $Establishment) {throw 'Fixture export requires the Establishment migration.'}
 Import-Module (Join-Path $PSScriptRoot 'EprLocalAutomation/EprLocalAutomation.psm1') -Force
 # Resolve the shared source credential once. Domain scripts retain their own
 # connection guards and can also be called independently.
@@ -61,8 +63,10 @@ try {
     if($replicationTarget){$replication=Start-LocalReplicationRefresh -Target $replicationTarget -SkipReplication:$SkipReplication}
 if ($Establishment) {
     Write-Host '==> Establishment migration'
+    $exportOptions=@{}
+    if($ExportFixtureDirectory){$exportOptions.ExportFixtureDirectory=$ExportFixtureDirectory}
     & (Join-Path $PSScriptRoot 'rebuild-establishment-from-local-bau.ps1') @common `
-        -PostgresPort $EstablishmentPort -PostgresDatabase $EstablishmentDatabase -PostgresPassword $EstablishmentPassword -RetryExcluded:$RetryExcluded
+        -PostgresPort $EstablishmentPort -PostgresDatabase $EstablishmentDatabase -PostgresPassword $EstablishmentPassword -RetryExcluded:$RetryExcluded @exportOptions
 }
 
 if ($Governance) {

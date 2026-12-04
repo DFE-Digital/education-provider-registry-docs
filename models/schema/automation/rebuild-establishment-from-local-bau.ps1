@@ -27,6 +27,8 @@ param(
     [ValidateRange(1,10000)][int]$BatchSize=1000,
     [string]$FixtureDirectory=[IO.Path]::GetTempPath(),
     [string]$ExportDirectory,
+    # Optional selected, self-validating offline fixture (53 schools by default).
+    [string]$ExportFixtureDirectory,
     [switch]$KeepFixture,
     [switch]$RetryExcluded,
     [switch]$SkipReplication
@@ -70,6 +72,7 @@ try {
     Write-Host "Development seed completed: $($result.source_candidates) source candidates, $($result.known_bad_excluded) cached exclusions, $($result.loaded) loaded, $($result.skipped) new rejections, $($result.attempted) attempted."
     Write-Host 'Skipped establishments: SELECT urn, sqlstate, error_message FROM migration.establishment_load_error ORDER BY urn;'
     if ($ExportDirectory) { Export-EstablishmentFixture -Target $target -OutputDirectory $ExportDirectory }
+    if ($ExportFixtureDirectory) { Export-SelectedEstablishmentFixture -Target $target -OutputDirectory $ExportFixtureDirectory }
     Complete-LocalReplicationRefresh -Context $replication
 } catch {
     if($replication.Enabled){Write-Warning 'Migration or replication recovery failed. Subscriptions may remain paused; correct the failure before rerunning local replication recovery.'}

@@ -67,6 +67,9 @@ Export-ModuleMember -Function @(
     'Import-CheckedInEstablishmentFixture'
     'Import-CheckedInReorganisationExamples'
     'Export-EstablishmentFixture'
+    'Export-SelectedEstablishmentFixture'
+    'Get-SelectedEstablishmentFixtureManifest'
+    'Import-SelectedEstablishmentFixture'
 
     # Tests and reports
     'Test-EstablishmentUrnValidation'

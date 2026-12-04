@@ -25,11 +25,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\models\schema\automati
 dotnet run --project .\prototypes\timeline-app
 ```
 
-This loads 53 establishments into the transactional `5433/establishment` database,
-runs discovery over checked-in inputs containing all 17 documented BAU examples,
-and restores logical replication to `5432/read_projection`. The prototype uses
-its normal read-only projection connection for both static and BAU loads. No
-seed-specific launch profile is needed. Try URNs 135886, 112445, 131441 or 132951.
+This restores the accepted migration snapshot of 54 establishments and their associated legal entities, trusts, groups, memberships, identifiers, addresses and responsibilities into the transactional `5433/establishment` database, then restores logical replication to `5432/read_projection`. Existing migration lossiness is preserved. The prototype uses its normal read-only projection connection for both static and BAU loads. No seed-specific launch profile is needed. Try URNs 135886, 112445, 131441 or 132951. See the [static load runbook](../../models/schema/automation/rebuild-establishment-from-checked-in-sql.md) to refresh the capture.
 
 To prefill a URN, use `http://localhost:5090/reorganisations.html?urn=135771`, then select **Show**. Existing `/?urn=...` links redirect to the reorganisation page.
 

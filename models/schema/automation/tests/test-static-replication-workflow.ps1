@@ -27,6 +27,20 @@ function Start-LocalReplicationRefresh {param($Target,$SkipReplication)
  @{Enabled=$true}
 }
 function Initialize-EstablishmentDatabase {param($Target,$FixtureSeedFile) Trace schema}
+function Get-SelectedEstablishmentFixtureManifest {param($Path)
+ Trace manifest
+ if($env:EPR_STATIC_WORKFLOW_FAILURE -eq 'manifest'){throw 'Invalid snapshot'}
+ @{urns=@(112445,112451)}
+}
+function Reset-EstablishmentSchema {param($Target) Trace schema}
+function Import-SelectedEstablishmentFixture {param($Target,$Path)
+ Trace snapshot
+ if($env:EPR_STATIC_WORKFLOW_FAILURE -eq 'snapshot'){throw 'Snapshot digest mismatch'}
+}
+function Test-EstablishmentCoreValidation {param($Target)
+ Trace core-tests
+ if($env:EPR_STATIC_WORKFLOW_FAILURE -eq 'core-tests'){throw 'Snapshot validation failed'}
+}
 function Import-CheckedInEstablishmentFixture {param($Target,$SeedFile)
  Trace fixture
  if($env:EPR_STATIC_WORKFLOW_FAILURE -eq 'fixture'){throw 'Fixture load failed'}
@@ -63,6 +77,34 @@ Export-ModuleMember -Function *
     & $script -PostgresPort 5432 -PostgresDatabase establishment_local -SkipReplication
     if(((Get-Content $env:EPR_STATIC_WORKFLOW_LOG)-join ',') -ne 'target:5432/establishment_local,inputs,connect,schema,fixture,discovery,tests'){
         throw 'Explicit isolated target/replication opt-out did not work'
+    }
+    foreach($failure in @('','manifest','snapshot','core-tests')){
+        $env:EPR_STATIC_WORKFLOW_FAILURE=$failure
+        [IO.File]::WriteAllText($env:EPR_STATIC_WORKFLOW_LOG,'')
+        $failed=$false
+        try {& $script -SnapshotFile snapshot.sql}catch{$failed=$true}
+        $actual=(Get-Content $env:EPR_STATIC_WORKFLOW_LOG)-join ','
+        $expected=switch($failure){
+            '' {'target:5433/establishment,manifest,inputs,connect,read-check,pause,schema,snapshot,core-tests,recover'}
+            'manifest' {'target:5433/establishment,manifest'}
+            'snapshot' {'target:5433/establishment,manifest,inputs,connect,read-check,pause,schema,snapshot'}
+            'core-tests' {'target:5433/establishment,manifest,inputs,connect,read-check,pause,schema,snapshot,core-tests'}
+        }
+        if($actual -ne $expected -or $failed -ne ($failure -ne '')){throw "Incorrect snapshot sequence for '$failure': $actual"}
+    }
+    # Default discovery of the checked-in snapshot must use the same path.
+    $env:EPR_STATIC_WORKFLOW_FAILURE=''
+    [IO.File]::WriteAllText((Join-Path $sandbox 'seed/seed-selected-establishment-fixture.sql'),'test snapshot')
+    [IO.File]::WriteAllText($env:EPR_STATIC_WORKFLOW_LOG,'')
+    & $script
+    if(((Get-Content $env:EPR_STATIC_WORKFLOW_LOG)-join ',') -ne 'target:5433/establishment,manifest,inputs,connect,read-check,pause,schema,snapshot,core-tests,recover'){
+        throw 'Default snapshot selection failed'
+    }
+    [IO.File]::WriteAllText($env:EPR_STATIC_WORKFLOW_LOG,'')
+    $failed=$false
+    try {& $script -SnapshotFile snapshot.sql -SeedFile seed-establishment-fixture.sql}catch{$failed=$true}
+    if(-not $failed -or ((Get-Content $env:EPR_STATIC_WORKFLOW_LOG)-join ',') -ne 'target:5433/establishment'){
+        throw 'Conflicting fixture modes must fail before database work'
     }
     'PASS: static transactional defaults; preflight before mutation; pause/load/validate/recover ordering; no recovery after failure; explicit opt-out. No databases changed.'
 } finally {

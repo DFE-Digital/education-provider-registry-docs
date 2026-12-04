@@ -57,10 +57,11 @@ Export-ModuleMember -Function *
     [IO.File]::WriteAllText((Join-Path $sandbox 'EprLocalAutomation/EprLocalAutomation.psm1'),$stub)
     foreach($domain in @('establishment','governance')){
         $child=@'
-param($SqlServer,$SourceDatabase,$SqlUser,$SqlPassword,$UseWindowsAuthentication,$PostgresHost,$PostgresUser,$FixtureDirectory,$KeepFixture,$PostgresPort,$PostgresDatabase,$PostgresPassword,[switch]$SkipReplication,[switch]$RetryExcluded)
+param($SqlServer,$SourceDatabase,$SqlUser,$SqlPassword,$UseWindowsAuthentication,$PostgresHost,$PostgresUser,$FixtureDirectory,$KeepFixture,$PostgresPort,$PostgresDatabase,$PostgresPassword,$ExportFixtureDirectory,[switch]$SkipReplication,[switch]$RetryExcluded)
 if(-not $SkipReplication){throw 'Child must defer recovery to the combined wrapper'}
 if($PostgresPort -ne 5433 -or $PostgresDatabase -ne '__DOMAIN__'){throw 'Child must receive configured transactional defaults'}
 Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG '__DOMAIN__'
+if($ExportFixtureDirectory){Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG ('export:'+ $ExportFixtureDirectory)}
 if($env:EPR_REPLICATION_WORKFLOW_FAILURE -eq '__DOMAIN__'){throw 'Simulated migration failure'}
 '@
         [IO.File]::WriteAllText((Join-Path $sandbox ('rebuild-'+$domain+'-from-local-bau.ps1')),$child.Replace('__DOMAIN__',$domain))
@@ -69,6 +70,13 @@ if($env:EPR_REPLICATION_WORKFLOW_FAILURE -eq '__DOMAIN__'){throw 'Simulated migr
     $env:EPR_REPLICATION_WORKFLOW_FAILURE=''
     & (Join-Path $sandbox 'rebuild-from-local-bau.ps1')
     if(((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne 'pause,establishment,governance,recover'){throw 'Combined recovery was not exactly once after both loads'}
+    Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
+    & (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -ExportFixtureDirectory './seed'
+    if(((Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)-join ',') -ne 'pause,establishment,export:./seed,governance,recover'){throw 'Selected fixture export must be passed only to Establishment'}
+    Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
+    $failed=$false
+    try {& (Join-Path $sandbox 'rebuild-from-local-bau.ps1') -Governance -ExportFixtureDirectory './seed'}catch{$failed=$true}
+    if(-not $failed -or (Get-Content $env:EPR_REPLICATION_WORKFLOW_LOG)){throw 'Governance-only fixture export must fail before database work'}
     foreach($domain in @('Establishment','Governance')){
         Clear-Content $env:EPR_REPLICATION_WORKFLOW_LOG
         $arguments=@{};$arguments[$domain]=$true

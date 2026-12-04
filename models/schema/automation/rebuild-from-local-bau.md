@@ -64,3 +64,7 @@ Governance rebuild generates fresh UUIDs.
 When targeting the configured transactional databases on port 5433 (`establishment` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local databases are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
 
 This uses the local recovery runbook. It does not start the timeline app.
+
+## Refresh the offline Establishment snapshot
+
+Add `-ExportFixtureDirectory ".\models\schema\seed"` to the combined command to capture the selected fixture schools and their associated accepted Establishment data after that domain completes. Both domains still run by default. The export preserves existing lossiness, shared identities, selected memberships and relevant evidence without importing all other schools in a trust or group. Review and check in the generated SQL; the normal static loader then replays it without BAU access. Omitting the option leaves the capture unchanged. See the [static load runbook](rebuild-establishment-from-checked-in-sql.md) for capture scope, validation and standalone export.

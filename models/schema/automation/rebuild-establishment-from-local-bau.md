@@ -194,6 +194,7 @@ ORDER BY started_at DESC;
 - `-BatchSize 1000` controls the initial batch size. Splitting happens automatically.
 - `-KeepFixture` retains extracts and generated SQL in the reported workspace.
 - `-ExportDirectory <path>` exports the resulting PostgreSQL data as SQL for review.
+- `-ExportFixtureDirectory <path>` captures only the default fixture schools and their complete school relationships, associated accepted entities and relevant evidence as `seed-selected-establishment-fixture.sql`. Existing lossiness is preserved. Shared trusts and groups do not bring in unrelated school memberships. Use this with a full migration containing all fixture roots; the standalone `Export-SelectedEstablishmentFixture` function also supports an explicit root selection. See the [static load runbook](rebuild-establishment-from-checked-in-sql.md).
 
 The command does not run fixture approval tests, update approval snapshots or
 automatically replace checked-in seeds. The checked-in SQL rebuild remains the

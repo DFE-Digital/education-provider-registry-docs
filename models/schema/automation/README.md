@@ -7,7 +7,7 @@ The entry points serve different purposes:
 | [rebuild-from-local-bau.ps1](rebuild-from-local-bau.ps1) | Rebuild both Establishment and Governance by default. See the [combined runbook](rebuild-from-local-bau.md). |
 | [rebuild-governance-from-local-bau.ps1](rebuild-governance-from-local-bau.ps1) | Rebuild Governance roles, appointments, optional terms and Chair assignments from local BAU. See the [Governance runbook](rebuild-governance-from-local-bau.md). |
 | [rebuild-establishment-from-local-bau.ps1](rebuild-establishment-from-local-bau.ps1) | Seed establishments and lossy current relationships for development; skip and log rows that do not fit the model. |
-| [rebuild-establishment-from-checked-in-sql.ps1](rebuild-establishment-from-checked-in-sql.ps1) | Restore the reviewed checked-in fixture and run its database validation and approval tests. |
+| [rebuild-establishment-from-checked-in-sql.ps1](rebuild-establishment-from-checked-in-sql.ps1) | Restore the captured Establishment projection and verify its contents against the source snapshot. |
 
 All use the `EprLocalAutomation` PowerShell module and local-only connection guards.
 
@@ -48,7 +48,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automat
 dotnet run --project .\prototypes\timeline-app
 ```
 
-This restores 53 establishments: the original three sanity fixtures and 50 establishments covering all 17 documented BAU link examples and their connected neighbourhoods. It runs the migration rules against checked-in inputs in `5433/establishment`, then uses the same replication recovery as the BAU loader. The prototype always reads `5432/read_projection` through its normal connection. No BAU connection or seed-specific prototype settings are required. See the [checked-in SQL runbook](rebuild-establishment-from-checked-in-sql.md).
+This restores the checked-in accepted migration output into `5433/establishment`, including associated trusts, foundations, sponsors, groups, legal entities, identifiers, addresses, memberships, responsibilities and migration evidence where the BAU loader accepted them. The current snapshot contains 54 establishments: the original three sanity schools, the 50 timeline schools and Ridgewood's predecessor 106789, needed to preserve its complete conversion event. Existing lossy rules still apply; rejected source relationships remain evidence rather than invented business records. The prototype always reads `5432/read_projection` through its normal connection after the usual replication recovery. No BAU connection or seed-specific prototype settings are required. See the [checked-in SQL runbook](rebuild-establishment-from-checked-in-sql.md).
+
+To refresh the checked-in snapshot during a full migration, use the same combined command with the optional export directory:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1" -ExportFixtureDirectory ".\models\schema\seed"
+```
+
+The export reads the completed Establishment projection in one consistent, read-only transaction. It selects the fixture schools and completes their school-to-school events, captures shared entities once, and includes only the selected schools' memberships and responsibilities. It does not expand a trust or group to all its other schools. Controlled reference dictionaries remain complete. The generated `seed-selected-establishment-fixture.sql` contains provenance, exact scope, row counts and content digests; replay validates every captured table before committing. This option requires a migration containing all fixture roots; it is not intended for a single-URN migration. Omitting it leaves the checked-in snapshot unchanged.
 
 ## Implementation
 
@@ -57,12 +65,12 @@ This restores 53 establishments: the original three sanity fixtures and 50 estab
 - `migration/prepare-development-establishments.sql` creates reusable staging workspaces; `migration/apply-development-establishment-batch.sql` contains the explicit core inserts and casts. Batch retries reuse those workspaces.
 - `Public/DevelopmentRun.ps1` creates and completes the shared run on behalf of the BAU entry point; phase loaders do not reopen or complete it.
 - Relationship CSVs are copied directly into PostgreSQL and filtered to loaded establishment owners there, before validation or rejection logging. PowerShell does not materialise and rewrite those extracts.
-- `Public/ReferenceData.ps1` and `Public/BauImport.ps1` supply dictionaries and geography. Both rebuild paths retain the council fixture import. The BAU development path loads its party relationships through the dedicated development loader.
+- `Public/ReferenceData.ps1` and `Public/BauImport.ps1` supply dictionaries and geography. The BAU development path loads party relationships through its dedicated loader. Snapshot replay restores the accepted council and relationship rows directly.
 - `Invoke-FixtureLoad` renders fixture SQL, escapes literal values and paths, supplies migration-run context and executes the generated file. SEN, group, party and maintenance fixture loads use this helper.
 - `migration/load-development-maintenance-observations.sql` imports development observations without maintenance derivation or replay locking. Checked-in fixtures use `establishment/load/load-maintenance-responsibility-fixture.sql`.
 - `Private/BauExtract.ps1` streams CSV in PowerShell. `Private/Postgres.ps1` launches `psql` and `pg_dump`.
 - `seed/known-bad-establishments.json` retains URNs rejected by development seeding, scoped to their BAU database, so subsequent runs skip them before extraction. Delete an entry to retry it.
-- `Public/CheckedInFixture.ps1` and `Public/Tests.ps1` support fixture replay and its validation. Those expectations do not apply to the development seed.
+- `Public/SelectedFixture.ps1` and `migration/export-selected-establishment-fixture.sql` capture and replay the accepted projection. `Public/CheckedInFixture.ps1` retains the older fixture and approval workflow for explicit `-SeedFile` runs.
 
 To run database-free tooling checks:
 
