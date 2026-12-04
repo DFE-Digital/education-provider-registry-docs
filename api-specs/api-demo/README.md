@@ -1,6 +1,6 @@
-# Published Establishment API demo
+# Establishment API demo
 
-A small .NET 10 program that serves the [Published Establishment API specification](../published-establishment-api-spec.md) (contract 1.0.0), with the pagination extension described below. Its [OpenAPI 3 contract](openapi.json) describes the demo's routes and response shapes. It reads from the local read replica at `127.0.0.1:5432/read_projection`, which is populated by the [local schema automation](../../models/schema/local-schema-and-migration-guide.md).
+A small .NET 10 program that serves the [Establishment API specification](../establishment-api-spec.md) and the [linked establishments API specification](../linked-establishments-api-spec.md) (contract 1.0.0), with the pagination extension described below. Its [OpenAPI 3 contract](openapi.json) describes the demo's routes and response shapes. It reads from the local read replica at `127.0.0.1:5432/read_projection`, which is populated by the [local schema automation](../../models/schema/local-schema-and-migration-guide.md).
 
 ```http
 GET /v1/establishments/{URN}
@@ -14,6 +14,7 @@ GET /v1/establishments?status=open
 GET /v1/establishments?status=closed
 GET /v1/establishments?page=2
 GET /v1/establishments?page=2&pageSize=100&status=open
+GET /v1/establishments?include=reorganisations
 ```
 
 It's a demo, not production code. It runs on `http://localhost:5080` and only listens on your own machine.
@@ -34,6 +35,18 @@ It's a demo, not production code. It runs on `http://localhost:5080` and only li
 This is an abbreviated example; the endpoint returns the full loaded lookup, including types with no published establishments.
 
 `establishmenttype=01,02,03` selects any of those type codes (**OR**). It combines with `status` using **AND**, before pagination. Supply the parameter once, using comma-separated two-digit strings without spaces. Empty entries, repeated parameters and malformed codes return `400 invalid-establishmenttype-filter`. Duplicate codes have no additional effect. Well-formed codes absent from the lookup match no establishments.
+
+## Linked establishments
+
+Every establishment payload can carry `linkedEstablishments`, as the [linked establishments API specification](../linked-establishments-api-spec.md) describes:
+
+- The detail endpoint always returns all of it: `reorganisations`, `precededBy`, `succeededBy`, `receivedProvisionFrom`, `gaveProvisionTo` and `associations`.
+- The collection returns the direction lists and `associations`. Add `include=reorganisations` to get reorganisations as well. It isn't a filter, and it's kept in the next-page link.
+- Empty values, repeated parameters or anything other than `reorganisations` return `400 invalid-include-parameter`.
+
+The demo reads the reorganisation, succession, provision transfer and association tables. It lists an item only when every establishment in it is Open or Closed. If the database was built before those tables existed, the payload simply has no `linkedEstablishments`.
+
+The default fixture has no links between its three schools, so you'll only see `linkedEstablishments` against a database with reorganisation data.
 
 ## OpenAPI resource
 
@@ -57,7 +70,7 @@ The OpenAPI JSON can also be imported into other API clients. Swagger UI and the
 
 ## Pagination
 
-The collection defaults to `page=1` and `pageSize=1000`, ordered by URN. Both parameters must be positive integers supplied once; `pageSize` has a maximum of 10,000. The optional `status` and `establishmenttype` filters apply before pagination and are preserved in the next-page link.
+The collection defaults to `page=1` and `pageSize=1000`, ordered by URN. Both parameters must be positive integers supplied once; `pageSize` has a maximum of 10,000. The optional `status` and `establishmenttype` filters apply before pagination. They, and `include`, are preserved in the next-page link.
 
 The collection now returns an object containing `items`, `page`, `pageSize`, `hasNextPage` and `next`. This pagination envelope is a demo extension to contract 1.0.0's bare collection array; the individual-establishment endpoint is unchanged.
 
@@ -165,6 +178,6 @@ Every connection is read-only. The connection string turns on `default_transacti
 - **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `establishment_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp.
 - **One consistent view.** Each request reads in one repeatable-read transaction.
 - **Representation.** Nulls, empty strings, empty objects and empty arrays are left out. Zero and false are kept. Codes keep their leading zeroes.
-- **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. History arrays are sorted by start date (unknown dates last), then name.
+- **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. Linked establishment arrays follow the ordering rules in the linked establishments specification.
 - **Rate limiting.** Over the limit, you get a 429 with `Retry-After`.
 - **Outages.** If the database is down, you get a 503 `publication-unavailable`. Unexpected failures return a 500 with no internal detail.

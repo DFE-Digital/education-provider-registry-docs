@@ -29,7 +29,7 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
     public DateTimeOffset? LastKnownRefresh { get; private set; }
 
     public async Task<LoadResult> LoadAsync(int? urn, int? statusCode, CancellationToken ct,
-        int? pageSize = null, long offset = 0, string[]? typeCodes = null)
+        int? pageSize = null, long offset = 0, string[]? typeCodes = null, bool includeReorganisations = true)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
@@ -53,6 +53,7 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
         var sen = await ReadSenAsync(connection, ids, ct);
         var responsibilities = await ReadResponsibilitiesAsync(connection, ids, ct);
         var federations = await ReadFederationsAsync(connection, ids, ct);
+        var links = await LinkedEstablishments.ReadAsync(connection, ids, includeReorganisations, ct);
         await transaction.CommitAsync(ct);
 
         var establishments = new List<JsonObject>();
@@ -60,7 +61,8 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
         foreach (var core in cores)
         {
             var payload = Build(core,
-                sites[core.Id], sen[core.Id], responsibilities[core.Id], federations[core.Id]);
+                sites[core.Id], sen[core.Id], responsibilities[core.Id], federations[core.Id],
+                links.GetValueOrDefault(core.Id));
             if (payload is null)
             {
                 incomplete.Add(core.Urn);
@@ -378,7 +380,8 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
     /// <returns>The payload, or null when a required fact is missing.</returns>
     private static JsonObject? Build(
         Core e, IEnumerable<Site> sites, IEnumerable<string> sen,
-        IEnumerable<Responsibility> responsibilities, IEnumerable<Federation> federations)
+        IEnumerable<Responsibility> responsibilities, IEnumerable<Federation> federations,
+        JsonObject? linkedEstablishments)
     {
         var providerType = Coded(e.TypeCode, e.TypeName);
         var category = Coded(e.CategoryCode, e.CategoryName);
@@ -467,13 +470,7 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
             .Add("maintainingLocalAuthority", Current(councils, CouncilJson))
             .Add("federation", CurrentFederation(federationList))
             .Add("foundationTrust", Current(foundationTrusts, FoundationTrustJson))
-            .Add("history", new Obj()
-                .Add("previousAcademyTrusts", History(trusts, AcademyTrustJson))
-                .Add("previousSponsors", History(sponsors, SponsorJson))
-                .Add("previousMaintainingLocalAuthorities", History(councils, CouncilJson))
-                .Add("previousFederations", FederationHistory(federationList))
-                .Add("previousFoundationTrusts", History(foundationTrusts, FoundationTrustJson))
-                .Build())
+            .Add("linkedEstablishments", linkedEstablishments)
             .Build();
     }
 
@@ -554,23 +551,6 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
             .OrderByDescending(f => f.JoinedDate ?? "", StringComparer.Ordinal)
             .Select(FederationJson)
             .FirstOrDefault(json => json is not null);
-
-    // Sort: start date ascending with unknown dates last, then name, then identifiers.
-    private static JsonArray? History(List<Responsibility> items, Func<Responsibility, JsonObject?> toJson) =>
-        Array(items.Where(r => !r.IsCurrent)
-            .OrderBy(r => r.StartDate is null)
-            .ThenBy(r => r.StartDate, StringComparer.Ordinal)
-            .ThenBy(r => r.PartyName, StringComparer.Ordinal)
-            .ThenBy(r => r.GroupUid, StringComparer.Ordinal)
-            .ThenBy(r => r.GroupId, StringComparer.Ordinal)
-            .Select(toJson));
-
-    private static JsonArray? FederationHistory(List<Federation> items) =>
-        Array(items.Where(f => !f.IsCurrent)
-            .OrderBy(f => f.JoinedDate is null)
-            .ThenBy(f => f.JoinedDate, StringComparer.Ordinal)
-            .ThenBy(f => f.Name, StringComparer.Ordinal)
-            .Select(FederationJson));
 
     // Drops nulls and identical duplicates, keeping order. Null when empty.
     private static JsonArray? Array(IEnumerable<JsonObject?> items)

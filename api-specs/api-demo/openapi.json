@@ -260,6 +260,27 @@
             }
           },
           {
+            "description": "Adds content to each item; not a filter. reorganisations adds linkedEstablishments.reorganisations. Supply once, comma-separated, without whitespace or empty entries. Unsupported values return invalid-include-parameter.",
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "reorganisations"
+                ]
+              }
+            },
+            "example": [
+              "reorganisations"
+            ]
+          },
+          {
             "description": "gzip or identity, with quality values.",
             "name": "Accept-Encoding",
             "in": "header",
@@ -404,7 +425,7 @@
             }
           }
         },
-        "description": "Invalid query, URN or body. Codes include invalid-establishmenttype-filter, invalid-status-filter, invalid-pagination, unsupported-query-parameter, invalid-urn and unexpected-request-body.",
+        "description": "Invalid query, URN or body. Codes include invalid-establishmenttype-filter, invalid-status-filter, invalid-include-parameter, invalid-pagination, unsupported-query-parameter, invalid-urn and unexpected-request-body.",
         "headers": {
           "API-Version": {
             "schema": {
@@ -627,7 +648,7 @@
     },
     "schemas": {
       "Establishment": {
-        "$ref": "../published-establishment-api.openapi.json#/definitions/Establishment"
+        "$ref": "../establishment-api.openapi.json#/definitions/Establishment"
       },
       "EstablishmentType": {
         "type": "object",
@@ -686,10 +707,10 @@
         ]
       },
       "Problem": {
-        "$ref": "../published-establishment-api.openapi.json#/definitions/Problem"
+        "$ref": "../establishment-api.openapi.json#/definitions/Problem"
       },
       "ValidationProblem": {
-        "$ref": "../published-establishment-api.openapi.json#/definitions/ValidationProblem"
+        "$ref": "../establishment-api.openapi.json#/definitions/ValidationProblem"
       }
     },
     "headers": {
