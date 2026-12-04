@@ -243,7 +243,7 @@ What's good:
 - Dependencies point one way. Apps depend on the data platform. Apps never depend on each other, and the data platform never depends on an app.
 - A new environment is built in two steps: first the data platform, then the apps in any order.
 - The replication settings for both servers sit together, so one pull request can change both sides.
-- The infra team reviews all shared infrastructure in one repo. That matches the [topology document](../../../../education-provider-registry-docs/documentation/service/etl/epr-data-platform-topology-and-replication.md), which says DevOps owns the servers, the databases and the networking.
+- The infra team reviews all shared infrastructure in one repo. 
 - It's close to what the data repo does today.
 
 What it costs:
@@ -282,7 +282,7 @@ Options 2 and 4 both have repos that depend on Terraform in another repo. These 
 | Method | What it gives | What to watch |
 | --- | --- | --- |
 | Look up a resource by its platform name with a `data` source | Host names and resource IDs. Names follow the platform convention, so they're predictable | Not for secrets |
-| Key Vault secrets with agreed names | A login for each consumer, readable only by that consumer. All our secrets already live in Key Vault ([IDENTITY-05](../../../../education-provider-registry-docs/documentation/service/deployment-diagram.md#identity-and-secrets)) | The owning repo has to grant each consumer read access |
+| Key Vault secrets with agreed names | A login for each consumer, readable only by that consumer. All our secrets already live in Key Vault | The owning repo has to grant each consumer read access |
 | Read another repo's state with `terraform_remote_state` | Any output of the other root | State holds every value its root creates, including the server admin password. It also ties consumers to output names in another repo |
 | GitHub secrets or variables | Quick to set up | Goes against our rule that secrets live in Key Vault (IDENTITY-05) |
 
