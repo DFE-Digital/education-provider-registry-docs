@@ -12,7 +12,7 @@ Open — decision pending. The architecture approvers decide.
 
 ### The platform model
 
-The Teacher Services platform has a simple model. One repo holds one service. The repo's Terraform creates the service's database, deploys the app and hands the database address straight to the app:
+The simplest mode Teacher Services platform has is were one repo holds one service. The repo's Terraform creates the service's database, deploys the app and hands the database address straight to the app:
 
 ```hcl
 secret_variables = {
