@@ -103,9 +103,9 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
     // ---------------------------------------------------------------- queries
 
     private const string RefreshSql = """
-        SELECT max(coalesce(completed_at, started_at))
-        FROM migration.migration_run
-        WHERE status = 'completed'
+        SELECT max(latest_end_time)
+        FROM pg_stat_subscription
+        WHERE subname = 'establishment_subscription'
         """;
 
     private const string CoreSql = """
@@ -313,6 +313,8 @@ public sealed class EstablishmentStore(NpgsqlDataSource dataSource)
 
     private static async Task<DateTimeOffset?> ReadRefreshedAtAsync(NpgsqlConnection connection, CancellationToken ct)
     {
+        // The local read replica exposes freshness through its logical subscription,
+        // not through the source database's ETL audit schema.
         await using var command = new NpgsqlCommand(RefreshSql, connection);
         var value = await command.ExecuteScalarAsync(ct);
         return value is DateTime utc ? new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)) : null;

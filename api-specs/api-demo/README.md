@@ -1,6 +1,6 @@
 # Published Establishment API demo
 
-A small .NET 10 program that serves the [Published Establishment API specification](../published-establishment-api-spec.md) (contract 1.0.0), with the pagination extension described below. Its [OpenAPI 3 contract](openapi.json) describes the demo's routes and response shapes. It reads real data from a local `establishment_local` PostgreSQL database, built with the [local schema automation](../../models/schema/local-schema-and-migration-guide.md).
+A small .NET 10 program that serves the [Published Establishment API specification](../published-establishment-api-spec.md) (contract 1.0.0), with the pagination extension described below. Its [OpenAPI 3 contract](openapi.json) describes the demo's routes and response shapes. It reads from the local read replica at `127.0.0.1:5432/read_projection`, which is populated by the [local schema automation](../../models/schema/local-schema-and-migration-guide.md).
 
 ```http
 GET /v1/establishments/{URN}
@@ -71,17 +71,23 @@ You need:
 
 - the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - PostgreSQL running locally on port 5432
-- the `establishment_local` database, populated by one of the rebuild paths in the [local schema automation](../../models/schema/local-schema-and-migration-guide.md)
+- the `read_projection` database, populated from the transactional Establishment database by the local replication workflow
 
 If the .NET 10 SDK is not installed, install it from <https://dotnet.microsoft.com/download/dotnet/10.0>.
 
-The quickest rebuild uses the checked-in SQL. Run it from the repository root:
+The checked-in SQL rebuild is for the small reorganisation test dataset. It
+recreates the transactional `establishment` database on port 5433 and refreshes
+`read_projection` through logical replication with 53 establishments. It
+replaces the replicated dataset; do not run it if you need to preserve the
+current read-replica contents.
+
+Run it from the repository root only when that test dataset is wanted:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-establishment-from-checked-in-sql.ps1"
 ```
 
-The demo uses the same password file as the rebuild scripts, `%APPDATA%\postgresql\pgpass.conf`. If the rebuild works, the demo can connect.
+The demo uses `%APPDATA%\postgresql\pgpass.conf` for its PostgreSQL password.
 
 ## Run it
 
@@ -115,7 +121,7 @@ curl.exe -i http://localhost:5080/v1/establishments/ABC
 
 A browser works too. Open <http://localhost:5080/v1/establishments/109613>.
 
-The default fixture holds three schools:
+The checked-in test dataset includes these three original sanity-check schools:
 
 | URN | School | What it shows |
 | --- | --- | --- |
@@ -123,7 +129,9 @@ The default fixture holds three schools:
 | 109613 | Milton Ernest CofE Primary School | Faith context and a maintaining council with a start date |
 | 137603 | Ridgewood School | An academy |
 
-The fixture data is partly obfuscated. That's why some addresses say "obfuscated" and phone numbers say "111111".
+Some checked-in fixture values are intentionally obfuscated; for example,
+addresses may say "obfuscated" and phone numbers may be "111111". The API's
+read-replica database can contain many more establishments than these examples.
 
 ## Settings
 
@@ -132,7 +140,7 @@ Settings live in `appsettings.json`. You can override any of them with an enviro
 | Setting | Default | Environment variable |
 | --- | --- | --- |
 | Address | `http://localhost:5080` | `Urls` |
-| Database | `establishment_local` on `127.0.0.1:5432` as `postgres` | `ConnectionStrings__Registry` |
+| Database | `read_projection` on `127.0.0.1:5432` as `postgres` | `ConnectionStrings__Registry` |
 | Rate limit | 120 requests a minute for each caller | `RateLimit__PermitLimit`, `RateLimit__WindowSeconds` |
 
 For example, to point at a different database:
@@ -154,6 +162,7 @@ Every connection is read-only. The connection string turns on `default_transacti
 - **Negotiation.** `Accept` and `Accept-Encoding` support quality values. You get gzip when you ask for it, and a 406 when nothing you accept is available.
 - **ETags.** SHA-256 of the exact bytes sent, after gzip, as Base64url. `If-None-Match` uses weak comparison and accepts `*`. A match returns 304.
 - **Headers.** `API-Version`, `API-Status`, `X-Request-ID` and `Data-Last-Refreshed-At` go on every response, including 429s.
+- **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `establishment_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp.
 - **One consistent view.** Each request reads in one repeatable-read transaction.
 - **Representation.** Nulls, empty strings, empty objects and empty arrays are left out. Zero and false are kept. Codes keep their leading zeroes.
 - **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. History arrays are sorted by start date (unknown dates last), then name.
