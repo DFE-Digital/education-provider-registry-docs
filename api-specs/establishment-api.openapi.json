@@ -3,7 +3,7 @@
   "info": {
     "title": "Published Establishment API",
     "version": "1.0.0",
-    "description": "Anonymous read-only establishment detail and collection retrieval. Lifecycle: beta. HTTPS origin is environment-specific. The collection supports optional comma-separated status and establishmenttype filters. Values within each filter use OR; different filters use AND. status=open,closed selects either Open or Closed; omission includes both. Detail query-parameter behaviour and numeric throttling limits are not specified. Success responses use application/json; errors use application/problem+json, as stated on each response."
+    "description": "Anonymous read-only establishment detail and collection retrieval. Lifecycle: beta. HTTPS origin is environment-specific. The collection supports optional comma-separated status and establishmenttype filters. Values within each filter use OR; different filters use AND. status=open,closed selects either Open or Closed; omission includes both. The collection's optional include=reorganisations adds linkedEstablishments.reorganisations to each item; detail responses always include them. Detail query-parameter behaviour and numeric throttling limits are not specified. Success responses use application/json; errors use application/problem+json, as stated on each response."
   },
   "basePath": "/v1",
   "schemes": [
@@ -57,7 +57,7 @@
         ],
         "operationId": "listEstablishments",
         "summary": "List published establishments",
-        "description": "GET /v1/establishments. Anonymous access. Fixed path is lowercase with no trailing slash. The optional status filter accepts comma-separated open and closed values combined using OR; status=open,closed selects either. Omit status to include both Open and Closed records. The optional establishmenttype filter accepts comma-separated two-digit type codes combined using OR; combine it with status using AND. Values are case-sensitive, are not trimmed and may appear at most once. Empty status values or entries, repeated status parameter names, whitespace or unsupported status values return 400 invalid-status-filter. Empty/repeated/malformed establishmenttype values return 400 invalid-establishmenttype-filter. Query names other than status and establishmenttype return 400 unsupported-query-parameter. No request body; a non-empty body returns 400 unexpected-request-body. Unsupported methods return 405 with Allow: GET. Return every matching published establishment in one JSON array without pagination or a wrapper. Use the same full item representation as the detail endpoint for the same published data version; one item per URN, sorted numerically ascending. Omit unpublished records and statuses other than Open and Closed. No matches returns 200 with []. Read one consistent public projection; missing required publication facts in a matching record return 503 publication-incomplete instead of a partial collection. Shared content negotiation, headers and errors apply. Validate filters and resolve publication eligibility before evaluating If-None-Match. Compute the strong ETag over the complete selected array after deterministic UTF-8 serialisation and content coding using the SHA-256/Base64url algorithm of the detail operation. Apply standard weak comparison and wildcard handling. A 304 has no body, Content-Type or Content-Encoding. Last-Modified is not emitted.",
+        "description": "GET /v1/establishments. Anonymous access. Fixed path is lowercase with no trailing slash. The optional status filter accepts comma-separated open and closed values combined using OR; status=open,closed selects either. Omit status to include both Open and Closed records. The optional establishmenttype filter accepts comma-separated two-digit type codes combined using OR; combine it with status using AND. Values are case-sensitive, are not trimmed and may appear at most once. Empty status values or entries, repeated status parameter names, whitespace or unsupported status values return 400 invalid-status-filter. Empty/repeated/malformed establishmenttype values return 400 invalid-establishmenttype-filter. The optional include parameter accepts reorganisations, which adds linkedEstablishments.reorganisations to each item; empty, repeated or unsupported include values return 400 invalid-include-parameter. Query names other than status, establishmenttype and include return 400 unsupported-query-parameter. No request body; a non-empty body returns 400 unexpected-request-body. Unsupported methods return 405 with Allow: GET. Return every matching published establishment in one JSON array without pagination or a wrapper. Use the same full item representation as the detail endpoint for the same published data version, except that linkedEstablishments.reorganisations is present only with include=reorganisations; one item per URN, sorted numerically ascending. Omit unpublished records and statuses other than Open and Closed. No matches returns 200 with []. Read one consistent public projection; missing required publication facts in a matching record return 503 publication-incomplete instead of a partial collection. Shared content negotiation, headers and errors apply. Validate filters and resolve publication eligibility before evaluating If-None-Match. Compute the strong ETag over the complete selected array after deterministic UTF-8 serialisation and content coding using the SHA-256/Base64url algorithm of the detail operation. Apply standard weak comparison and wildcard handling. A 304 has no body, Content-Type or Content-Encoding. Last-Modified is not emitted.",
         "parameters": [
           {
             "name": "establishmenttype",
@@ -83,6 +83,20 @@
             },
             "x-example": ["open", "closed"],
             "description": "Comma-separated lowercase status values combined using OR: open selects establishmentStatus.code 1 (Open); closed selects code 2 (Closed). status=open,closed selects either, equivalent to omitting status. Combine this filter with other filters using AND. Supply the parameter once without whitespace or empty entries. Duplicate values and value order have no additional effect. Empty values/entries, repeated parameter names and unsupported values (including close) return 400 invalid-status-filter. Unknown query parameter names return 400 unsupported-query-parameter."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "collectionFormat": "csv",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["reorganisations"]
+            },
+            "x-example": ["reorganisations"],
+            "description": "Comma-separated lowercase values that add content to each item; not a filter. reorganisations adds linkedEstablishments.reorganisations. Supply the parameter once without whitespace or empty entries. Duplicate values have no additional effect. Empty values/entries, repeated parameter names and unsupported values return 400 invalid-include-parameter."
           },
           {
             "name": "Accept-Encoding",
@@ -325,12 +339,6 @@
                     "groupUid": "4886",
                     "groupId": "SP00571",
                     "startDate": "2010-10-01"
-                  },
-                  "history": {
-                    "previousLA": {
-                      "code": "922",
-                      "name": "Pre LGR (1998) Kent"
-                    }
                   }
                 },
                 {
@@ -471,16 +479,74 @@
                     "groupId": "SP01981",
                     "startDate": "2023-07-01"
                   },
-                  "history": {
-                    "predecessors": [
-                      {
-                        "urn": "106789",
-                        "establishmentName": "Ridgewood School",
-                        "dateLinked": "2011-11-01",
-                        "url": "/v1/establishments/106789"
-                      }
-                    ]
-                  }
+                  "linkedEstablishments": {
+                                      "reorganisations": [
+                                        {
+                                          "reorganisationId": "eade51ec-18a6-3e3d-78aa-8be28b41ffe1",
+                                          "pattern": {
+                                            "code": "1",
+                                            "name": "Succession"
+                                          },
+                                          "cause": {
+                                            "code": "1",
+                                            "name": "Academy conversion"
+                                          },
+                                          "participants": [
+                                            {
+                                              "establishment": {
+                                                "urn": "106789",
+                                                "establishmentName": "Ridgewood School",
+                                                "url": "/v1/establishments/106789",
+                                                "establishmentStatus": {
+                                                  "code": "2",
+                                                  "name": "Closed"
+                                                },
+                                                "closedDate": "2011-10-31",
+                                                "reasonProviderClosed": {
+                                                  "code": "10",
+                                                  "name": "Academy Converter"
+                                                }
+                                              },
+                                              "outcome": {
+                                                "code": "1",
+                                                "name": "Closed"
+                                              }
+                                            },
+                                            {
+                                              "establishment": {
+                                                "urn": "137603",
+                                                "establishmentName": "Ridgewood School",
+                                                "url": "/v1/establishments/137603",
+                                                "establishmentStatus": {
+                                                  "code": "1",
+                                                  "name": "Open"
+                                                },
+                                                "openDate": "2011-11-01",
+                                                "reasonProviderOpened": {
+                                                  "code": "10",
+                                                  "name": "Academy Converter"
+                                                }
+                                              },
+                                              "outcome": {
+                                                "code": "2",
+                                                "name": "Opened"
+                                              }
+                                            }
+                                          ],
+                                          "successionPairs": [
+                                            {
+                                              "predecessorUrn": "106789",
+                                              "successorUrn": "137603"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "precededBy": [
+                                        {
+                                          "url": "/v1/establishments/106789"
+                                        }
+                                      ]
+                                    }
                 }
               ]
             }
@@ -537,7 +603,7 @@
             }
           },
           "400": {
-            "description": "Content-Type: application/problem+json; UTF-8. Empty status values or entries, repeated status parameter names, whitespace, case-mismatched or unsupported status values return invalid-status-filter. Empty, repeated or malformed establishmenttype values return invalid-establishmenttype-filter. A query parameter other than status or establishmenttype returns unsupported-query-parameter. A non-empty body returns unexpected-request-body. Include errors with location query for filter/parameter failures or body for body failures.",
+            "description": "Content-Type: application/problem+json; UTF-8. Empty status values or entries, repeated status parameter names, whitespace, case-mismatched or unsupported status values return invalid-status-filter. Empty, repeated or malformed establishmenttype values return invalid-establishmenttype-filter. Empty, repeated or unsupported include values return invalid-include-parameter. A query parameter other than status, establishmenttype or include returns unsupported-query-parameter. A non-empty body returns unexpected-request-body. Include errors with location query for filter/parameter failures or body for body failures.",
             "schema": {
               "allOf": [
                 {
@@ -557,6 +623,7 @@
                       "enum": [
                         "invalid-status-filter",
                         "invalid-establishmenttype-filter",
+                        "invalid-include-parameter",
                         "unsupported-query-parameter",
                         "unexpected-request-body"
                       ]
@@ -1243,16 +1310,74 @@
                   "groupId": "SP01981",
                   "startDate": "2023-07-01"
                 },
-                "history": {
-                  "predecessors": [
-                    {
-                      "urn": "106789",
-                      "establishmentName": "Ridgewood School",
-                      "dateLinked": "2011-11-01",
-                      "url": "/v1/establishments/106789"
-                    }
-                  ]
-                }
+                "linkedEstablishments": {
+                                  "reorganisations": [
+                                    {
+                                      "reorganisationId": "eade51ec-18a6-3e3d-78aa-8be28b41ffe1",
+                                      "pattern": {
+                                        "code": "1",
+                                        "name": "Succession"
+                                      },
+                                      "cause": {
+                                        "code": "1",
+                                        "name": "Academy conversion"
+                                      },
+                                      "participants": [
+                                        {
+                                          "establishment": {
+                                            "urn": "106789",
+                                            "establishmentName": "Ridgewood School",
+                                            "url": "/v1/establishments/106789",
+                                            "establishmentStatus": {
+                                              "code": "2",
+                                              "name": "Closed"
+                                            },
+                                            "closedDate": "2011-10-31",
+                                            "reasonProviderClosed": {
+                                              "code": "10",
+                                              "name": "Academy Converter"
+                                            }
+                                          },
+                                          "outcome": {
+                                            "code": "1",
+                                            "name": "Closed"
+                                          }
+                                        },
+                                        {
+                                          "establishment": {
+                                            "urn": "137603",
+                                            "establishmentName": "Ridgewood School",
+                                            "url": "/v1/establishments/137603",
+                                            "establishmentStatus": {
+                                              "code": "1",
+                                              "name": "Open"
+                                            },
+                                            "openDate": "2011-11-01",
+                                            "reasonProviderOpened": {
+                                              "code": "10",
+                                              "name": "Academy Converter"
+                                            }
+                                          },
+                                          "outcome": {
+                                            "code": "2",
+                                            "name": "Opened"
+                                          }
+                                        }
+                                      ],
+                                      "successionPairs": [
+                                        {
+                                          "predecessorUrn": "106789",
+                                          "successorUrn": "137603"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "precededBy": [
+                                    {
+                                      "url": "/v1/establishments/106789"
+                                    }
+                                  ]
+                                }
               }
             }
           },
@@ -2399,7 +2524,7 @@
             "Multi-academy trust",
             "Secure single-academy trust"
           ],
-          "description": "Single-academy trust, Multi-academy trust or Secure single-academy trust. Historical entries retain the type recorded for that relationship."
+          "description": "Single-academy trust, Multi-academy trust or Secure single-academy trust."
         },
         "startDate": {
           "type": "string",
@@ -2573,100 +2698,304 @@
         }
       }
     },
-    "Predecessor": {
+    "LinkedEstablishments": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "description": "Every recorded link between this establishment and another. Detail responses include reorganisations; collection items include them only with include=reorganisations. Direct links only. See api-specs/linked-establishments-api-spec.md.",
+      "properties": {
+        "reorganisations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/Reorganisation"
+          },
+          "description": "Reorganisations this establishment took part in, each complete. Sort by reorganisation date (effectiveDate, else earliest openDate of an Opened participant, else latest closedDate of a Closed participant), oldest first, unknown dates last, then reorganisationId."
+        },
+        "precededBy": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/EstablishmentLink"
+          },
+          "description": "Every establishment this one succeeded, grouped or not. Sort by link date, oldest first, unknown dates last, then URN numerically."
+        },
+        "succeededBy": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/EstablishmentLink"
+          },
+          "description": "Every establishment that succeeded this one, grouped or not. Same order as precededBy."
+        },
+        "receivedProvisionFrom": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/EstablishmentLink"
+          },
+          "description": "Every establishment that transferred provision to this one and carried on. Same order as precededBy."
+        },
+        "gaveProvisionTo": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/EstablishmentLink"
+          },
+          "description": "Every establishment this one transferred provision to while carrying on. Same order as precededBy."
+        },
+        "associations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/Association"
+          },
+          "description": "Associations this establishment takes part in, each naming only the other establishment. Sort by dateLinked, oldest first, unknown dates last, then the URN in url numerically."
+        }
+      }
+    },
+    "Reorganisation": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "required": [
+        "reorganisationId",
+        "pattern",
+        "participants"
+      ],
+      "description": "A reorganisation, complete with every participant and pair. Has successionPairs, transferPairs or both.",
+      "properties": {
+        "reorganisationId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Stable published reorganisation UUID; the same in every establishment's payload."
+        },
+        "pattern": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CodedValue"
+            }
+          ],
+          "description": "Codes: 1 Succession, 2 Merge, 3 Amalgamation, 4 Split, 5 Spin-out, 6 Transfer between continuing establishments, 7 Complex reorganisation."
+        },
+        "cause": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CodedValue"
+            }
+          ],
+          "description": "Why it happened, when established; never inferred from the pattern. Codes: 1 Academy conversion, 2 Fresh start, 3 Change of registration regime, 4 Change in status."
+        },
+        "effectiveDate": {
+          "type": "string",
+          "format": "date",
+          "description": "When it took effect, when established. Not a participant's opening or closing date or a GIAS link date."
+        },
+        "participants": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/definitions/ReorganisationParticipant"
+          },
+          "description": "Every establishment that took part, including this one. Sort by URN numerically."
+        },
+        "successionPairs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/SuccessionPair"
+          },
+          "description": "Every pair where provision moved from a predecessor to a successor. Sort by predecessorUrn, then successorUrn, numerically."
+        },
+        "transferPairs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/TransferPair"
+          },
+          "description": "Every pair where provision moved from an origin that carried on. Sort by originUrn, then recipientUrn, numerically."
+        }
+      }
+    },
+    "ReorganisationParticipant": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "required": [
+        "establishment",
+        "outcome"
+      ],
+      "properties": {
+        "establishment": {
+          "$ref": "#/definitions/EstablishmentReference"
+        },
+        "outcome": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CodedValue"
+            }
+          ],
+          "description": "What this reorganisation did to the establishment; not its current status. Codes: 1 Closed, 2 Opened, 3 Continued."
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/CodedValue"
+          },
+          "description": "Changes to its provision that came with the reorganisation. Never on a Closed participant. Sort by code numerically. Codes: 1 Age range changed, 2 Capacity increased, 3 Capacity reduced, 4 Sixth form added, 5 Sixth form removed, 6 Nursery added, 7 Nursery removed, 8 Religious character changed."
+        }
+      }
+    },
+    "SuccessionPair": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "required": [
+        "predecessorUrn",
+        "successorUrn"
+      ],
+      "properties": {
+        "predecessorUrn": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,5}$",
+          "description": "The participant the provision came from."
+        },
+        "successorUrn": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,5}$",
+          "description": "The participant that took the provision over. Differs from predecessorUrn."
+        }
+      }
+    },
+    "TransferPair": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "required": [
+        "originUrn",
+        "recipientUrn"
+      ],
+      "properties": {
+        "originUrn": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,5}$",
+          "description": "The participant the provision came from. It carried on."
+        },
+        "recipientUrn": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,5}$",
+          "description": "The participant that received the provision. Differs from originUrn."
+        }
+      }
+    },
+    "EstablishmentLink": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "required": [
+        "url"
+      ],
+      "description": "The other end of one of this establishment's successions or provision transfers. The containing list gives the direction.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/v1/establishments/[1-9][0-9]{0,5}$",
+          "description": "Root-relative resource URL of the other establishment; never this establishment."
+        },
+        "effectiveDate": {
+          "type": "string",
+          "format": "date",
+          "description": "When the link took effect, when established. Only for a link outside a reorganisation; a grouped link takes the reorganisation's date."
+        }
+      }
+    },
+    "Association": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "required": [
+        "associationType",
+        "url"
+      ],
+      "description": "An association this establishment takes part in, seen from this establishment. Names only the other establishment.",
+      "properties": {
+        "associationType": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CodedValue"
+            }
+          ],
+          "description": "Why the two establishments are linked. Codes: 1 Sixth-form partnership, 2 Children's centre association."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/v1/establishments/[1-9][0-9]{0,5}$",
+          "description": "Root-relative resource URL of the other establishment; never this establishment."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The other establishment's role: Sixth-form centre or Participating school in a sixth-form partnership. Omitted when both sides have the same role, as in a children's centre association. Never means predecessor or successor."
+        },
+        "dateLinked": {
+          "type": "string",
+          "format": "date",
+          "description": "When the link was recorded at source, if known and consistent. Not a start or end date; does not show the arrangement is still active."
+        }
+      }
+    },
+    "EstablishmentReference": {
       "type": "object",
       "minProperties": 1,
       "additionalProperties": true,
       "required": [
         "urn",
         "establishmentName",
-        "url"
+        "url",
+        "establishmentStatus"
       ],
+      "description": "The linked establishment as it is now; its name and status may differ from the time of a reorganisation.",
       "properties": {
         "urn": {
           "type": "string",
           "minLength": 1,
-          "description": "Predecessor establishment URN.",
-          "pattern": "^[1-9][0-9]{0,5}$"
+          "pattern": "^[1-9][0-9]{0,5}$",
+          "description": "Establishment URN."
         },
         "establishmentName": {
           "type": "string",
           "minLength": 1,
-          "description": "Published predecessor name."
-        },
-        "dateLinked": {
-          "type": "string",
-          "format": "date",
-          "description": "Recorded establishment-link date."
+          "description": "Published name."
         },
         "url": {
           "type": "string",
           "minLength": 1,
-          "description": "Root-relative resource URL; its URN must match this item's urn.",
-          "pattern": "^/v1/establishments/[1-9][0-9]{0,5}$"
-        }
-      }
-    },
-    "History": {
-      "type": "object",
-      "minProperties": 1,
-      "additionalProperties": true,
-      "properties": {
-        "previousLA": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/LocalAuthorityValue"
-            }
-          ],
-          "description": "Previous published DfE local authority reference; omit placeholder code 999. This is not a dated maintenance relationship."
+          "pattern": "^/v1/establishments/[1-9][0-9]{0,5}$",
+          "description": "Root-relative resource URL; its URN must match urn."
         },
-        "predecessors": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/definitions/Predecessor"
-          },
-          "description": "Direct links only. De-duplicate identical URN/date pairs; sort by URN numerically, then dateLinked ascending, unknown dates last."
+        "establishmentStatus": {
+          "$ref": "#/definitions/CodedValue"
         },
-        "previousAcademyTrusts": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/definitions/AcademyTrust"
-          },
-          "description": "Sort by startDate ascending, unknown dates last, then name using ordinal comparison, then groupUid and groupId. Historical operators."
+        "openDate": {
+          "type": "string",
+          "format": "date"
         },
-        "previousSponsors": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/definitions/Sponsor"
-          },
-          "description": "Sort by startDate ascending, unknown dates last, then name using ordinal comparison, then groupUid and groupId. Historical sponsors."
+        "closedDate": {
+          "type": "string",
+          "format": "date"
         },
-        "previousMaintainingLocalAuthorities": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/definitions/MaintainingLocalAuthority"
-          },
-          "description": "Sort by startDate ascending, unknown dates last, then name using ordinal comparison. Historical maintenance relationships."
+        "reasonProviderOpened": {
+          "$ref": "#/definitions/CodedValue"
         },
-        "previousFederations": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/definitions/Federation"
-          },
-          "description": "Sort by startDate ascending, unknown dates last, then name using ordinal comparison. Historical federation memberships."
-        },
-        "previousFoundationTrusts": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/definitions/FoundationTrust"
-          },
-          "description": "Sort by startDate ascending, unknown dates last, then name using ordinal comparison. Historical foundation-trust relationships."
+        "reasonProviderClosed": {
+          "$ref": "#/definitions/CodedValue"
         }
       }
     },
@@ -2674,7 +3003,7 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": true,
-      "description": "One establishment object, returned directly by the detail endpoint or as an item in the collection array. Optional fields are present when applicable, known and published. Omit nulls, empty strings, empty nested objects/arrays and placeholders. The root collection may be empty. Preserve zero, false and meaningful classifications such as None. Clients must tolerate additional properties and future published code values. Select current/historical relationships using explicit state, not the presence of endDate. Missing required publication facts return 503 publication-incomplete. Categories other than those mapped here use the same endpoint and must not return 404 solely because their category is not described here.",
+      "description": "One establishment object, returned directly by the detail endpoint or as an item in the collection array. Optional fields are present when applicable, known and published. Omit nulls, empty strings, empty nested objects/arrays and placeholders. The root collection may be empty. Preserve zero, false and meaningful classifications such as None. Clients must tolerate additional properties and future published code values. Select current relationships using explicit state, not the presence of endDate. Missing required publication facts return 503 publication-incomplete. Categories other than those mapped here use the same endpoint and must not return 404 solely because their category is not described here.",
       "required": [
         "urn",
         "establishmentName",
@@ -2819,9 +3148,6 @@
             }
           ],
           "description": "Current foundation-trust relationship; at most one. Local authority maintained schools category."
-        },
-        "history": {
-          "$ref": "#/definitions/History"
         }
       },
       "example": {
@@ -2962,16 +3288,74 @@
           "groupId": "SP01981",
           "startDate": "2023-07-01"
         },
-        "history": {
-          "predecessors": [
-            {
-              "urn": "106789",
-              "establishmentName": "Ridgewood School",
-              "dateLinked": "2011-11-01",
-              "url": "/v1/establishments/106789"
-            }
-          ]
-        }
+        "linkedEstablishments": {
+                  "reorganisations": [
+                    {
+                      "reorganisationId": "eade51ec-18a6-3e3d-78aa-8be28b41ffe1",
+                      "pattern": {
+                        "code": "1",
+                        "name": "Succession"
+                      },
+                      "cause": {
+                        "code": "1",
+                        "name": "Academy conversion"
+                      },
+                      "participants": [
+                        {
+                          "establishment": {
+                            "urn": "106789",
+                            "establishmentName": "Ridgewood School",
+                            "url": "/v1/establishments/106789",
+                            "establishmentStatus": {
+                              "code": "2",
+                              "name": "Closed"
+                            },
+                            "closedDate": "2011-10-31",
+                            "reasonProviderClosed": {
+                              "code": "10",
+                              "name": "Academy Converter"
+                            }
+                          },
+                          "outcome": {
+                            "code": "1",
+                            "name": "Closed"
+                          }
+                        },
+                        {
+                          "establishment": {
+                            "urn": "137603",
+                            "establishmentName": "Ridgewood School",
+                            "url": "/v1/establishments/137603",
+                            "establishmentStatus": {
+                              "code": "1",
+                              "name": "Open"
+                            },
+                            "openDate": "2011-11-01",
+                            "reasonProviderOpened": {
+                              "code": "10",
+                              "name": "Academy Converter"
+                            }
+                          },
+                          "outcome": {
+                            "code": "2",
+                            "name": "Opened"
+                          }
+                        }
+                      ],
+                      "successionPairs": [
+                        {
+                          "predecessorUrn": "106789",
+                          "successorUrn": "137603"
+                        }
+                      ]
+                    }
+                  ],
+                  "precededBy": [
+                    {
+                      "url": "/v1/establishments/106789"
+                    }
+                  ]
+                }
       }
     },
     "ValidationError": {
@@ -3101,7 +3485,7 @@
       "items": {
         "$ref": "#/definitions/Establishment"
       },
-      "description": "All matching published Open and Closed establishments in one consistent public projection. Full item payloads match the detail endpoint. Sort numerically by URN ascending; at most one item per URN. No matches is an empty array. No wrapper or pagination."
+      "description": "All matching published Open and Closed establishments in one consistent public projection. Full item payloads match the detail endpoint, except that linkedEstablishments.reorganisations is present only with include=reorganisations. Sort numerically by URN ascending; at most one item per URN. No matches is an empty array. No wrapper or pagination."
     }
   },
   "x-establishment-type-mappings": [
@@ -3188,18 +3572,19 @@
     "Code/name pairs and category assignments must match the published reference mapping; current mappings are not a closed enum.",
     "Statutory low age must not exceed statutory high age.",
     "At most one site has isMainSite true; main site first, other sites ordered by siteId.",
-    "Predecessor URL URN must equal the item's urn; links are direct and root-relative.",
-    "Select current/historical relationships from explicit state. Relationship periods have inclusive starts and exclusive ends. A future endDate may appear on a current relationship.",
+    "linkedEstablishments URLs are root-relative and their URNs never equal the item's urn; links are direct.",
+    "Select current relationships from explicit state. Relationship periods have inclusive starts and exclusive ends. A future endDate may appear on a current relationship.",
     "Sponsor objects omit academyTrustType. personId is for individuals; companiesHouseNumber is for organisations; do not publish both on one sponsor.",
     "Do not infer sponsor identity from establishment type or operating trust; do not infer foundation-trust support from faith classifications.",
-    "A previous LA reference is not proof of a predecessor or a dated maintaining-council relationship.",
     "Published records in other categories use this route; category absence from this contract is not grounds for 404.",
-    "An establishment has at most one current sponsor, one current federation membership and one current foundation-trust relationship. Publish sponsor, federation and foundationTrust as conditional objects; omit absent relationships. Historical relationships remain arrays.",
+    "An establishment has at most one current sponsor, one current federation membership and one current foundation-trust relationship. Publish sponsor, federation and foundationTrust as conditional objects; omit absent relationships.",
     "GET /v1/establishments accepts optional status (comma-separated open and closed values) and establishmenttype (comma-separated type codes) filters. Values within each filter use OR; different filters use AND. status=open,closed selects either Open or Closed. Omitting status includes both Open and Closed published records; other statuses are excluded.",
-    "Collection items have the same full Establishment shape as detail responses, one item per URN, sorted by URN numerically ascending. Return all matches in one response; no matches is 200 with [].",
-    "Reject empty status values or entries, repeated status parameter names, whitespace or unsupported status values with 400 invalid-status-filter, empty/repeated/malformed establishmenttype values with 400 invalid-establishmenttype-filter, and unsupported collection query parameters with 400 unsupported-query-parameter. Query validation errors use location query.",
+    "Collection items have the same full Establishment shape as detail responses, except that linkedEstablishments.reorganisations is present only with include=reorganisations; one item per URN, sorted by URN numerically ascending. Return all matches in one response; no matches is 200 with [].",
+    "Reject empty status values or entries, repeated status parameter names, whitespace or unsupported status values with 400 invalid-status-filter, empty/repeated/malformed establishmenttype values with 400 invalid-establishmenttype-filter, empty/repeated/unsupported include values with 400 invalid-include-parameter, and unsupported collection query parameters with 400 unsupported-query-parameter. Query validation errors use location query.",
     "Do not return partial collections when a selected record lacks required publication facts; return 503 publication-incomplete.",
-    "establishmentTypeCategory is a CodedValue with the published EstablishmentTypeGroup code and matching category name. Codes are strings; category UUIDs and lookup IDs are not public codes."
+    "establishmentTypeCategory is a CodedValue with the published EstablishmentTypeGroup code and matching category name. Codes are strings; category UUIDs and lookup IDs are not public codes.",
+    "Exception: in linkedEstablishments, reorganisation pattern, cause, outcome, effect and association type codes are the registry lookup IDs, which the schema fixes to their names.",
+    "linkedEstablishments lists direct links only. A listed reorganisation is complete. An item is listed only when every establishment in it is published. Direction lists hold every succession and provision transfer this establishment is one end of, grouped or not; count pairs from the direction lists or from reorganisations, not both. A grouped link never has its own effectiveDate."
   ],
   "x-response-examples": {
     "academy": {
@@ -3340,16 +3725,74 @@
         "groupId": "SP01981",
         "startDate": "2023-07-01"
       },
-      "history": {
-        "predecessors": [
-          {
-            "urn": "106789",
-            "establishmentName": "Ridgewood School",
-            "dateLinked": "2011-11-01",
-            "url": "/v1/establishments/106789"
-          }
-        ]
-      }
+      "linkedEstablishments": {
+              "reorganisations": [
+                {
+                  "reorganisationId": "eade51ec-18a6-3e3d-78aa-8be28b41ffe1",
+                  "pattern": {
+                    "code": "1",
+                    "name": "Succession"
+                  },
+                  "cause": {
+                    "code": "1",
+                    "name": "Academy conversion"
+                  },
+                  "participants": [
+                    {
+                      "establishment": {
+                        "urn": "106789",
+                        "establishmentName": "Ridgewood School",
+                        "url": "/v1/establishments/106789",
+                        "establishmentStatus": {
+                          "code": "2",
+                          "name": "Closed"
+                        },
+                        "closedDate": "2011-10-31",
+                        "reasonProviderClosed": {
+                          "code": "10",
+                          "name": "Academy Converter"
+                        }
+                      },
+                      "outcome": {
+                        "code": "1",
+                        "name": "Closed"
+                      }
+                    },
+                    {
+                      "establishment": {
+                        "urn": "137603",
+                        "establishmentName": "Ridgewood School",
+                        "url": "/v1/establishments/137603",
+                        "establishmentStatus": {
+                          "code": "1",
+                          "name": "Open"
+                        },
+                        "openDate": "2011-11-01",
+                        "reasonProviderOpened": {
+                          "code": "10",
+                          "name": "Academy Converter"
+                        }
+                      },
+                      "outcome": {
+                        "code": "2",
+                        "name": "Opened"
+                      }
+                    }
+                  ],
+                  "successionPairs": [
+                    {
+                      "predecessorUrn": "106789",
+                      "successorUrn": "137603"
+                    }
+                  ]
+                }
+              ],
+              "precededBy": [
+                {
+                  "url": "/v1/establishments/106789"
+                }
+              ]
+            }
     },
     "localAuthorityMaintainedSchool": {
       "urn": "109613",
@@ -3489,12 +3932,6 @@
         "name": "Federation of Eileen Wade and Milton Ernest CoE Primary Schools",
         "groupUid": "1809",
         "startDate": "2011-01-13"
-      },
-      "history": {
-        "previousLA": {
-          "code": "820",
-          "name": "Pre LGR (2009) Bedfordshire"
-        }
       }
     },
     "academyWithSen": {
@@ -3660,12 +4097,6 @@
         "groupUid": "4886",
         "groupId": "SP00571",
         "startDate": "2010-10-01"
-      },
-      "history": {
-        "previousLA": {
-          "code": "922",
-          "name": "Pre LGR (1998) Kent"
-        }
       }
     }
   },

@@ -3,10 +3,10 @@ using System.Threading.RateLimiting;
 using ApiDemo;
 using Npgsql;
 
-// Local demo of the Published Establishment API (contract 1.0.0).
+// Local demo of the Establishment API (contract 1.0.0).
 // Reads the local establishment_local PostgreSQL database and serves:
 //   GET /v1/establishments/{URN}
-//   GET /v1/establishments[?status=open|closed&establishmenttype=01,02,03&page=1&pageSize=1000]
+//   GET /v1/establishments[?status=open|closed&establishmenttype=01,02,03&include=reorganisations&page=1&pageSize=1000]
 //   GET /v1/establishment-types
 //   GET /openapi/v1.json
 //   GET /swagger

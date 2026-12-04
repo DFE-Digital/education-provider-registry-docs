@@ -133,11 +133,11 @@ public static partial class EstablishmentEndpoints
     private static async Task CollectionAsync(HttpContext context, EstablishmentStore store)
     {
         var query = context.Request.Query;
-        var unsupported = query.Keys.Where(key => key is not ("status" or "establishmenttype" or "page" or "pageSize")).Order(StringComparer.Ordinal).ToList();
+        var unsupported = query.Keys.Where(key => key is not ("status" or "establishmenttype" or "include" or "page" or "pageSize")).Order(StringComparer.Ordinal).ToList();
         if (unsupported.Count > 0)
         {
             await Responses.WriteProblem(context, StatusCodes.Status400BadRequest,
-                "unsupported-query-parameter", "Only status, establishmenttype, page and pageSize query parameters are supported.",
+                "unsupported-query-parameter", "Only status, establishmenttype, include, page and pageSize query parameters are supported.",
                 unsupported.Select(key => new ValidationError("query", key, "This query parameter is not supported.")).ToList());
             return;
         }
@@ -170,6 +170,21 @@ public static partial class EstablishmentEndpoints
             typeCodes = codes.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         }
 
+        // include adds content to each item; it isn't a filter.
+        var includeReorganisations = false;
+        if (query.TryGetValue("include", out var includeValues))
+        {
+            var includes = includeValues.Count == 1 ? includeValues[0]?.Split(',') : null;
+            if (includes is null || includes.Any(value => value != "reorganisations"))
+            {
+                await Responses.WriteProblem(context, StatusCodes.Status400BadRequest,
+                    "invalid-include-parameter", "include must be a comma-separated list of supported values, given once.",
+                    [new("query", "include", "Expected reorganisations, without whitespace or empty entries.")]);
+                return;
+            }
+            includeReorganisations = true;
+        }
+
         var page = 1;
         var pageSize = 1000;
         var pagingErrors = new List<ValidationError>();
@@ -194,7 +209,7 @@ public static partial class EstablishmentEndpoints
         }
 
         var result = await store.LoadAsync(urn: null, statusCode, context.RequestAborted,
-            pageSize, ((long)page - 1) * pageSize, typeCodes);
+            pageSize, ((long)page - 1) * pageSize, typeCodes, includeReorganisations);
         if (await WritePublicationProblemAsync(context, result))
         {
             return;
@@ -210,6 +225,7 @@ public static partial class EstablishmentEndpoints
             };
             if (statusCode is not null) parameters["status"] = query["status"].ToString();
             if (typeCodes is not null) parameters["establishmenttype"] = string.Join(',', typeCodes);
+            if (includeReorganisations) parameters["include"] = "reorganisations";
             next = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(
                 context.Request.PathBase.Add(CollectionPath).Value!, parameters);
         }

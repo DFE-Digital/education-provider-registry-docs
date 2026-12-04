@@ -2,14 +2,14 @@
 
 Contract version: `1.0.0`  
 Service lifecycle: `beta`  
-[OpenAPI 2.0 contract](https://github.com/DFE-Digital/education-provider-registry-docs/blob/main/api-specs/published-establishment-api.openapi.json)
+[OpenAPI 2.0 contract](https://github.com/DFE-Digital/education-provider-registry-docs/blob/main/api-specs/establishment-api.openapi.json)
 
 ## Endpoint and filter summary
 
 | Method | Endpoint | Filters and parameters |
 | --- | --- | --- |
 | GET | [`/v1/establishments/{URN}`](#establishment-detail) | Required path parameter `URN`: decimal string from 1 to 999999, without leading zeroes. Query parameters are not specified. |
-| GET | [`/v1/establishments`](#establishment-collection) | Optional `status`: comma-separated `open`, `closed`, or both. Optional `establishmenttype`: comma-separated two-digit type codes, such as `01,02,03`. |
+| GET | [`/v1/establishments`](#establishment-collection) | Optional `status`: comma-separated `open`, `closed`, or both. Optional `establishmenttype`: comma-separated two-digit type codes, such as `01,02,03`. Optional `include=reorganisations` adds reorganisations to each item's `linkedEstablishments`. |
 | GET | [`/v1/establishment-types`](#establishment-types) | No filters or query parameters. Returns type codes and names. |
 | GET | [`/openapi/v1.json`](#openapi-document) | No filters or query parameters. Returns the OpenAPI document. |
 | GET | [`/swagger`](#swagger-ui) | No filters or query parameters required. Opens Swagger UI. |
@@ -21,6 +21,8 @@ GET /v1/establishments?status=open,closed&establishmenttype=01,02,03
 ```
 
 This returns published establishments that are **(Open OR Closed) AND (type 01 OR type 02 OR type 03)**.
+
+`include` isn't a filter. It changes what each item contains, not which items match. See [linked establishments](#linked-establishments).
 
 ## Common API rules
 
@@ -63,7 +65,7 @@ Omit `Content-Type` and `Content-Encoding` on `304`. Do not emit `Last-Modified`
 | --- | --- | --- |
 | 200 OK | — | Detail: `Establishment`. Collection: `Establishment[]`, including `[]` when no records match. Content type: `application/json`. |
 | 304 Not Modified | — | No body. |
-| 400 Bad Request | `invalid-urn`, `invalid-status-filter`, `invalid-establishmenttype-filter`, `unsupported-query-parameter`, `unexpected-request-body` | Invalid matched URN, invalid collection filter, unsupported query parameter or non-empty request body. Validation errors include `errors`; filter errors use location `query`. |
+| 400 Bad Request | `invalid-urn`, `invalid-status-filter`, `invalid-establishmenttype-filter`, `invalid-include-parameter`, `unsupported-query-parameter`, `unexpected-request-body` | Invalid matched URN, invalid collection filter or include value, unsupported query parameter or non-empty request body. Validation errors include `errors`; filter errors use location `query`. |
 | 404 Not Found | `establishment-not-found` | Detail: no published record for a valid URN. Unknown and unpublished records are indistinguishable. Unmatched paths, including a trailing slash, also return 404. A collection with no matches returns `200` and `[]`. |
 | 405 Method Not Allowed | `method-not-allowed` | Unsupported method. Allow: GET is required. |
 | 406 Not Acceptable | `not-acceptable` | No acceptable success media type or available content coding. Return application/problem+json for this error. |
@@ -135,7 +137,7 @@ ETags cover joined public facts. Gzip and identity have different tags. Header c
 ```http
 GET /v1/establishments/137603 HTTP/1.1
 Accept: application/json
-If-None-Match: "dobOVWXzDWe5tdBN7VbMdFrfxZweCrAkFvBw-zDSpgM"
+If-None-Match: "UBApdTDQVCT9pbZvB3vnH41AV8eDEIXOno5Oma1_MuM"
 ```
 
 ```http
@@ -145,7 +147,7 @@ API-Status: beta
 X-Request-ID: 3210b66e-4af3-4f7d-a2d0-a5f1c83bbbf5
 Date: Wed, 11 Nov 2026 09:00:00 GMT
 Data-Last-Refreshed-At: 2026-11-11T08:00:00Z
-ETag: "dobOVWXzDWe5tdBN7VbMdFrfxZweCrAkFvBw-zDSpgM"
+ETag: "UBApdTDQVCT9pbZvB3vnH41AV8eDEIXOno5Oma1_MuM"
 Cache-Control: public, no-cache
 Vary: Accept, Accept-Encoding
 ```
@@ -198,7 +200,7 @@ Vary: Accept, Accept-Encoding
 | `maintainingLocalAuthority` | Conditional | `MaintainingLocalAuthority` | Current maintenance relationship. Local authority maintained schools category. |
 | `federation` | Conditional | `Federation` | Current federation membership; at most one. Local authority maintained schools category. |
 | `foundationTrust` | Conditional | `FoundationTrust` | Current foundation-trust relationship; at most one. Local authority maintained schools category. |
-| `history` | Conditional | `History` | — |
+| `linkedEstablishments` | Conditional | `LinkedEstablishments` | Every recorded link between this establishment and another. Detail responses include `reorganisations`; collection items include them only with `include=reorganisations`. See [linked establishments](#linked-establishments). |
 
 ### Field structures
 
@@ -398,7 +400,7 @@ Include applicable published facts; these fields are not restricted to the pupil
 | `groupUid` | Conditional | `string` | Published Group UID for this role as a non-empty decimal string. |
 | `groupId` | Conditional | `string` | Published Group ID; preserve prefix and leading zeroes. Non-empty. |
 | `companiesHouseNumber` | Conditional | `string` | Published Companies House number; preserve leading zeroes. Non-empty. |
-| `academyTrustType` | Required | `string` | Single-academy trust, Multi-academy trust or Secure single-academy trust. Historical entries retain the type recorded for that relationship. |
+| `academyTrustType` | Required | `string` | Single-academy trust, Multi-academy trust or Secure single-academy trust. |
 | `startDate` | Conditional | `string (date)` | Relationship start, inclusive. |
 | `endDate` | Conditional | `string (date)` | Relationship end, exclusive; may be future-dated for a current relationship. |
 
@@ -452,27 +454,9 @@ Published foundation-trust support relationship.
 | `startDate` | Conditional | `string (date)` | Relationship start, inclusive. |
 | `endDate` | Conditional | `string (date)` | Relationship end, exclusive; may be future-dated for a current relationship. |
 
-#### Predecessor
+#### Linked establishments
 
-| Property | Presence | Type | Constraint |
-| --- | --- | --- | --- |
-| `urn` | Required | `string` | Predecessor establishment URN as a decimal string from 1 to 999999, without leading zeroes. |
-| `establishmentName` | Required | `string` | Published predecessor name. Non-empty. |
-| `dateLinked` | Conditional | `string (date)` | Recorded establishment-link date. |
-| `url` | Required | `string` | Root-relative resource URL: `/v1/establishments/{URN}`. Its URN must match this item's urn. |
-
-#### History
-
-| Property | Presence | Type | Constraint |
-| --- | --- | --- | --- |
-| `previousLA` | Conditional | `LocalAuthorityValue` | Previous published DfE local authority reference; omit placeholder code 999. This is not a dated maintenance relationship. |
-| `predecessors` | Conditional | `Predecessor[]` | Direct links only. De-duplicate identical URN/date pairs; sort by URN numerically, then dateLinked ascending, unknown dates last. Non-empty array. |
-| `previousAcademyTrusts` | Conditional | `AcademyTrust[]` | Sort by startDate ascending, unknown dates last, then name using ordinal comparison, then groupUid and groupId. Historical operators. Non-empty array. |
-| `previousSponsors` | Conditional | `Sponsor[]` | Sort by startDate ascending, unknown dates last, then name using ordinal comparison, then groupUid and groupId. Historical sponsors. Non-empty array. |
-| `previousMaintainingLocalAuthorities` | Conditional | `MaintainingLocalAuthority[]` | Sort by startDate ascending, unknown dates last, then name using ordinal comparison. Historical maintenance relationships. Non-empty array. |
-| `previousFederations` | Conditional | `Federation[]` | Sort by startDate ascending, unknown dates last, then name using ordinal comparison. Historical federation memberships. Non-empty array. |
-| `previousFoundationTrusts` | Conditional | `FoundationTrust[]` | Sort by startDate ascending, unknown dates last, then name using ordinal comparison. Historical foundation-trust relationships. Non-empty array. |
-
+`LinkedEstablishments` and the structures inside it are defined in the [linked establishments API specification](linked-establishments-api-spec.md). It covers the `include` parameter, field structures, ordering rules and an example for each BAU establishment link type.
 
 ## Endpoints
 
@@ -509,7 +493,7 @@ Validate a matched URN before lookup. `/v1/establishments/ABC` returns `400 inva
 
 #### Response
 
-Return one complete establishment object as `application/json`. A valid URN without a published record returns `404 establishment-not-found`. Shared publication, caching and error rules apply. See [payload fields](#payload-fields) and [field structures](#field-structures) for the response schema.
+Return one complete establishment object as `application/json`, including all of `linkedEstablishments`. A valid URN without a published record returns `404 establishment-not-found`. Shared publication, caching and error rules apply. See [payload fields](#payload-fields) and [field structures](#field-structures) for the response schema.
 
 #### Examples
 
@@ -538,7 +522,7 @@ API-Status: beta
 X-Request-ID: 3210b66e-4af3-4f7d-a2d0-a5f1c83bbbf5
 Date: Wed, 11 Nov 2026 09:00:00 GMT
 Data-Last-Refreshed-At: 2026-11-11T08:00:00Z
-ETag: "dobOVWXzDWe5tdBN7VbMdFrfxZweCrAkFvBw-zDSpgM"
+ETag: "UBApdTDQVCT9pbZvB3vnH41AV8eDEIXOno5Oma1_MuM"
 Cache-Control: public, no-cache
 Vary: Accept, Accept-Encoding
 ```
@@ -625,15 +609,40 @@ Vary: Accept, Accept-Encoding
     "groupId": "SP01981",
     "startDate": "2023-07-01"
   },
-  "history": {
-    "predecessors": [
+  "linkedEstablishments": {
+    "reorganisations": [
       {
-        "urn": "106789",
-        "establishmentName": "Ridgewood School",
-        "dateLinked": "2011-11-01",
-        "url": "/v1/establishments/106789"
+        "reorganisationId": "eade51ec-18a6-3e3d-78aa-8be28b41ffe1",
+        "pattern": {"code": "1", "name": "Succession"},
+        "cause": {"code": "1", "name": "Academy conversion"},
+        "participants": [
+          {
+            "establishment": {
+              "urn": "106789",
+              "establishmentName": "Ridgewood School",
+              "url": "/v1/establishments/106789",
+              "establishmentStatus": {"code": "2", "name": "Closed"},
+              "closedDate": "2011-10-31",
+              "reasonProviderClosed": {"code": "10", "name": "Academy Converter"}
+            },
+            "outcome": {"code": "1", "name": "Closed"}
+          },
+          {
+            "establishment": {
+              "urn": "137603",
+              "establishmentName": "Ridgewood School",
+              "url": "/v1/establishments/137603",
+              "establishmentStatus": {"code": "1", "name": "Open"},
+              "openDate": "2011-11-01",
+              "reasonProviderOpened": {"code": "10", "name": "Academy Converter"}
+            },
+            "outcome": {"code": "2", "name": "Opened"}
+          }
+        ],
+        "successionPairs": [{"predecessorUrn": "106789", "successorUrn": "137603"}]
       }
-    ]
+    ],
+    "precededBy": [{"url": "/v1/establishments/106789"}]
   }
 }
 ```
@@ -655,7 +664,7 @@ API-Status: beta
 X-Request-ID: ed0d4e4a-ac02-5e3c-acbe-5366cd8b0fab
 Date: Wed, 11 Nov 2026 09:00:00 GMT
 Data-Last-Refreshed-At: 2026-11-11T08:00:00Z
-ETag: "xXn6PNFo0UwvxjNv3UYo3KW90YhgJGdwFRVo_Ed_r0o"
+ETag: "T4B45aEiRzrYln9jZCAAvO5Kwyi0TAGbr_ELe775Cew"
 Cache-Control: public, no-cache
 Vary: Accept, Accept-Encoding
 ```
@@ -747,12 +756,6 @@ Vary: Accept, Accept-Encoding
     "groupUid": "4886",
     "groupId": "SP00571",
     "startDate": "2010-10-01"
-  },
-  "history": {
-    "previousLA": {
-      "code": "922",
-      "name": "Pre LGR (1998) Kent"
-    }
   }
 }
 ```
@@ -772,7 +775,7 @@ API-Status: beta
 X-Request-ID: bfae629b-0a60-4b45-87ac-c0525fdc578a
 Date: Wed, 11 Nov 2026 09:00:00 GMT
 Data-Last-Refreshed-At: 2026-11-11T08:00:00Z
-ETag: "kmpF9N7F-eGdLZ2cVpdg7ohuqcSXEMmVtWXNgmgyiuI"
+ETag: "-3bsVTn-CjUViqPaRFaHgZOaniqlSdzWdWyWNYUHVDg"
 Cache-Control: public, no-cache
 Vary: Accept, Accept-Encoding
 ```
@@ -852,12 +855,6 @@ Vary: Accept, Accept-Encoding
     "name": "Federation of Eileen Wade and Milton Ernest CoE Primary Schools",
     "groupUid": "1809",
     "startDate": "2011-01-13"
-  },
-  "history": {
-    "previousLA": {
-      "code": "820",
-      "name": "Pre LGR (2009) Bedfordshire"
-    }
   }
 }
 ```
@@ -873,6 +870,7 @@ GET /v1/establishments?status=closed
 GET /v1/establishments?status=open,closed
 GET /v1/establishments?establishmenttype=01,02,03
 GET /v1/establishments?establishmenttype=01,02,03&status=open
+GET /v1/establishments?status=open&include=reorganisations
 ```
 
 #### Request
@@ -889,6 +887,8 @@ GET /v1/establishments?establishmenttype=01,02,03&status=open
 | Invalid `status` | Empty values or entries, repeated parameter names, whitespace or unsupported values (including `close`): `400 invalid-status-filter`. Values are case-sensitive; do not trim whitespace. |
 | `establishmenttype` | Optional comma-separated array of two-digit type codes, supplied once without whitespace or empty entries. Multiple codes use **OR**; different filters use **AND**. Codes retain leading zeroes. Duplicate codes have no additional effect; well-formed unknown codes match no records. |
 | Invalid `establishmenttype` | Empty, repeated or malformed values: `400 invalid-establishmenttype-filter`, with a query validation error named `establishmenttype`. |
+| `include` | Optional comma-separated array of lowercase values, supplied once without whitespace or empty entries. The only value is `reorganisations`, which adds `linkedEstablishments.reorganisations` to each item. It doesn't change which establishments match. See the [linked establishments API specification](linked-establishments-api-spec.md#the-include-parameter). |
+| Invalid `include` | Empty values or entries, repeated parameter names, whitespace or unsupported values: `400 invalid-include-parameter`, with a query validation error named `include`. Values are case-sensitive. |
 | Other query parameters | `400 unsupported-query-parameter`. |
 | Request body | None. Non-empty body: `400 unexpected-request-body`. |
 | Other methods | `405 method-not-allowed`; `Allow: GET`. |
@@ -902,7 +902,7 @@ For example, `GET /v1/establishments?establishmenttype=01,02,03` returns establi
 
 | Item | Contract |
 | --- | --- |
-| Success body | JSON array of complete `Establishment` objects, with the same fields as the detail endpoint for the same published data version. |
+| Success body | JSON array of complete `Establishment` objects, with the same fields as the detail endpoint for the same published data version, except that `linkedEstablishments.reorganisations` is present only with `include=reorganisations`. |
 | No matches | `200` with `[]`. |
 | Ordering | URN ascending, compared numerically. One item per URN. |
 | Delivery | Return all matches in one response; no pagination or collection wrapper. |
