@@ -18,7 +18,7 @@ Nothing crosses a repo boundary, so there's nothing to coordinate. Our infra tea
 
 ### Why EPR doesn't fit it everywhere
 
-Some of our databases will fit. In the [container view](../../../../education-provider-registry-docs/documentation/service/container-diagram.md), Access Control and Data Stewardship each own a database that no other service uses.
+Some of our databases will fit. In the [container view](../../../../education-provider-registry-docs/blob/main/documentation/service/container-diagram.md), Access Control and Data Stewardship each own a database that no other service uses.
 
 The data flow doesn't fit. These pieces are shared between services, or exist to move data between them:
 
