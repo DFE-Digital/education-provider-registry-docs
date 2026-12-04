@@ -22,3 +22,22 @@
 .app-query-timings .govuk-table {
     margin-bottom: 0;
 }
+
+// Bright yellow "Model test" strip on every page, so nobody mistakes this
+// test app for a real service.
+.app-model-test-banner {
+    background-color: govuk-colour("yellow");
+
+    .govuk-phase-banner {
+        border-bottom: 0;
+    }
+
+    .govuk-phase-banner__text {
+        color: govuk-colour("black");
+    }
+
+    .govuk-tag {
+        background-color: govuk-colour("black");
+        color: govuk-colour("yellow");
+    }
+}

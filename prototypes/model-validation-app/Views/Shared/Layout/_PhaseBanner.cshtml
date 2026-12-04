@@ -1,6 +1,18 @@
-<div class="govuk-phase-banner govuk-width-container">
-    <p class="govuk-phase-banner__content">
-        <strong class="govuk-tag govuk-phase-banner__content__tag">Model test</strong>
-        <span class="govuk-phase-banner__text">This app tests the new registry model against the prototype's journeys. It isn't a service.</span>
-    </p>
+@inject EprModelValidation.Data.LoadedProviders LoadedProviders
+@{
+    var loaded = await LoadedProviders.CountAsync(Context.RequestAborted);
+}
+<div class="app-model-test-banner">
+    <div class="govuk-phase-banner govuk-width-container">
+        <p class="govuk-phase-banner__content">
+            <strong class="govuk-tag govuk-phase-banner__content__tag">Model test</strong>
+            <span class="govuk-phase-banner__text">
+                This app tests the new registry model against the prototype's journeys. It isn't a service.
+                @if (loaded is { } count)
+                {
+                    <strong>@count.ToString("N0") @(count == 1 ? "provider" : "providers") loaded.</strong>
+                }
+            </span>
+        </p>
+    </div>
 </div>

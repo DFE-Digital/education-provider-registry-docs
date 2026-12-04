@@ -19,13 +19,12 @@
     <a href="#main-content" class="govuk-skip-link" data-module="govuk-skip-link">Skip to main content</a>
 
     <header class="govuk-template__header">
-        @await Html.PartialAsync("Layout/_Header")
+        @await Html.PartialAsync("Layout/_PhaseBanner")
         @await Html.PartialAsync("Layout/_ServiceNavigation")
         @if (ViewData["ShowMasthead"] as bool? == true)
         {
             <div class="x-govuk-masthead x-govuk-masthead--inverse">
                 <div class="govuk-width-container">
-                    @await Html.PartialAsync("Layout/_PhaseBanner")
                     <div class="govuk-grid-row">
                         <div class="govuk-grid-column-two-thirds-from-desktop">
                             <h1 class="x-govuk-masthead__title govuk-!-margin-bottom-2">Find education provider records</h1>
@@ -36,10 +35,6 @@
                     </div>
                 </div>
             </div>
-        }
-        else
-        {
-            @await Html.PartialAsync("Layout/_PhaseBanner")
         }
     </header>
 

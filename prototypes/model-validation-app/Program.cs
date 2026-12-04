@@ -21,6 +21,7 @@ var connectionString = builder.Configuration.GetConnectionString("Registry")
 
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddSingleton<RegistryDatabase>();
+builder.Services.AddSingleton<LoadedProviders>();
 builder.Services.AddSingleton<RecordService>();
 builder.Services.AddControllersWithViews();
 
