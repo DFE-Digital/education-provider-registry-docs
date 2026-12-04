@@ -12,13 +12,7 @@ Open — decision pending. The architecture approvers decide.
 
 ### The platform model
 
-The simplest mode Teacher Services platform has is were one repo holds one service. The repo's Terraform creates the service's database, deploys the app and hands the database address straight to the app:
-
-```hcl
-secret_variables = {
-  DATABASE_URL = module.postgres.url
-}
-```
+The simplest model the Teacher Services platform has is one where one repo holds one service. The repo's Terraform creates the service's database and deploys the app together. This makes handling passwords simpler.
 
 Nothing crosses a repo boundary, so there's nothing to coordinate. Our infra team knows this model well. It works when one service owns a database and nothing else touches it.
 
@@ -61,23 +55,17 @@ The data repo (`education-provider-registry-data`) is the nearest thing we have 
 
 The SQL server holding the BAU copy carries the public API's short name, `eprapi`. We need to confirm which repo creates it.
 
-On 7 October we agreed to move each database into the app that uses it ([pre-design, R13](../../data/etl/design/bau-to-gias-periodic-sync-pre-design.md#git-repository-structure-and-database-ownership)). The [topology document](../../../../education-provider-registry-docs/documentation/service/etl/epr-data-platform-topology-and-replication.md#git-repo-structure) repeats that plan:
-
-- The Establishment API repo owns the transactional server and the establishment database.
-- The Governance API repo owns the governance database, on the Establishment API's server.
-- The web repo owns the read server and the Read Projection.
-
-Neither API repo exists yet. The plan leaves two things open: the "cross-repository infrastructure contract" between the two API repos, and the owner of the shared resource group. It also leaves Data Factory where it is.
+Our current plan moves each database into the app that uses it, but it doesn't say who owns the shared infrastructure, how the repos connect or where Data Factory goes.
 
 ## Decision required
 
 We need to decide:
 
-- where the Terraform for shared infrastructure lives
-- how connection details pass from one repo to another
-- where the ETL is configured, and how we retire it
+- Where the Terraform for shared infrastructure lives
+- How connection details pass from one repo to another
+- Where the ETL is configured, and how we retire it
 
-This ADR is about Terraform. It doesn't change who owns the databases. In every option, the Establishment API owns the establishment database and the Governance API owns the governance database, as the [container view](../../../../education-provider-registry-docs/documentation/service/container-diagram.md#data-ownership-and-publication) shows. The owning teams keep their schemas and publications, and the read side keeps its subscriptions and read models, as the [replication specification](../../../../education-provider-registry-docs/documentation/service/etl/epr-logical-replication-configuration.md) sets out. The options differ in where the Terraform that creates the servers and databases lives. They work with any number of servers. How many servers we run is a separate decision, agreed on 7 October (R12).
+This ADR is about Terraform. It doesn't change who owns the databases. In every option, the Establishment API owns the establishment database and the Governance API owns the governance database, as the [container view](../../../../education-provider-registry-docs/documentation/service/container-diagram.md#data-ownership-and-publication) shows. The owning teams keep their schemas and publications, and the read side keeps its subscriptions and read models, as the [replication specification](../../../../education-provider-registry-docs/documentation/service/etl/epr-logical-replication-configuration.md) sets out. The options differ in where the Terraform that creates the servers and databases lives. 
 
 ## Decision
 
@@ -99,25 +87,26 @@ education-provider-registry/
     `-- apps/             one folder for each app
 ```
 
-**Is it hard?** Not technically. Path filters, CODEOWNERS and merging git history are routine. The harder part is the size of the move, and the move doesn't remove the Terraform dependencies by itself. It brings them into one repo, where we'd still split the Terraform into separate roots and state, to keep plans small and limit the blast radius of each change.
+**Is it hard?** Not technically. Path filters, CODEOWNERS and merging git history are routine. Path filters run each pipeline only when files in its own folders change. CODEOWNERS says who has to approve changes to each folder. The harder part is the size of the move, and the move doesn't remove the Terraform dependencies by itself. It brings them into one repo, where we'd still split the Terraform into separate roots and state, to keep plans small and limit the blast radius of each change.
 
 **The ETL** sits in the same repo as the databases it loads.
 
 What's good:
 
 - One pull request can change the schema, the app and the infrastructure together.
-- There's one version of the shared query library. Today the public API uses 0.0.55 and the website uses 0.0.61 ([software inventory](../../../../education-provider-registry-docs/documentation/service/software/software-inventory.md)).
+
+- One pipeline deploys the Terraform roots in the right order, so we don't have to coordinate releases across repos.
 
 What it costs:
 
-- The platform's Makefile and shared workflows assume one service per repo. `SERVICE_SHORT` names the resource group, the Key Vaults and the state storage. We'd be working against the tooling.
+- The platform's Makefile and shared workflows assume one service per repo. `SERVICE_SHORT` names the resource group, the Key Vaults and the state storage. With five services in one repo, we'd have to customise both so each service gets its own, and we'd find it harder to take the platform team's updates.
 - Merging four repos means moving history, Sonar projects, Dependabot settings, branch protection and secrets in the middle of beta.
 - Anyone with write access can propose changes to production database Terraform. CODEOWNERS can control that, but it's one more thing to get right.
 - CI gets slower and more complicated as the repo grows.
 
 ### Option 2: Each service owns its database
 
-This is the 7 October plan. It applies the platform model as far as it goes. Each API's repo creates its own database: the Establishment API creates the establishment database, and the Governance API creates the governance database. The two databases share the transactional server, so one repo has to create the server, and the plan gives it to the Establishment API. The web repo creates the read server and the Read Projection. The data repo configures the data flow: the ETL into the transactional databases, and the replication into the Read Projection.
+ It applies the platform model as far as it goes. Each API's repo creates its own database: the Establishment API creates the establishment database, and the Governance API creates the governance database. The two databases share the transactional server, so one repo has to create the server, and the plan gives it to the Establishment API. The web repo creates the read server and the Read Projection. The data repo configures the data flow: the ETL into the transactional databases, and the replication into the Read Projection.
 
 ```text
 education-provider-registry-establishment-api/   (new)
@@ -210,10 +199,10 @@ Two rules decide where anything lives:
 
 The data platform repo is the data repo we already have. It owns the shared infrastructure:
 
-- both servers and the shared databases
-- the replication settings, and the network rules between the two servers
-- the BAU copy and the ETL
-- the Front Door
+- Both servers and the shared databases
+- The replication settings, and the network rules between the two servers
+- The BAU copy and the ETL
+- The Front Door
 
 App repos keep deploying themselves as they do now. The only difference is that they read their database logins from the data platform's Key Vault instead of creating a database. The APIs still own their databases. The Establishment API and the Governance API manage their schemas and contents through migrations. The data platform's Terraform only creates the servers and the empty databases.
 
@@ -276,7 +265,6 @@ What it costs:
 | Fit with the platform template | Poor. The tooling assumes one service per repo | Close. The shared pieces need links between repos | Poor. Apps don't deploy themselves | Close for apps, apart from where their login comes from. The shared layer is new |
 | Where the ETL is configured | Same repo as the databases | Data repo. Its logins come from two API repos | Same repo as the databases | Same repo as the databases, in its own root |
 | Retiring the ETL | Destroy one root | Changes in three repos | Destroy one root | Destroy one root |
-| The 7 October plan | Replaced | Kept | Replaced | Replaced |
 | Change from today | Very large | Large | Large | Small |
 
 ## Links between repos
@@ -321,16 +309,4 @@ module "application_configuration" {
 
 Replication and ETL logins can travel the same way, so nobody passes a password by hand. The repo that owns a secret keeps the list of who can read it. That list is configuration, so the owner doesn't depend on the consumer's Terraform.
 
-## Open questions
 
-1. Which repo creates the SQL server that holds the BAU copy? Its name carries the public API's short name.
-2. If repos pass logins through Key Vault, which identity grants a consumer read access to another repo's secrets? We need the platform team for this.
-3. Where do the SQL steps run? Roles, grants, publications and subscriptions need a route to private databases, and GitHub-hosted runners don't have one.
-4. Will Access Control and Data Stewardship have their own servers? If they share the transactional server, they become shared pieces too.
-
-## Whichever option we choose
-
-1. Record the decision in R13 and in the Git repo structure section of the topology document.
-2. Protect database Terraform wherever it lives: CODEOWNERS for the infra team, a second reviewer for production ([PIPELINE-01](../../../../education-provider-registry-docs/documentation/service/deployment-diagram.md#pipeline-and-supply-chain)), and `prevent_destroy` on servers and databases.
-3. Move resources between states with `import` and `removed` blocks. Never destroy and recreate a database to move it.
-4. Decide whether server names should follow their owners. The [deployment view](../../../../education-provider-registry-docs/documentation/service/deployment-diagram.md) gives the read server the web repo's short name (`eprweb`) and the transactional server the data repo's (`eprdat`). Azure can't rename a server, so changing a name means building a new one.
