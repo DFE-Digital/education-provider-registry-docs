@@ -1,0 +1,10 @@
+@model (string Id, string Name, FacetOption Option)
+@* As education-provider-registry-web Features/Search/Views/Search/Filters/_FiltersComponentGroup.cshtml *@
+<div class="govuk-checkboxes__item">
+    <input class="govuk-checkboxes__input" id="@Model.Id" name="@Model.Name" type="checkbox" value="@Model.Option.Value"
+           checked="@(Model.Option.Selected ? "checked" : null)" />
+    <label class="govuk-label govuk-checkboxes__label" for="@Model.Id">
+        @Model.Option.Label
+        <span class="govuk-hint">(@Format.Number(Model.Option.Count))</span>
+    </label>
+</div>

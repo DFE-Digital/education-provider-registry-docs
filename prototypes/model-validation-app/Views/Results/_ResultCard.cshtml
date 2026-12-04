@@ -1,0 +1,96 @@
+@model (SearchDocument Document, string CurrentUrl)
+@{
+    var d = Model.Document;
+    var href = d.Url + "?from=" + Uri.EscapeDataString(Model.CurrentUrl);
+}
+<div class="govuk-summary-card">
+    <div class="govuk-summary-card__title-wrapper">
+        <h2 class="govuk-summary-card__title govuk-heading-s govuk-!-margin-bottom-0">
+            <a class="govuk-link" href="@href">@d.Name</a>
+        </h2>
+    </div>
+    <div class="govuk-summary-card__content">
+        <dl class="govuk-summary-list">
+            @if (d.Establishment is { } e)
+            {
+                @if (e.LocalAuthority is not null)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Local authority</dt><dd class="govuk-summary-list__value">@e.LocalAuthority</dd></div>
+                }
+                @if (e.Phase is not null)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Phase of education</dt><dd class="govuk-summary-list__value">@e.Phase</dd></div>
+                }
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Education provider type</dt><dd class="govuk-summary-list__value">@Format.ProviderType(e)</dd></div>
+                @if (!e.IsOpen)
+                {
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Operating status</dt>
+                        <dd class="govuk-summary-list__value">
+                            <strong class="govuk-tag @Format.TagClass(e.Status)">@(e.Status ?? "Not recorded")</strong>
+                            @if (e.CloseDate is not null)
+                            {
+                                @:on @Format.Date(e.CloseDate)
+                            }
+                        </dd>
+                    </div>
+                }
+                @if (e.DfeNumber is not null)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">DfE number</dt><dd class="govuk-summary-list__value">@e.DfeNumber</dd></div>
+                }
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">URN</dt><dd class="govuk-summary-list__value">@e.Urn</dd></div>
+                @if (e.Address.OneLine is { } address)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Address</dt><dd class="govuk-summary-list__value">@address</dd></div>
+                }
+                @if (e.Groups.Count > 0)
+                {
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Part of group</dt>
+                        <dd class="govuk-summary-list__value">
+                            @foreach (var group in e.Groups.Where(g => g.Relationship != "Sponsor"))
+                            {
+                                <div>
+                                    @if (group.Uid is not null)
+                                    {
+                                        <a class="govuk-link" href="/group/@group.Uid?from=@Uri.EscapeDataString(Model.CurrentUrl)">@group.Name</a>
+                                    }
+                                    else
+                                    {
+                                        @group.Name
+                                    }
+                                </div>
+                            }
+                        </dd>
+                    </div>
+                }
+            }
+            else if (d.Group is { } g)
+            {
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Education group type</dt><dd class="govuk-summary-list__value">@g.GroupType</dd></div>
+                @if (g.Status != "Open")
+                {
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Operating status</dt>
+                        <dd class="govuk-summary-list__value"><strong class="govuk-tag govuk-tag--grey">Closed</strong> @(g.CloseDate is null ? null : "on " + Format.Date(g.CloseDate))</dd>
+                    </div>
+                }
+                @if (g.GroupId is not null)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Group ID</dt><dd class="govuk-summary-list__value">@g.GroupId</dd></div>
+                }
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">UID</dt><dd class="govuk-summary-list__value">@g.Uid</dd></div>
+                @if (g.Address.OneLine is { } address)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Address</dt><dd class="govuk-summary-list__value">@address</dd></div>
+                }
+                @if (g.LocalAuthority is not null)
+                {
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Local authority</dt><dd class="govuk-summary-list__value">@g.LocalAuthority</dd></div>
+                }
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Number of @g.MemberNoun</dt><dd class="govuk-summary-list__value">@g.MemberCount</dd></div>
+            }
+        </dl>
+    </div>
+</div>

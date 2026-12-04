@@ -1,0 +1,154 @@
+@model DownloadForm
+@{
+    ViewData["Title"] = "Download datasets";
+    var errors = Model.Errors.ToDictionary(e => e.Field, e => e.Message);
+    string? ErrorFor(string field) => errors.GetValueOrDefault(field);
+    bool Checked(string? actual, string value) => actual == value;
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        @if (Model.Errors.Count > 0)
+        {
+            <div class="govuk-error-summary" data-module="govuk-error-summary">
+                <div role="alert">
+                    <h2 class="govuk-error-summary__title">There is a problem</h2>
+                    <div class="govuk-error-summary__body">
+                        <ul class="govuk-list govuk-error-summary__list">
+                            @foreach (var error in Model.Errors)
+                            {
+                                <li><a href="#@error.Field">@error.Message</a></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <h1 class="govuk-heading-xl">Download datasets</h1>
+        <p class="govuk-body-l">Download datasets from the Department for Education's official records of education providers and provider groups in England.</p>
+        <p class="govuk-body">Datasets are built from the registry when you ask for them, so they're always the latest records.</p>
+
+        <form method="post" action="/download/start" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="govuk-form-group @(ErrorFor("download-scope") is null && ErrorFor("datasets") is null && ErrorFor("updates-date-day") is null ? null : "govuk-form-group--error")">
+                <fieldset class="govuk-fieldset">
+                    <legend class="govuk-fieldset__legend govuk-fieldset__legend--m"><h2 class="govuk-fieldset__heading">Which records do you want to download?</h2></legend>
+                    @foreach (var key in new[] { "download-scope", "datasets", "updates-date-day" })
+                    {
+                        if (ErrorFor(key) is { } message)
+                        {
+                            <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> @message</p>
+                        }
+                    }
+                    <div class="govuk-radios" data-module="govuk-radios">
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-scope" name="download-scope" type="radio" value="all" checked="@(Checked(Model.Scope, "all") ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-scope">All records</label>
+                        </div>
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-scope-specific" name="download-scope" type="radio" value="specific" data-aria-controls="conditional-specific" checked="@(Checked(Model.Scope, "specific") ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-scope-specific">Make your own selection</label>
+                        </div>
+                        <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-specific">
+                            <div class="govuk-form-group" id="datasets">
+                                <fieldset class="govuk-fieldset">
+                                    <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Select all the data you need</legend>
+                                    @foreach (var datasetSection in DownloadController.Datasets.GroupBy(d => d.Section))
+                                    {
+                                        <h3 class="govuk-heading-s govuk-!-margin-top-4 govuk-!-margin-bottom-2">@datasetSection.Key</h3>
+                                        <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                                            @foreach (var dataset in datasetSection)
+                                            {
+                                                <div class="govuk-checkboxes__item">
+                                                    <input class="govuk-checkboxes__input" id="dataset-@dataset.Key" name="datasets" type="checkbox" value="@dataset.Key" checked="@(Model.Datasets.Contains(dataset.Key) ? "checked" : null)">
+                                                    <label class="govuk-label govuk-checkboxes__label" for="dataset-@dataset.Key">@dataset.Label</label>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    <h3 class="govuk-heading-s govuk-!-margin-top-4 govuk-!-margin-bottom-2">Governance</h3>
+                                    <div class="govuk-checkboxes govuk-checkboxes--small">
+                                        @foreach (var (key, label) in new[] { ("all-governor", "All governor data"), ("trust-governance", "All single and multi-academy trust governance records"), ("maintained-governance", "All maintained school governance records") })
+                                        {
+                                            <div class="govuk-checkboxes__item">
+                                                <input class="govuk-checkboxes__input" id="dataset-@key" type="checkbox" disabled>
+                                                <label class="govuk-label govuk-checkboxes__label" for="dataset-@key">@label (not available in this app)</label>
+                                            </div>
+                                        }
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-scope-updates" name="download-scope" type="radio" value="updates" data-aria-controls="conditional-updates" checked="@(Checked(Model.Scope, "updates") ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-scope-updates">Updates only (select a date you want updates from)</label>
+                        </div>
+                        <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-updates">
+                            <div class="govuk-form-group">
+                                <fieldset class="govuk-fieldset" role="group" aria-describedby="updates-hint">
+                                    <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Updates since and including this date</legend>
+                                    <div id="updates-hint" class="govuk-hint">For example, 27 3 2026. Uses each provider's date last changed or confirmed.</div>
+                                    <div class="govuk-date-input">
+                                        @foreach (var (part, value, width) in new[] { ("day", Model.UpdatesDay, 2), ("month", Model.UpdatesMonth, 2), ("year", Model.UpdatesYear, 4) })
+                                        {
+                                            <div class="govuk-date-input__item">
+                                                <div class="govuk-form-group">
+                                                    <label class="govuk-label govuk-date-input__label" for="updates-date-@part">@(char.ToUpperInvariant(part[0]) + part[1..])</label>
+                                                    <input class="govuk-input govuk-date-input__input govuk-input--width-@width" id="updates-date-@part" name="updates-date-@part" type="text" inputmode="numeric" value="@value">
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="govuk-form-group @(ErrorFor("download-version") is null ? null : "govuk-form-group--error")" id="download-version-question">
+                <fieldset class="govuk-fieldset">
+                    <legend class="govuk-fieldset__legend govuk-fieldset__legend--m"><h2 class="govuk-fieldset__heading">Which version of the records do you want to download?</h2></legend>
+                    @if (ErrorFor("download-version") is { } versionError)
+                    {
+                        <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> @versionError</p>
+                    }
+                    <div class="govuk-radios" data-module="govuk-radios">
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-version" name="download-version" type="radio" value="latest" checked="@(Model.Version != "earlier" ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-version">Latest version</label>
+                        </div>
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-version-earlier" name="download-version" type="radio" value="earlier" checked="@(Model.Version == "earlier" ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-version-earlier">Version from an earlier date</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="govuk-form-group @(ErrorFor("download-format") is null ? null : "govuk-form-group--error")">
+                <fieldset class="govuk-fieldset">
+                    <legend class="govuk-fieldset__legend govuk-fieldset__legend--m"><h2 class="govuk-fieldset__heading">Which format do you want to download in?</h2></legend>
+                    @if (ErrorFor("download-format") is { } formatError)
+                    {
+                        <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> @formatError</p>
+                    }
+                    <div class="govuk-radios" data-module="govuk-radios">
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-format" name="download-format" type="radio" value="csv" checked="@(Model.Format != "xlsx" ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-format">CSV</label>
+                        </div>
+                        <div class="govuk-radios__item">
+                            <input class="govuk-radios__input" id="download-format-xlsx" name="download-format" type="radio" value="xlsx" checked="@(Model.Format == "xlsx" ? "checked" : null)">
+                            <label class="govuk-label govuk-radios__label" for="download-format-xlsx">XLSX (Excel)</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <button type="submit" class="govuk-button" data-module="govuk-button">Download data</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,214 @@
+@model SearchResults
+@* Structure follows education-provider-registry-web Features/Search/Views/Search/Filters/_SearchFilters.cshtml *@
+@{
+    var request = Model.Request;
+    var errors = request.Errors.ToDictionary(e => e.FieldId, e => e.Message);
+
+    // Selected values as removable chips: facet values, then date and age ranges.
+    var chips = new List<(string Label, string Href)>();
+    foreach (var facet in Model.Facets)
+    {
+        foreach (var value in request.SelectedFor(facet.Facet.Key))
+        {
+            chips.Add((facet.Facet.LabelFor(value), request.WithoutValue(facet.Facet.Key, value)));
+        }
+    }
+    foreach (var range in new[] { request.OpenRange, request.CloseRange }.Where(r => r.IsActive))
+    {
+        var text = range.FromDate is not null && range.ToDate is not null ? $"{Format.Date(range.FromDate)} to {Format.Date(range.ToDate)}"
+            : range.FromDate is not null ? $"from {Format.Date(range.FromDate)}" : $"up to {Format.Date(range.ToDate)}";
+        chips.Add(($"{range.Label} {text}", request.WithoutRange(range.Key)));
+    }
+    if (request.AgeFromValue is not null || request.AgeToValue is not null)
+    {
+        chips.Add(($"Ages {request.AgeFromValue?.ToString() ?? "any"} to {request.AgeToValue?.ToString() ?? "any"}", request.WithoutRange("age")));
+    }
+}
+
+<form method="get" action="/results">
+    @foreach (var field in request.CarriedFields("what", "where", "kind", "sort", "include_closed"))
+    {
+        <input type="hidden" name="@field.Key" value="@field.Value">
+    }
+    @* Applied autocomplete values stay applied; the select adds one more. *@
+    @foreach (var key in new[] { "local_authority", "diocese" })
+    {
+        foreach (var value in request.SelectedFor(key))
+        {
+            <input type="hidden" name="@key" value="@value">
+        }
+    }
+
+    <div class="moj-filter">
+        <div class="moj-filter__content">
+            <div class="moj-filter__options">
+
+                @if (chips.Count > 0)
+                {
+                    <div class="moj-filter__selected app-selected-filters">
+                        <div class="app-selected-filters__header">
+                            <h2 class="govuk-heading-s">Selected filters</h2>
+                            <a class="govuk-link app-selected-filters__clear" href="@request.ClearFiltersUrl">Clear filters</a>
+                        </div>
+                        <ul class="app-selected-filters__list">
+                            @foreach (var (label, href) in chips)
+                            {
+                                <li>
+                                    <a class="app-selected-filter" href="@href">
+                                        @label
+                                        <span aria-hidden="true">&times;</span>
+                                        <span class="govuk-visually-hidden">Remove @label filter</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @foreach (var facet in Model.Facets)
+                {
+                    var key = facet.Facet.Key;
+                    var isOpen = request.SelectedFor(key).Count > 0;
+
+                    if (key == "type")
+                    {
+                        var anyType = Model.TypeGroups.Any(g => g.SelectedCount > 0);
+                        <details class="govuk-details filter-section" open="@(anyType ? "open" : null)">
+                            <summary class="govuk-details__summary"><span class="govuk-details__summary-text">@facet.Facet.Label</span></summary>
+                            <div class="govuk-details__text">
+                                @for (var g = 0; g < Model.TypeGroups.Count; g++)
+                                {
+                                    var group = Model.TypeGroups[g];
+                                    <div class="govuk-form-group" data-module="app-type-group">
+                                        <fieldset class="govuk-fieldset">
+                                            <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+                                                @group.Category <span class="govuk-hint govuk-!-display-inline">(@group.Types.Count @(group.Types.Count == 1 ? "type" : "types")<span data-type-selected-count></span>)</span>
+                                            </legend>
+                                            <div class="govuk-checkboxes govuk-checkboxes--small" data-type-select-all hidden>
+                                                <div class="govuk-checkboxes__item">
+                                                    <input class="govuk-checkboxes__input" id="type-group-@g-all" type="checkbox">
+                                                    <label class="govuk-label govuk-checkboxes__label" for="type-group-@g-all">Select all<span class="govuk-visually-hidden"> @group.Category.ToLowerInvariant()</span></label>
+                                                </div>
+                                            </div>
+                                            <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                                                @for (var i = 0; i < group.Types.Count; i++)
+                                                {
+                                                    var option = group.Types[i];
+                                                    @await Html.PartialAsync("_FilterCheckbox", ($"type-{g}-{i}", "type", option))
+                                                }
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                }
+                            </div>
+                        </details>
+                        continue;
+                    }
+
+                    <details class="govuk-details filter-section" open="@(isOpen ? "open" : null)">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text">@facet.Facet.Label</span></summary>
+                        <div class="govuk-details__text">
+                            @if (facet.Facet.Style == FacetStyle.Autocomplete)
+                            {
+                                @* As education-provider-registry-web _AutocompleteFilter.cshtml *@
+                                <div class="govuk-form-group">
+                                    <label class="govuk-label" for="filter-@key">@facet.Facet.Label</label>
+                                    <select id="filter-@key" name="@key" class="govuk-select" data-module="app-autocomplete"
+                                            data-placeholder="Search @facet.Facet.Label.ToLowerInvariant()">
+                                        <option value="">Select an option</option>
+                                        @foreach (var option in facet.Options.Where(o => !o.Selected))
+                                        {
+                                            <option value="@option.Value">@option.Label</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                                    @for (var i = 0; i < facet.Options.Count; i++)
+                                    {
+                                        @await Html.PartialAsync("_FilterCheckbox", ($"filter-{key}-{i}", key, facet.Options[i]))
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </details>
+
+                    @if (key == "section_41")
+                    {
+                        foreach (var range in new[] { request.OpenRange, request.CloseRange })
+                        {
+                            var anyError = errors.Keys.Any(k => k.StartsWith(range.Key + "_", StringComparison.Ordinal));
+                            <details class="govuk-details filter-section" open="@(range.IsActive || anyError ? "open" : null)">
+                                <summary class="govuk-details__summary"><span class="govuk-details__summary-text">@range.Label</span></summary>
+                                <div class="govuk-details__text">
+                                    @foreach (var (side, parts) in new[] { ("from", range.From), ("to", range.To) })
+                                    {
+                                        var id = $"{range.Key}_{side}_day";
+                                        errors.TryGetValue(id, out var error);
+                                        @* As education-provider-registry-web _DateRangeFilter.cshtml *@
+                                        <div class="govuk-form-group @(error is null ? null : "govuk-form-group--error")">
+                                            <fieldset class="govuk-fieldset" role="group">
+                                                <legend class="govuk-fieldset__legend govuk-fieldset__legend--s"><span class="govuk-fieldset__heading">@(side == "from" ? "From" : "To")</span></legend>
+                                                @if (error is not null)
+                                                {
+                                                    <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> @error</p>
+                                                }
+                                                <div class="govuk-date-input">
+                                                    @foreach (var (part, value, width) in new[] { ("day", parts.Day, 2), ("month", parts.Month, 2), ("year", parts.Year, 4) })
+                                                    {
+                                                        var inputId = $"{range.Key}_{side}_{part}";
+                                                        <div class="govuk-date-input__item">
+                                                            <div class="govuk-form-group">
+                                                                <label class="govuk-label govuk-date-input__label" for="@inputId">@(char.ToUpperInvariant(part[0]) + part[1..])</label>
+                                                                <input class="govuk-input govuk-date-input__input govuk-input--width-@width @(error is null ? null : "govuk-input--error")"
+                                                                       id="@inputId" name="@inputId" type="text" inputmode="numeric" maxlength="@width" value="@value">
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </fieldset>
+                                        </div>
+                                    }
+                                </div>
+                            </details>
+                        }
+                    }
+
+                    @if (key == "resourced_provision")
+                    {
+                        var ageError = errors.GetValueOrDefault("age_from") ?? errors.GetValueOrDefault("age_to");
+                        <details class="govuk-details filter-section" open="@(request.AgeFrom != "" || request.AgeTo != "" ? "open" : null)">
+                            <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Age range</span></summary>
+                            <div class="govuk-details__text">
+                                @* As education-provider-registry-web _NumberRangeFilter.cshtml *@
+                                <fieldset class="govuk-fieldset" role="group" aria-describedby="age-hint">
+                                    <div id="age-hint" class="govuk-hint">Providers whose statutory age range sits within these ages</div>
+                                    @if (ageError is not null)
+                                    {
+                                        <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> @ageError</p>
+                                    }
+                                    <div class="govuk-date-input">
+                                        @foreach (var (id, label, value) in new[] { ("age_from", "From", request.AgeFrom), ("age_to", "To", request.AgeTo) })
+                                        {
+                                            <div class="govuk-date-input__item">
+                                                <div class="govuk-form-group @(ageError is null ? null : "govuk-form-group--error")">
+                                                    <label class="govuk-label govuk-date-input__label" for="@id">@label</label>
+                                                    <input class="govuk-input govuk-input--width-2 @(ageError is null ? null : "govuk-input--error")"
+                                                           id="@id" name="@id" type="text" maxlength="2" inputmode="numeric" value="@value">
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </details>
+                    }
+                }
+
+                <button type="submit" class="govuk-button govuk-!-margin-top-6" data-module="govuk-button">Apply filters</button>
+            </div>
+        </div>
+    </div>
+</form>

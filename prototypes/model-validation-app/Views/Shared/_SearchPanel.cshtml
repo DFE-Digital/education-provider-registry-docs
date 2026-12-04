@@ -1,0 +1,34 @@
+@model (string What, string Where, bool IncludeClosed)
+@* Markup follows education-provider-registry-web Features/Search/Views/Search/_SearchPanel.cshtml *@
+<form method="get" action="/results">
+    <div class="dfe-search-panel govuk-grid-row govuk-!-margin-bottom-6">
+        <div class="govuk-grid-column-full">
+            <p class="govuk-body govuk-!-margin-bottom-4">Use one or both fields to search</p>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-one-half">
+                    <div class="govuk-form-group">
+                        <label class="govuk-label govuk-label--s" for="what">Enter a name or ID number</label>
+                        <div id="what-hint" class="govuk-hint">For example, a school or trust name, URN, UKPRN, DfE number, group UID or group ID.</div>
+                        <input class="govuk-input" id="what" name="what" type="text" value="@(Model.What == "*" ? "" : Model.What)" aria-describedby="what-hint">
+                    </div>
+                </div>
+                <div class="govuk-grid-column-one-half">
+                    <div class="govuk-form-group">
+                        <label class="govuk-label govuk-label--s" for="where">Enter a location</label>
+                        <div id="where-hint" class="govuk-hint">For example, a postcode, city or local authority.</div>
+                        <input class="govuk-input" id="where" name="where" type="text" value="@Model.Where" aria-describedby="where-hint">
+                    </div>
+                </div>
+            </div>
+            <div class="dfe-search-panel__actions">
+                <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="include_closed" name="include_closed" type="checkbox" value="yes" checked="@(Model.IncludeClosed ? "checked" : null)">
+                        <label class="govuk-label govuk-checkboxes__label" for="include_closed">Include closed education providers</label>
+                    </div>
+                </div>
+                <button class="govuk-button govuk-!-margin-bottom-0" type="submit" data-module="govuk-button">Search</button>
+            </div>
+        </div>
+    </div>
+</form>

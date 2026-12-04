@@ -1,0 +1,14 @@
+@model string?
+@{
+    ViewData["Title"] = "Sorry, there is a problem with the service";
+}
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <h1 class="govuk-heading-l">Sorry, there is a problem with the service</h1>
+        <p class="govuk-body">The app couldn't read the registry database. Check the <code>ConnectionStrings:Registry</code> setting and that the Read Projection is running.</p>
+        @if (!string.IsNullOrWhiteSpace(Model))
+        {
+            <div class="govuk-inset-text">@Model</div>
+        }
+    </div>
+</div>

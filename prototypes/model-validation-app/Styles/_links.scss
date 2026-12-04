@@ -1,0 +1,24 @@
+@use "govuk-frontend/dist/govuk" as *;
+
+// Reorganisation cards on the History tab use GOV.UK summary cards and tables.
+// These rules only align the tags and mark the provider being viewed.
+.app-reorganisation .govuk-summary-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: govuk-spacing(2);
+}
+
+.app-reorganisation .govuk-summary-card__action {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.app-this-record .govuk-table__cell:first-child {
+    box-shadow: inset 5px 0 0 govuk-functional-colour("brand");
+    padding-left: govuk-spacing(3);
+}
+
+.app-query-timings .govuk-table {
+    margin-bottom: 0;
+}

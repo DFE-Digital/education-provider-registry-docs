@@ -1,0 +1,137 @@
+@model SearchResults
+@{
+    var request = Model.Request;
+    var heading = request.What is "" or "*" ? "Search results" : $"Search results for “{request.What}”";
+    ViewData["Title"] = heading;
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+    (string? Kind, string Label)[] tabs =
+    [
+        (null, "All search results"),
+        ("provider", $"Education providers ({Format.Number(Model.ProviderCount)})"),
+        ("group", $"Education provider groups ({Format.Number(Model.GroupCount)})"),
+    ];
+}
+
+<h1 class="govuk-heading-xl">@heading</h1>
+
+@await Html.PartialAsync("_SearchPanel", (request.What, request.Where, request.IncludeClosed))
+
+@if (request.Errors.Count > 0)
+{
+    <div class="govuk-error-summary" data-module="govuk-error-summary">
+        <div role="alert">
+            <h2 class="govuk-error-summary__title">There is a problem</h2>
+            <div class="govuk-error-summary__body">
+                <ul class="govuk-list govuk-error-summary__list">
+                    @foreach (var error in request.Errors)
+                    {
+                        <li><a href="#@error.FieldId">@error.Message</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+<nav class="moj-sub-navigation" aria-label="Record type">
+    <ul class="moj-sub-navigation__list">
+        @foreach (var tab in tabs)
+        {
+            <li class="moj-sub-navigation__item">
+                <a class="moj-sub-navigation__link" aria-current="@(tab.Kind == request.Kind ? "page" : null)" href="@request.WithKind(tab.Kind)">@tab.Label</a>
+            </li>
+        }
+    </ul>
+</nav>
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-third">
+        <div class="filter-panel">
+            <div class="filter-panel__title">
+                <h2 class="govuk-heading-m govuk-!-margin-bottom-0">Filter</h2>
+            </div>
+            @await Html.PartialAsync("_Filters", Model)
+        </div>
+    </div>
+
+    <div class="govuk-grid-column-two-thirds">
+        @* Results header, as education-provider-registry-web _SearchResultsHeader.cshtml *@
+        <div class="results-header">
+            <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-0">@Format.Number(Model.Total) @(Model.Total == 1 ? "result" : "results")</p>
+            <form method="get" action="/results" class="results-actions">
+                @foreach (var field in request.AllFieldsExcept("sort"))
+                {
+                    <input type="hidden" name="@field.Key" value="@field.Value">
+                }
+                <label class="govuk-label govuk-label--s" for="sort">Sort results</label>
+                <div class="results-actions__row">
+                    <div class="sort-container">
+                        <select class="govuk-select" id="sort" name="sort">
+                            <option value="az" selected="@(request.Sort == "az" ? "selected" : null)">A to Z</option>
+                            <option value="za" selected="@(request.Sort == "za" ? "selected" : null)">Z to A</option>
+                        </select>
+                        <noscript>
+                            <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-module="govuk-button">Sort</button>
+                        </noscript>
+                    </div>
+                    @if (Model.Total > 0)
+                    {
+                        <a href="@request.CsvUrl" role="button" draggable="false" class="govuk-button govuk-button--secondary results-download-button" data-module="govuk-button">Download results</a>
+                    }
+                </div>
+            </form>
+        </div>
+
+        @if (Model.Total == 0)
+        {
+            <p class="govuk-body">
+                @if (request.What is "" or "*")
+                {
+                    @:No results found. Try removing some filters.
+                }
+                else
+                {
+                    @:No results found for <strong>@request.What</strong>.
+                }
+            </p>
+        }
+
+        @foreach (var document in Model.PageItems)
+        {
+            @await Html.PartialAsync("_ResultCard", (document, currentUrl))
+        }
+
+        @await Html.PartialAsync("_Pagination", Model)
+    </div>
+</div>
+
+@{
+    var totalMs = Model.Timings.Sum(t => t.Milliseconds);
+}
+<details class="govuk-details govuk-!-margin-top-8 app-query-timings">
+    <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">Query performance: @Model.Timings.Count statements, @totalMs.ToString("0") ms</span>
+    </summary>
+    <div class="govuk-details__text">
+        <p class="govuk-body">This page queried the model directly, with no query model in between. Slowest first.</p>
+        <table class="govuk-table">
+            <thead class="govuk-table__head">
+                <tr class="govuk-table__row">
+                    <th scope="col" class="govuk-table__header">Statement</th>
+                    <th scope="col" class="govuk-table__header govuk-table__header--numeric">Rows</th>
+                    <th scope="col" class="govuk-table__header govuk-table__header--numeric">Time</th>
+                </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+                @foreach (var timing in Model.Timings.OrderByDescending(t => t.Milliseconds))
+                {
+                    <tr class="govuk-table__row">
+                        <td class="govuk-table__cell">@timing.Label</td>
+                        <td class="govuk-table__cell govuk-table__cell--numeric">@timing.Rows</td>
+                        <td class="govuk-table__cell govuk-table__cell--numeric">@timing.Milliseconds.ToString("0.0") ms</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</details>

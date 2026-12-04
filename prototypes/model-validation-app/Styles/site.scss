@@ -1,0 +1,12 @@
+// The same stylesheet as education-provider-registry-web (Styles/site.scss),
+// plus _links.scss for the History tab and the query timings panel.
+@forward "@ministryofjustice/frontend/moj/all";
+
+@use "accessible-autocomplete/dist/accessible-autocomplete.min.css";
+@use "govuk-frontend/dist/govuk" as *;
+@use "dfe-frontend/packages/dfefrontend";
+@use "@x-govuk/govuk-prototype-components/src/x-govuk";
+@use "govuk-table";
+@use "spinner";
+@use "features/search";
+@use "links";

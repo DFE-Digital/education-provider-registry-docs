@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Find education provider records";
+    ViewData["ShowMasthead"] = true;
+}
+<details class="govuk-details">
+    <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">What we mean by education providers</span>
+    </summary>
+    <div class="govuk-details__text">
+        <p class="govuk-body">Education providers include:</p>
+        <ul class="govuk-list govuk-list--bullet">
+            <li>Academies</li>
+            <li>Local authority maintained schools (LAMS)</li>
+            <li>Independent schools</li>
+            <li>Special schools</li>
+            <li>Free schools</li>
+            <li>Other school types such as grammar schools, faith schools and city technology colleges</li>
+            <li>Colleges</li>
+            <li>Universities</li>
+            <li>Online providers</li>
+        </ul>
+        <p class="govuk-body">Education provider groups include:</p>
+        <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+            <li>Academy trust groups</li>
+            <li>Local authority maintained school federations</li>
+            <li>Children's centre groups</li>
+            <li>Multi-academy trusts (MATs)</li>
+            <li>Secure single-academy trusts (SSATs)</li>
+        </ul>
+    </div>
+</details>
+
+<h2 class="govuk-heading-xl govuk-!-margin-bottom-6">Search the records</h2>
+@await Html.PartialAsync("_SearchPanel", ("", "", false))
+
+@* Quick search links, as on the education-provider-registry-web home page *@
+<h2 class="govuk-heading-m">Quick search</h2>
+<nav class="govuk-breadcrumbs" aria-label="Quick search">
+    <ol class="govuk-breadcrumbs__list">
+        <li class="govuk-breadcrumbs__list-item"><a class="govuk-link" href="/results?what=*">All records</a></li>
+        <li class="govuk-breadcrumbs__list-item"><a class="govuk-link" href="/results?what=*&amp;kind=provider">All education providers</a></li>
+        <li class="govuk-breadcrumbs__list-item"><a class="govuk-link" href="/results?what=*&amp;kind=group">All education provider groups</a></li>
+    </ol>
+</nav>
+
+<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <h2 class="govuk-heading-l">Download datasets</h2>
+        <p class="govuk-body">Download datasets of education providers and provider groups for analysis or creating your own databases.</p>
+        <p class="govuk-body"><a class="govuk-link" href="/download">View download options</a></p>
+
+        <h2 class="govuk-heading-l govuk-!-margin-top-8">Related services</h2>
+        <h3 class="govuk-heading-m">Find and compare school and college profiles</h3>
+        <p class="govuk-body">Explore detailed profiles of schools, colleges and other education providers. Compare providers and understand their characteristics, performance and provision.</p>
+        <h3 class="govuk-heading-m">Ofsted</h3>
+        <p class="govuk-body">Access Ofsted reports and information for schools, colleges and other education providers.</p>
+        <h3 class="govuk-heading-m">Education providers in the rest of the United Kingdom</h3>
+        <ul class="govuk-list">
+            <li><a class="govuk-link" href="https://www.education-ni.gov.uk/" rel="noreferrer noopener" target="_blank">Northern Ireland Department of Education (opens in a new tab)</a></li>
+            <li><a class="govuk-link" href="https://education.gov.scot/" rel="noreferrer noopener" target="_blank">Education Scotland (opens in a new tab)</a></li>
+            <li><a class="govuk-link" href="https://www.gov.wales/education-skills" rel="noreferrer noopener" target="_blank">Wales Education Directorate (opens in a new tab)</a></li>
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,225 @@
+@model EstablishmentPage
+@{
+    var e = Model.Record;
+    ViewData["Title"] = e.Name;
+    var thisUrl = $"/establishment/{e.Urn}";
+    var groups = e.Groups.Where(g => g.Relationship != "Sponsor").ToList();
+    var sponsors = e.Groups.Where(g => g.Relationship == "Sponsor").ToList();
+    var website = Format.Website(e.Website);
+
+    void Row(string key, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return;
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">@key</dt><dd class="govuk-summary-list__value">@value</dd></div>
+    }
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <h1 class="govuk-heading-l">@e.Name</h1>
+    </div>
+    <div class="govuk-grid-column-one-third">
+        <a href="/download/record/@e.Urn" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Download this record (CSV)</a>
+    </div>
+</div>
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+
+        <div class="govuk-tabs" data-module="govuk-tabs">
+            <h2 class="govuk-tabs__title">Contents</h2>
+            <ul class="govuk-tabs__list">
+                <li class="govuk-tabs__list-item govuk-tabs__list-item--selected"><a class="govuk-tabs__tab" href="#details">Details</a></li>
+                <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#governance">Governance</a></li>
+                <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#history">History</a></li>
+            </ul>
+
+            <div class="govuk-tabs__panel" id="details">
+                <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Details</h2>
+                <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
+                <dl class="govuk-summary-list">
+                    @{ Row("Local authority", e.LocalAuthority); Row("Region", e.Region); Row("Phase of education", e.Phase); }
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Education provider type</dt>
+                        <dd class="govuk-summary-list__value">@Format.ProviderType(e)</dd>
+                    </div>
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Operating status</dt>
+                        <dd class="govuk-summary-list__value">
+                            <span>
+                                <strong class="govuk-tag @Format.TagClass(e.Status)">@(e.Status ?? "Not recorded")</strong>
+                                @if (e.CloseDate is not null && !e.IsOpen) { <text>on @Format.Date(e.CloseDate)</text> }
+                                else if (e.OpenDate is not null) { <text>on @Format.Date(e.OpenDate)</text> }
+                            </span>
+                            @if (!e.IsOpen && e.ReasonClosed is not null)
+                            {
+                                <div class="govuk-hint govuk-!-margin-bottom-0">Reason closed: @e.ReasonClosed</div>
+                            }
+                            else if (e.ReasonOpened is not null)
+                            {
+                                <div class="govuk-hint govuk-!-margin-bottom-0">Reason opened: @e.ReasonOpened</div>
+                            }
+                        </dd>
+                    </div>
+                    @{ Row("DfE number", e.DfeNumber); Row("UK Provider Reference Number (UKPRN)", e.Ukprn); Row("Unique Reference Number (URN)", e.Urn.ToString()); }
+                    @if (e.Pupils is int pupils)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Number of pupils</dt>
+                            <dd class="govuk-summary-list__value">
+                                <span>@Format.Number(pupils)</span>
+                                @if (e.CensusDate is not null) { <div class="govuk-hint govuk-!-margin-bottom-0">Census @Format.Date(e.CensusDate)</div> }
+                            </dd>
+                        </div>
+                    }
+                    @if (e.Capacity is int capacity) { Row("School capacity", Format.Number(capacity)); }
+                    @if (e.FreeSchoolMeals is int fsm)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Pupils eligible for free school meals</dt>
+                            <dd class="govuk-summary-list__value">
+                                <span>@Format.Number(fsm)@(e.Pupils is int all ? Format.Percent(fsm, all) : "")</span>
+                                @if (e.CensusDate is not null) { <div class="govuk-hint govuk-!-margin-bottom-0">Census @Format.Date(e.CensusDate)</div> }
+                            </dd>
+                        </div>
+                    }
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Type of SEN provision</dt>
+                        <dd class="govuk-summary-list__value">
+                            @if (e.SenTypes.Count == 0) { @:No type of SEN provision recorded
+                            }
+                            else
+                            {
+                                <ul class="govuk-list govuk-!-margin-bottom-0">@foreach (var sen in e.SenTypes) { <li>@sen</li> }</ul>
+                            }
+                        </dd>
+                    </div>
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Resourced provision</dt>
+                        <dd class="govuk-summary-list__value">
+                            @(e.SpecialistProvision ?? "No resourced provision recorded")
+                            @if (e.ResourcedPupils is not null || e.ResourcedCapacity is not null)
+                            {
+                                <span class="govuk-hint govuk-!-margin-bottom-0">Resourced provision: @(e.ResourcedPupils?.ToString() ?? "–") pupils, capacity @(e.ResourcedCapacity?.ToString() ?? "–")</span>
+                            }
+                            @if (e.SenUnitPupils is not null || e.SenUnitCapacity is not null)
+                            {
+                                <span class="govuk-hint govuk-!-margin-bottom-0">SEN unit: @(e.SenUnitPupils?.ToString() ?? "–") pupils, capacity @(e.SenUnitCapacity?.ToString() ?? "–")</span>
+                            }
+                        </dd>
+                    </div>
+                    @{ Row("Section 41 (approved for SEND provision)", e.Section41); Row("Address", e.Address.OneLine); }
+                    @if (website is not null)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Website</dt>
+                            <dd class="govuk-summary-list__value"><a class="govuk-link" href="@website" rel="noreferrer noopener" target="_blank">@Format.WebsiteLabel(website) (opens in a new tab)</a></dd>
+                        </div>
+                    }
+                    @{ Row("Telephone", e.Telephone); }
+                    @if (e.OfstedLink is not null)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Ofsted</dt>
+                            <dd class="govuk-summary-list__value"><a class="govuk-link" href="@e.OfstedLink" rel="noreferrer noopener" target="_blank">Inspection report (opens in new tab)</a></dd>
+                        </div>
+                    }
+                    @{
+                        Row("Age range", e.AgeLow is not null && e.AgeHigh is not null ? $"{e.AgeLow} to {e.AgeHigh}" : null);
+                        Row("Gender", e.Gender);
+                        Row("Admissions policy", e.AdmissionsPolicy);
+                        Row("Boarding provision", e.Boarding);
+                        Row("Nursery provision", e.Nursery);
+                        Row("Sixth form provision", e.SixthForm);
+                        Row("Special classes", e.HasSpecialClasses switch { true => "Has special classes", false => "No special classes", _ => null });
+                        Row("Further education type", e.FurtherEducationType);
+                        Row("Religious character", e.ReligiousCharacter);
+                        Row("Religious ethos", e.ReligiousEthos);
+                        Row("Diocese", e.Diocese);
+                    }
+                    @if (groups.Count > 0)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Part of group</dt>
+                            <dd class="govuk-summary-list__value">
+                                @foreach (var group in groups)
+                                {
+                                    <div>
+                                        @if (group.Uid is not null) { <a class="govuk-link" href="/group/@group.Uid?from=@Uri.EscapeDataString(thisUrl)">@group.Name</a> } else { @group.Name }
+                                        @if (group.GroupType is not null) { <span class="govuk-hint govuk-!-display-inline">(@group.GroupType)</span> }
+                                    </div>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @if (sponsors.Count > 0)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Sponsor</dt>
+                            <dd class="govuk-summary-list__value">@string.Join(", ", sponsors.Select(s => s.Name))</dd>
+                        </div>
+                    }
+                    @foreach (var responsibility in Model.Responsibilities)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">@responsibility.Relationship</dt>
+                            <dd class="govuk-summary-list__value">
+                                <span>@responsibility.Name</span>
+                                @if (responsibility.StartDate is not null) { <div class="govuk-hint govuk-!-margin-bottom-0">Since @Format.Date(responsibility.StartDate)</div> }
+                            </dd>
+                        </div>
+                    }
+                    @{ Row("Date last changed/confirmed", Format.Date(e.LastChanged)); }
+                </dl>
+            </div>
+
+            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="governance">
+                <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Governance</h2>
+                <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
+                @if (!Model.Governance.Available)
+                {
+                    <p class="govuk-body">Governance isn't available in the configured database.</p>
+                }
+                else if (Model.Governance.Appointments.Count == 0)
+                {
+                    <h3 class="govuk-heading-m">Board of governors</h3>
+                    <p class="govuk-body">No governance information is currently recorded for this provider.</p>
+                }
+                else
+                {
+                    <div class="govuk-inset-text">The new model records roles and terms of office. It doesn't hold the names of the people appointed yet.</div>
+                    @foreach (var (caption, list) in new[] { ("Board of governors", Model.Governance.Appointments.Where(a => a.IsCurrent).ToList()), ("Previous appointments", Model.Governance.Appointments.Where(a => !a.IsCurrent).ToList()) })
+                    {
+                        if (list.Count == 0) continue;
+                        <table class="govuk-table">
+                            <caption class="govuk-table__caption govuk-table__caption--m">@caption</caption>
+                            <thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Role</th><th scope="col" class="govuk-table__header">Term</th></tr></thead>
+                            <tbody class="govuk-table__body">
+                                @foreach (var appointment in list)
+                                {
+                                    <tr class="govuk-table__row">
+                                        <td class="govuk-table__cell">@appointment.Role@(appointment.Offices is null ? "" : $" ({appointment.Offices})")</td>
+                                        <td class="govuk-table__cell">
+                                            @if (appointment.StartDate is not null && appointment.EndDate is not null) { @:@Format.Date(appointment.StartDate) to @Format.Date(appointment.EndDate)
+                                            }
+                                            else if (appointment.StartDate is not null) { @:From @Format.Date(appointment.StartDate)
+                                            }
+                                            else if (appointment.EndDate is not null) { @:Until @Format.Date(appointment.EndDate)
+                                            }
+                                            else { @:Not recorded
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+            </div>
+
+            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="history">
+                @await Html.PartialAsync("_History", Model)
+            </div>
+        </div>
+    </div>
+</div>

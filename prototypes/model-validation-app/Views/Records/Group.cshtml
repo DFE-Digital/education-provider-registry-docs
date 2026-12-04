@@ -1,0 +1,119 @@
+@model GroupPage
+@{
+    var g = Model.Group;
+    ViewData["Title"] = g.Name;
+    var thisUrl = $"/group/{g.Uid}";
+    var noun = g.MemberNoun;
+    var heading = char.ToUpperInvariant(noun[0]) + noun[1..];
+    var byPhase = Model.Members.GroupBy(m => m.Phase ?? "Other")
+        .OrderBy(p => p.Key == "Other").ThenBy(p => p.Key).ToList();
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <h1 class="govuk-heading-l">@g.Name</h1>
+    </div>
+    <div class="govuk-grid-column-one-third">
+        <a href="/download/record/@g.Uid" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Download this record (CSV)</a>
+    </div>
+</div>
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+
+        <div class="govuk-tabs" data-module="govuk-tabs">
+            <h2 class="govuk-tabs__title">Contents</h2>
+            <ul class="govuk-tabs__list">
+                <li class="govuk-tabs__list-item govuk-tabs__list-item--selected"><a class="govuk-tabs__tab" href="#details">Details</a></li>
+                <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#members">@heading (@Model.Members.Count)</a></li>
+                <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#governance">Governance</a></li>
+            </ul>
+
+            <div class="govuk-tabs__panel" id="details">
+                <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Details</h2>
+                <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
+                <dl class="govuk-summary-list">
+                    @if (g.GroupId is not null)
+                    {
+                        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Group ID</dt><dd class="govuk-summary-list__value">@g.GroupId</dd></div>
+                    }
+                    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Group unique identifier (UID)</dt><dd class="govuk-summary-list__value">@g.Uid</dd></div>
+                    @if (g.Ukprn is not null)
+                    {
+                        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">UK Provider Reference Number (UKPRN)</dt><dd class="govuk-summary-list__value">@g.Ukprn</dd></div>
+                    }
+                    @if (g.CompaniesHouseNumber is not null)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">Companies House number</dt>
+                            <dd class="govuk-summary-list__value"><a class="govuk-link" href="https://find-and-update.company-information.service.gov.uk/company/@g.CompaniesHouseNumber" rel="noreferrer noopener" target="_blank">@g.CompaniesHouseNumber (opens in new tab)</a></dd>
+                        </div>
+                    }
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Education group type</dt>
+                        <dd class="govuk-summary-list__value">@g.GroupType</dd>
+                    </div>
+                    <div class="govuk-summary-list__row">
+                        <dt class="govuk-summary-list__key">Operating status</dt>
+                        <dd class="govuk-summary-list__value">
+                            <strong class="govuk-tag @Format.TagClass(g.Status)">@g.Status</strong>
+                            @if (g.Status == "Closed" && g.CloseDate is not null) { <text>on @Format.Date(g.CloseDate)</text> }
+                            else if (g.OpenDate is not null) { <text>@(g.IsIncorporated ? "Incorporated" : "on") @Format.Date(g.OpenDate)</text> }
+                        </dd>
+                    </div>
+                    @if (g.Address.OneLine is { } address)
+                    {
+                        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Address</dt><dd class="govuk-summary-list__value">@address</dd></div>
+                    }
+                    @if (g.LocalAuthority is not null)
+                    {
+                        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Local authority</dt><dd class="govuk-summary-list__value">@g.LocalAuthority</dd></div>
+                    }
+                </dl>
+            </div>
+
+            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="members">
+                <h2 class="govuk-heading-l">@heading</h2>
+                @if (Model.Members.Count == 0)
+                {
+                    <p class="govuk-body">No @noun are currently recorded for this group.</p>
+                }
+                @foreach (var phase in byPhase)
+                {
+                    <table class="govuk-table">
+                        <caption class="govuk-table__caption govuk-table__caption--m">@phase.Key (@phase.Count())</caption>
+                        <thead class="govuk-table__head">
+                            <tr class="govuk-table__row">
+                                <th scope="col" class="govuk-table__header">Name</th>
+                                <th scope="col" class="govuk-table__header">URN</th>
+                                <th scope="col" class="govuk-table__header">Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody class="govuk-table__body">
+                            @foreach (var member in phase)
+                            {
+                                <tr class="govuk-table__row">
+                                    <td class="govuk-table__cell">
+                                        <a class="govuk-link" href="/establishment/@member.Urn?from=@Uri.EscapeDataString(thisUrl)">@member.Name</a>
+                                        <span class="govuk-hint govuk-!-margin-bottom-0">@member.TypeName@(member.LocalAuthority is null ? "" : $" · {member.LocalAuthority}")</span>
+                                    </td>
+                                    <td class="govuk-table__cell">@member.Urn</td>
+                                    <td class="govuk-table__cell">@(Format.Date(member.JoinedDate) ?? "Not recorded")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="governance">
+                <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Governance</h2>
+                <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
+                <h3 class="govuk-heading-m">Trustees</h3>
+                <p class="govuk-body">No trustee information is currently recorded for this group. The first governance slice of the new model covers establishments only.</p>
+                <h3 class="govuk-heading-m">Members</h3>
+                <p class="govuk-body">No member information is currently recorded for this group.</p>
+            </div>
+        </div>
+    </div>
+</div>
