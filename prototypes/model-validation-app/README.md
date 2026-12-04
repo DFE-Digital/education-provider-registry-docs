@@ -26,16 +26,21 @@ It tests two things:
 
 ## Run it
 
-You need the .NET 10 SDK, Node.js, and a Read Projection with the establishment schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
+You need the .NET 10 SDK and a Read Projection with the establishment schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
 
 ```bash
 cd prototypes/model-validation-app
-npm install
-npm run build
 dotnet run
 ```
 
 Then open <http://localhost:5100>.
+
+The built CSS, JavaScript and GOV.UK assets are committed in `wwwroot`, so you don't need Node.js to run the app. If you change the styles in `Styles/` or update a front-end package, rebuild them with Node.js and commit the result:
+
+```bash
+npm install
+npm run build
+```
 
 To use a different database, set the connection string before `dotnet run`:
 
