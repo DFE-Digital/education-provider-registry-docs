@@ -1,0 +1,121 @@
+{
+  "urn": "137603",
+  "educationProviderName": "Ridgewood School",
+  "dfeNumber": "371/4033",
+  "ukprn": "10035482",
+  "providerType": {
+    "code": "34",
+    "name": "Academy converter"
+  },
+  "educationProviderTypeCategory": {
+    "code": "10",
+    "name": "Academies"
+  },
+  "educationPhase": {
+    "code": "4",
+    "name": "Secondary"
+  },
+  "educationProviderStatus": {
+    "code": "1",
+    "name": "Open"
+  },
+  "openDate": "2011-11-01",
+  "reasonProviderOpened": {
+    "code": "10",
+    "name": "Academy Converter"
+  },
+  "dateLastChangedOrConfirmed": "2026-06-23",
+  "educationProviderLocationAndContact": {
+    "website": "http://www.ridgewoodschool.co.uk",
+    "phoneNumber": "111111",
+    "sites": [
+      {
+        "siteId": "975bfed6-ef4e-40eb-82a0-2854e5b5f87e",
+        "isMainSite": true,
+        "uniquePropertyReferenceNumber": "10006581609",
+        "address": {
+          "addressLine1": "obfuscated",
+          "addressLine2": "Scawsby",
+          "townOrCity": "obfuscated",
+          "county": "031",
+          "postcode": "DN5 7UB"
+        }
+      }
+    ]
+  },
+  "administrativeGeography": {
+    "localAuthorityArea": {
+      "code": "371",
+      "name": "Doncaster"
+    },
+    "governmentOfficeRegion": {
+      "code": "D",
+      "name": "Yorkshire and the Humber"
+    },
+    "districtAdministrative": {
+      "code": "E08000017",
+      "name": "Doncaster"
+    },
+    "administrativeWard": {
+      "code": "E05010741",
+      "name": "Roman Ridge"
+    },
+    "parliamentaryConstituency": {
+      "code": "E14001200",
+      "name": "Doncaster North"
+    },
+    "urbanRuralClassification": {
+      "code": "UN1",
+      "name": "Urban: Nearer to a major town or city"
+    },
+    "lowerSuperOutputArea": {
+      "code": "E01007588",
+      "name": "Doncaster 016C"
+    },
+    "middleSuperOutputArea": {
+      "code": "E02001554",
+      "name": "Doncaster 016"
+    },
+    "governmentStatisticalServiceLocalAuthorityCode": "E08000017"
+  },
+  "educationAdmissionsAndProvision": {
+    "statutoryAgeRange": {
+      "statutoryLowAge": 11,
+      "statutoryHighAge": 19
+    },
+    "genderOfEntry": {
+      "code": "3",
+      "name": "Mixed"
+    },
+    "admissionsPolicy": {
+      "code": "1",
+      "name": "Comprehensive (secondary)"
+    },
+    "boardingProvision": {
+      "code": "1",
+      "name": "No boarders"
+    },
+    "sixthFormProvision": {
+      "code": "1",
+      "name": "Has a sixth form"
+    },
+    "specialClassProvision": true
+  },
+  "capacityAndPupilMeasures": {
+    "providerCapacity": 1512,
+    "numberOfPupilsStudents": 1425,
+    "censusDate": "2026-01-15",
+    "pupilsEligibleForFreeSchoolMeals": 250
+  },
+  "inspectionRecord": {
+    "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=137603"
+  },
+  "academyTrust": {
+    "name": "THE ACADEMY @ RIDGEWOOD TRUST",
+    "groupUid": "20364",
+    "groupId": "TR00009",
+    "companiesHouseNumber": "07795736",
+    "academyTrustType": "Multi-academy trust",
+    "startDate": "2021-03-30"
+  }
+}
