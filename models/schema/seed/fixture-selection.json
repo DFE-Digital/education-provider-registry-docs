@@ -1,7 +1,7 @@
 {
-  "organisationType": "establishment-fixture-set",
+  "organisationType": "provider-fixture-set",
   "discoverGroups": false,
   "urns": [100018, 109613, 137603],
   "organisationGroups": [],
-  "establishmentPartyRoleResponsibilities": []
+  "providerPartyRoleResponsibilities": []
 }

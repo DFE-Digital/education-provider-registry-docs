@@ -4,14 +4,14 @@ using Npgsql;
 namespace EprModelValidation.Records;
 
 /// <summary>
-/// The SQL that reads establishments and groups from the new model. The search
+/// The SQL that reads education providers and groups from the new model. The search
 /// index and the record pages share these queries, so a field means the same
 /// thing everywhere.
 /// </summary>
 public static class RecordQueries
 {
-    private const string EstablishmentSql = """
-        SELECT e.establishment_id, e.urn, e.name, e.ukprn::text AS ukprn, e.establishment_number,
+    private const string ProviderSql = """
+        SELECT e.provider_id, e.urn, e.name, e.ukprn::text AS ukprn, e.provider_number,
                t.code AS type_code, t.name AS type_name, category.name AS type_category, route.name AS academy_route,
                phase.name AS phase, fe.name AS fe_type, s41.name AS section_41,
                rc.name AS religious_character, ethos.name AS religious_ethos, diocese.name AS diocese, e.ofsted_link,
@@ -29,11 +29,11 @@ public static class RecordQueries
                resourced.capacity AS resourced_capacity, resourced.pupil_count AS resourced_pupils,
                unit.capacity AS sen_unit_capacity, unit.pupil_count AS sen_unit_pupils,
                (SELECT array_agg(sen.name ORDER BY sen.code)
-                  FROM establishment_sen link JOIN sen ON sen.sen_id = link.sen_id
-                 WHERE link.establishment_id = e.establishment_id) AS sen_types
-        FROM establishment e
-        JOIN establishment_type t ON t.establishment_type_id = e.establishment_type_id
-        JOIN establishment_type_category category ON category.establishment_type_category_id = t.establishment_type_category_id
+                  FROM provider_sen link JOIN sen ON sen.sen_id = link.sen_id
+                 WHERE link.provider_id = e.provider_id) AS sen_types
+        FROM provider e
+        JOIN provider_type t ON t.provider_type_id = e.provider_type_id
+        JOIN provider_type_category category ON category.provider_type_category_id = t.provider_type_category_id
         LEFT JOIN academy_route route ON route.academy_route_id = t.academy_route_id
         LEFT JOIN education_phase phase ON phase.education_phase_id = e.education_phase_id
         LEFT JOIN further_education_type fe ON fe.further_education_type_id = e.further_education_type_id
@@ -41,11 +41,11 @@ public static class RecordQueries
         LEFT JOIN religious_character rc ON rc.religious_character_id = e.religious_character_id
         LEFT JOIN religious_ethos ethos ON ethos.religious_ethos_id = e.religious_ethos_id
         LEFT JOIN diocese ON diocese.diocese_id = e.diocese_id
-        LEFT JOIN establishment_lifecycle lifecycle ON lifecycle.establishment_id = e.establishment_id
-        LEFT JOIN establishment_status status ON status.establishment_status_id = lifecycle.establishment_status_id
-        LEFT JOIN reason_establishment_opened opened ON opened.reason_establishment_opened_id = lifecycle.reason_establishment_opened_id
-        LEFT JOIN reason_establishment_closed closed ON closed.reason_establishment_closed_id = lifecycle.reason_establishment_closed_id
-        LEFT JOIN establishment_geography geo ON geo.establishment_id = e.establishment_id
+        LEFT JOIN provider_lifecycle lifecycle ON lifecycle.provider_id = e.provider_id
+        LEFT JOIN provider_status status ON status.provider_status_id = lifecycle.provider_status_id
+        LEFT JOIN reason_provider_opened opened ON opened.reason_provider_opened_id = lifecycle.reason_provider_opened_id
+        LEFT JOIN reason_provider_closed closed ON closed.reason_provider_closed_id = lifecycle.reason_provider_closed_id
+        LEFT JOIN provider_geography geo ON geo.provider_id = e.provider_id
         LEFT JOIN local_authority_area la ON la.local_authority_area_id = geo.local_authority_area_id
         LEFT JOIN government_office_region region ON region.government_office_region_id = geo.government_office_region_id
         LEFT JOIN local_authority_area_government_office_region la_region_link ON la_region_link.local_authority_area_id = la.local_authority_area_id
@@ -53,19 +53,19 @@ public static class RecordQueries
         LEFT JOIN district_administrative district ON district.id = geo.district_administrative_id
         LEFT JOIN administrative_ward ward ON ward.id = geo.administrative_ward_id
         LEFT JOIN parliamentary_constituency constituency ON constituency.id = geo.parliamentary_constituency_id
-        LEFT JOIN establishment_to_site main_site ON main_site.establishment_id = e.establishment_id AND main_site.is_main_site
+        LEFT JOIN provider_to_site main_site ON main_site.provider_id = e.provider_id AND main_site.is_main_site
         LEFT JOIN site ON site.site_id = main_site.site_id
         LEFT JOIN address ON address.address_id = site.address_id
-        LEFT JOIN establishment_contact contact ON contact.establishment_id = e.establishment_id
-        LEFT JOIN education_admissions_and_provision provision ON provision.establishment_id = e.establishment_id
+        LEFT JOIN provider_contact contact ON contact.provider_id = e.provider_id
+        LEFT JOIN education_admissions_and_provision provision ON provision.provider_id = e.provider_id
         LEFT JOIN gender_of_entry_type gender ON gender.gender_of_entry_type_id = provision.gender_of_entry_type_id
         LEFT JOIN admissions_policy admissions ON admissions.admissions_policy_id = provision.admissions_policy_id
         LEFT JOIN boarding_provision boarding ON boarding.boarding_provision_id = provision.boarding_provision_id
         LEFT JOIN nursery_provision nursery ON nursery.nursery_provision_id = provision.nursery_provision_id
         LEFT JOIN sixth_form_provision sixth ON sixth.sixth_form_provision_id = provision.sixth_form_provision_id
         LEFT JOIN statutory_age_range age ON age.education_admissions_and_provision_id = provision.education_admissions_and_provision_id
-        LEFT JOIN capacity_and_pupil_measures measures ON measures.establishment_id = e.establishment_id
-        LEFT JOIN specialist_provision specialist ON specialist.establishment_id = e.establishment_id
+        LEFT JOIN capacity_and_pupil_measures measures ON measures.provider_id = e.provider_id
+        LEFT JOIN specialist_provision specialist ON specialist.provider_id = e.provider_id
         LEFT JOIN specialist_provision_type specialist_type ON specialist_type.specialist_provision_type_id = specialist.specialist_provision_type_id
         LEFT JOIN resourced_provision resourced ON resourced.specialist_provision_id = specialist.specialist_provision_id
         LEFT JOIN sen_unit_provision unit ON unit.specialist_provision_id = specialist.specialist_provision_id
@@ -76,13 +76,13 @@ public static class RecordQueries
     // membership. Each link resolves to the group's GIAS UID where one exists.
     private const string GroupLinkSql = """
         WITH links AS (
-            SELECT r.establishment_id, r.legal_entity_id, NULL::uuid AS organisation_group_id,
+            SELECT r.provider_id, r.legal_entity_id, NULL::uuid AS organisation_group_id,
                    r.responsibility_type_id,
                    CASE r.responsibility_type_id WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 3 THEN 4 END AS role_type_id
-            FROM establishment_responsibility r
+            FROM provider_responsibility r
             WHERE r.is_current AND r.responsibility_type_id IN (1, 2, 3) AND r.legal_entity_id IS NOT NULL
             UNION ALL
-            SELECT m.establishment_id, NULL, m.organisation_group_id, NULL, NULL
+            SELECT m.provider_id, NULL, m.organisation_group_id, NULL, NULL
             FROM organisation_group_member m
             WHERE (m.joined_date IS NULL OR m.joined_date <= CURRENT_DATE)
               AND (m.left_date IS NULL OR m.left_date > CURRENT_DATE)
@@ -95,11 +95,11 @@ public static class RecordQueries
                     WHEN 3 THEN 'Sponsor' ELSE 'Member of group' END AS relationship,
                coalesce(trust_type.name, group_type.name, role_type.name) AS group_type
         FROM links
-        JOIN establishment e ON e.establishment_id = links.establishment_id
+        JOIN provider e ON e.provider_id = links.provider_id
         LEFT JOIN legal_entity entity ON entity.legal_entity_id = links.legal_entity_id
-        LEFT JOIN establishment_party_role role
-          ON role.legal_entity_id = links.legal_entity_id AND role.establishment_party_role_type_id = links.role_type_id
-        LEFT JOIN establishment_party_role_type role_type ON role_type.establishment_party_role_type_id = role.establishment_party_role_type_id
+        LEFT JOIN provider_party_role role
+          ON role.legal_entity_id = links.legal_entity_id AND role.provider_party_role_type_id = links.role_type_id
+        LEFT JOIN provider_party_role_type role_type ON role_type.provider_party_role_type_id = role.provider_party_role_type_id
         LEFT JOIN organisation_group ON organisation_group.organisation_group_id = links.organisation_group_id
         LEFT JOIN organisation_group_type group_type ON group_type.organisation_group_type_id = organisation_group.organisation_group_type_id
         LEFT JOIN LATERAL (
@@ -112,7 +112,7 @@ public static class RecordQueries
             FROM group_identifier identifier
             JOIN group_identifier_type identifier_type ON identifier_type.group_identifier_type_id = identifier.group_identifier_type_id
             WHERE identifier_type.name = 'Group UID'
-              AND (identifier.establishment_party_role_id = role.establishment_party_role_id
+              AND (identifier.provider_party_role_id = role.provider_party_role_id
                    OR identifier.organisation_group_id = links.organisation_group_id)
             ORDER BY identifier.is_current DESC, identifier.value
             LIMIT 1
@@ -133,12 +133,12 @@ public static class RecordQueries
                la.code AS la_code, la.name AS la_name, region.name AS region,
                address.address_line_1, address.address_line_2, address.address_line_3, address.town, address.county, address.postcode,
                members.member_count,
-               role.legal_entity_id, role.establishment_party_role_type_id AS role_type_id, organisation_group.organisation_group_id
+               role.legal_entity_id, role.provider_party_role_type_id AS role_type_id, organisation_group.organisation_group_id
         FROM group_identifier uid
         JOIN group_identifier_type uid_type ON uid_type.group_identifier_type_id = uid.group_identifier_type_id AND uid_type.name = 'Group UID'
         JOIN group_identifier_issuer issuer ON issuer.group_identifier_issuer_id = uid.group_identifier_issuer_id AND issuer.name = 'GIAS'
-        LEFT JOIN establishment_party_role role ON role.establishment_party_role_id = uid.establishment_party_role_id
-        LEFT JOIN establishment_party_role_type role_type ON role_type.establishment_party_role_type_id = role.establishment_party_role_type_id
+        LEFT JOIN provider_party_role role ON role.provider_party_role_id = uid.provider_party_role_id
+        LEFT JOIN provider_party_role_type role_type ON role_type.provider_party_role_type_id = role.provider_party_role_type_id
         LEFT JOIN legal_entity entity ON entity.legal_entity_id = role.legal_entity_id
         LEFT JOIN LATERAL (
             SELECT trust.name FROM academy_trust_classification classification
@@ -151,7 +151,7 @@ public static class RecordQueries
             SELECT candidate.value FROM group_identifier candidate
             JOIN group_identifier_type candidate_type ON candidate_type.group_identifier_type_id = candidate.group_identifier_type_id
             WHERE candidate_type.name = 'Group ID' AND candidate.is_current
-              AND ((uid.establishment_party_role_id IS NOT NULL AND candidate.establishment_party_role_id = uid.establishment_party_role_id)
+              AND ((uid.provider_party_role_id IS NOT NULL AND candidate.provider_party_role_id = uid.provider_party_role_id)
                 OR (uid.organisation_group_id IS NOT NULL AND candidate.organisation_group_id = uid.organisation_group_id))
             ORDER BY candidate.value LIMIT 1
         ) group_id ON true
@@ -179,33 +179,33 @@ public static class RecordQueries
         LEFT JOIN government_office_region region ON region.government_office_region_id = region_link.government_office_region_id
         LEFT JOIN LATERAL (
             SELECT count(*)::int AS member_count FROM (
-                SELECT m.establishment_id FROM organisation_group_member m
+                SELECT m.provider_id FROM organisation_group_member m
                 WHERE m.organisation_group_id = organisation_group.organisation_group_id
                   AND (m.joined_date IS NULL OR m.joined_date <= CURRENT_DATE)
                   AND (m.left_date IS NULL OR m.left_date > CURRENT_DATE)
                 UNION
-                SELECT r.establishment_id FROM establishment_responsibility r
+                SELECT r.provider_id FROM provider_responsibility r
                 WHERE r.legal_entity_id = entity.legal_entity_id AND r.is_current
-                  AND r.responsibility_type_id = CASE role.establishment_party_role_type_id WHEN 1 THEN 1 WHEN 2 THEN 2 END
+                  AND r.responsibility_type_id = CASE role.provider_party_role_type_id WHEN 1 THEN 1 WHEN 2 THEN 2 END
             ) current_members
         ) members ON true
         WHERE (role_type.name IN ('Academy trust', 'Foundation trust') OR organisation_group.organisation_group_id IS NOT NULL)
         """;
 
-    public static Task<List<EstablishmentRecord>> ReadEstablishmentsAsync(NpgsqlConnection connection, int urn, CancellationToken ct) =>
-        ReadEstablishmentsAsync(connection, "e.urn = @urn", [new NpgsqlParameter("urn", urn)], ct);
+    public static Task<List<ProviderRecord>> ReadProvidersAsync(NpgsqlConnection connection, int urn, CancellationToken ct) =>
+        ReadProvidersAsync(connection, "e.urn = @urn", [new NpgsqlParameter("urn", urn)], ct);
 
-    /// <summary>Reads establishments matching a WHERE fragment over the aliases in <see cref="EstablishmentSql"/>.</summary>
-    public static async Task<List<EstablishmentRecord>> ReadEstablishmentsAsync(NpgsqlConnection connection, string? where,
+    /// <summary>Reads education providers matching a WHERE fragment over the aliases in <see cref="ProviderSql"/>.</summary>
+    public static async Task<List<ProviderRecord>> ReadProvidersAsync(NpgsqlConnection connection, string? where,
         IEnumerable<NpgsqlParameter> parameters, CancellationToken ct)
     {
-        await using var command = new NpgsqlCommand(EstablishmentSql + (where is null ? "" : " WHERE " + where), connection);
+        await using var command = new NpgsqlCommand(ProviderSql + (where is null ? "" : " WHERE " + where), connection);
         foreach (var parameter in parameters) command.Parameters.Add(parameter.Clone());
         command.CommandTimeout = 300;
-        var result = new List<EstablishmentRecord>();
+        var result = new List<ProviderRecord>();
         await using (var reader = await command.ExecuteReaderAsync(ct))
         {
-            while (await reader.ReadAsync(ct)) result.Add(ReadEstablishment(reader));
+            while (await reader.ReadAsync(ct)) result.Add(ReadProvider(reader));
         }
 
         if (result.Count == 0) return result;
@@ -260,8 +260,8 @@ public static class RecordQueries
     {
         var result = new Dictionary<int, List<GroupLink>>();
         if (!await RegistryDatabase.HasRelationsAsync(connection, ct,
-                "establishment.establishment_responsibility", "establishment.organisation_group_member",
-                "establishment.group_identifier", "establishment.establishment_party_role"))
+                "education_provider.provider_responsibility", "education_provider.organisation_group_member",
+                "education_provider.group_identifier", "education_provider.provider_party_role"))
         {
             return result;
         }
@@ -279,13 +279,13 @@ public static class RecordQueries
         return result;
     }
 
-    private static EstablishmentRecord ReadEstablishment(NpgsqlDataReader reader) => new()
+    private static ProviderRecord ReadProvider(NpgsqlDataReader reader) => new()
     {
-        EstablishmentId = reader.GetGuid(reader.GetOrdinal("establishment_id")),
+        ProviderId = reader.GetGuid(reader.GetOrdinal("provider_id")),
         Urn = reader.GetInt32(reader.GetOrdinal("urn")),
         Name = reader.Text("name")!,
         Ukprn = reader.Text("ukprn"),
-        EstablishmentNumber = reader.Int("establishment_number"),
+        ProviderNumber = reader.Int("provider_number"),
         TypeCode = reader.Text("type_code")!,
         TypeName = reader.Text("type_name")!,
         TypeCategory = reader.Text("type_category")!,

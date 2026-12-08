@@ -3,7 +3,7 @@ using Npgsql;
 
 namespace ReorganisationTimeline;
 
-public sealed record EstablishmentRef(int Urn, string Name);
+public sealed record ProviderRef(int Urn, string Name);
 
 public sealed record ItemParticipant(int Urn, string Name, string Outcome, IReadOnlyList<string> Effects, string Side, bool IsEntered, string? Status = null,
     DateOnly? OpenDate = null, DateOnly? CloseDate = null, string? OpenReason = null, string? CloseReason = null);
@@ -22,7 +22,7 @@ public sealed record TimelineItem(
     DateOnly? Date,
     string? DateSource,
     bool Direct,
-    EstablishmentRef? Via,
+    ProviderRef? Via,
     IReadOnlyList<ItemParticipant> Participants,
     IReadOnlyList<ItemPair> Pairs,
     string? Note,
@@ -32,7 +32,7 @@ public sealed record TimelineItem(
 public sealed record TimelineResponse(
     int Urn,
     bool Found,
-    EstablishmentRef? Establishment,
+    ProviderRef? Provider,
     bool Connected,
     bool Truncated,
     IReadOnlyList<TimelineItem> Items,
@@ -42,7 +42,7 @@ public sealed class MissingSchemaException(string message) : Exception(message);
 
 /// <summary>
 /// Reads reorganisations, and successions or provision transfers recorded without one,
-/// for an establishment. When asked, it follows them to connected establishments.
+/// for an education provider. When asked, it follows them to connected education providers.
 /// Every request reads inside one read-only, repeatable-read transaction.
 /// </summary>
 public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourceLinks)
@@ -58,10 +58,10 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-        await ExecuteAsync(connection, "SET TRANSACTION READ ONLY; SET LOCAL search_path = establishment;", ct);
+        await ExecuteAsync(connection, "SET TRANSACTION READ ONLY; SET LOCAL search_path = education_provider;", ct);
 
         await using (var check = new NpgsqlCommand(
-            "SELECT to_regclass('establishment.establishment_reorganisation') IS NOT NULL AND to_regclass('establishment.establishment_association') IS NOT NULL", connection))
+            "SELECT to_regclass('education_provider.provider_reorganisation') IS NOT NULL AND to_regclass('education_provider.provider_association') IS NOT NULL", connection))
         {
             if (!(bool)(await check.ExecuteScalarAsync(ct))!)
             {
@@ -70,7 +70,7 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
             }
         }
 
-        var root = await ReadEstablishmentAsync(connection, urn, ct);
+        var root = await ReadProviderAsync(connection, urn, ct);
         if (root is null)
         {
             return new TimelineResponse(urn, false, null, connected, false, [], []);
@@ -122,14 +122,14 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
         await transaction.CommitAsync(ct);
 
         var people = new Dictionary<Guid, Person> { [root.Id] = root };
-        foreach (var p in participants) people[p.EstablishmentId] = new Person(p.EstablishmentId, p.Urn, p.Name);
+        foreach (var p in participants) people[p.ProviderId] = new Person(p.ProviderId, p.Urn, p.Name);
         foreach (var p in successions.Concat(transfers))
         {
             people[p.From.Id] = p.From;
             people[p.To.Id] = p.To;
         }
-        EstablishmentRef? ViaRef(Guid? id) =>
-            id is Guid g && people.TryGetValue(g, out var person) ? new EstablishmentRef(person.Urn, person.Name) : null;
+        ProviderRef? ViaRef(Guid? id) =>
+            id is Guid g && people.TryGetValue(g, out var person) ? new ProviderRef(person.Urn, person.Name) : null;
 
         var items = new List<TimelineItem>();
         foreach (var r in reorganisations)
@@ -188,11 +188,11 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
         var lifecycle = new Dictionary<int, ItemParticipant>();
         await using (var command = new NpgsqlCommand("""
             SELECT e.urn, l.open_date, l.close_date, opened.name, closed.name, status.name
-            FROM establishment.establishment e
-            LEFT JOIN establishment.establishment_lifecycle l USING(establishment_id)
-            LEFT JOIN establishment.reason_establishment_opened opened USING(reason_establishment_opened_id)
-            LEFT JOIN establishment.reason_establishment_closed closed USING(reason_establishment_closed_id)
-            LEFT JOIN establishment.establishment_status status USING(establishment_status_id)
+            FROM education_provider.provider e
+            LEFT JOIN education_provider.provider_lifecycle l USING(provider_id)
+            LEFT JOIN education_provider.reason_provider_opened opened USING(reason_provider_opened_id)
+            LEFT JOIN education_provider.reason_provider_closed closed USING(reason_provider_closed_id)
+            LEFT JOIN education_provider.provider_status status USING(provider_status_id)
             WHERE e.urn = ANY(@urns)
             """, connection))
         {
@@ -213,20 +213,20 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
             .ThenByDescending(i => i.Date)
             .ThenBy(i => i.Title, StringComparer.Ordinal)
             .ToList();
-        return new TimelineResponse(urn, true, new EstablishmentRef(root.Urn, root.Name), connected, truncated, items, associations);
+        return new TimelineResponse(urn, true, new ProviderRef(root.Urn, root.Name), connected, truncated, items, associations);
     }
 
     private static async Task<List<TimelineAssociation>> ReadAssociationsAsync(
         NpgsqlConnection connection, Guid rootId, int urn, CancellationToken ct)
     {
         const string sql = """
-            SELECT a.establishment_association_id,t.name,a.link_date,a.establishment_association_type_id,
+            SELECT a.provider_association_id,t.name,a.link_date,a.provider_association_type_id,
                    first_e.urn,first_e.name,second_e.urn,second_e.name
-            FROM establishment.establishment_association a
-            JOIN establishment.establishment_association_type t USING(establishment_association_type_id)
-            JOIN establishment.establishment first_e ON first_e.establishment_id=a.first_establishment_id
-            JOIN establishment.establishment second_e ON second_e.establishment_id=a.second_establishment_id
-            WHERE a.first_establishment_id=@root OR a.second_establishment_id=@root
+            FROM education_provider.provider_association a
+            JOIN education_provider.provider_association_type t USING(provider_association_type_id)
+            JOIN education_provider.provider first_e ON first_e.provider_id=a.first_provider_id
+            JOIN education_provider.provider second_e ON second_e.provider_id=a.second_provider_id
+            WHERE a.first_provider_id=@root OR a.second_provider_id=@root
             ORDER BY a.link_date DESC NULLS LAST,first_e.urn,second_e.urn
             """;
         await using var command = new NpgsqlCommand(sql, connection);
@@ -243,12 +243,12 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
         return result;
     }
 
-    // An establishment is on the "before" side if provision leaves it and nothing arrives.
-    // With no pairs recorded, closed establishments go on the "before" side.
+    // An education provider is on the "before" side if provision leaves it and nothing arrives.
+    // With no pairs recorded, closed education providers go on the "before" side.
     private static bool IsFrom(int urn, string outcome, HashSet<int> origins, HashSet<int> receivers, int pairCount) =>
         pairCount == 0 ? outcome == "Closed" : origins.Contains(urn) && !receivers.Contains(urn);
 
-    // Use the earliest opening of a new establishment, else the latest closure.
+    // Use the earliest opening of a new education provider, else the latest closure.
     private static (DateOnly?, string?) DeriveDate(IEnumerable<DateOnly?> openings, IEnumerable<DateOnly?> closures)
     {
         var opened = openings.Where(d => d is not null).Min();
@@ -269,10 +269,10 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
     private static string? StringOrNull(NpgsqlDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
 
-    private static async Task<Person?> ReadEstablishmentAsync(NpgsqlConnection connection, int urn, CancellationToken ct)
+    private static async Task<Person?> ReadProviderAsync(NpgsqlConnection connection, int urn, CancellationToken ct)
     {
         await using var command = new NpgsqlCommand(
-            "SELECT establishment_id, urn, name FROM establishment WHERE urn = @urn", connection);
+            "SELECT provider_id, urn, name FROM provider WHERE urn = @urn", connection);
         command.Parameters.AddWithValue("urn", urn);
         await using var reader = await command.ExecuteReaderAsync(ct);
         return await reader.ReadAsync(ct) ? new Person(reader.GetGuid(0), reader.GetInt32(1), reader.GetString(2)) : null;
@@ -281,21 +281,21 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
     private static async Task<List<Found>> FindItemsAsync(NpgsqlConnection connection, Guid[] ids, CancellationToken ct)
     {
         const string sql = """
-            SELECT 'r', establishment_reorganisation_id, establishment_id
+            SELECT 'r', provider_reorganisation_id, provider_id
             FROM reorganisation_participant
-            WHERE establishment_id = ANY(@ids)
+            WHERE provider_id = ANY(@ids)
             UNION ALL
-            SELECT 's', establishment_succession_id,
-                   CASE WHEN predecessor_establishment_id = ANY(@ids) THEN predecessor_establishment_id ELSE successor_establishment_id END
-            FROM establishment_succession
-            WHERE establishment_reorganisation_id IS NULL
-              AND (predecessor_establishment_id = ANY(@ids) OR successor_establishment_id = ANY(@ids))
+            SELECT 's', provider_succession_id,
+                   CASE WHEN predecessor_provider_id = ANY(@ids) THEN predecessor_provider_id ELSE successor_provider_id END
+            FROM provider_succession
+            WHERE provider_reorganisation_id IS NULL
+              AND (predecessor_provider_id = ANY(@ids) OR successor_provider_id = ANY(@ids))
             UNION ALL
-            SELECT 't', establishment_provision_transfer_id,
-                   CASE WHEN origin_establishment_id = ANY(@ids) THEN origin_establishment_id ELSE recipient_establishment_id END
-            FROM establishment_provision_transfer
-            WHERE establishment_reorganisation_id IS NULL
-              AND (origin_establishment_id = ANY(@ids) OR recipient_establishment_id = ANY(@ids))
+            SELECT 't', provider_provision_transfer_id,
+                   CASE WHEN origin_provider_id = ANY(@ids) THEN origin_provider_id ELSE recipient_provider_id END
+            FROM provider_provision_transfer
+            WHERE provider_reorganisation_id IS NULL
+              AND (origin_provider_id = ANY(@ids) OR recipient_provider_id = ANY(@ids))
             """;
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("ids", ids);
@@ -312,11 +312,11 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
         Guid[] reorgIds, Guid[] successionIds, Guid[] transferIds, CancellationToken ct)
     {
         const string sql = """
-            SELECT establishment_id FROM reorganisation_participant WHERE establishment_reorganisation_id = ANY(@r)
-            UNION SELECT predecessor_establishment_id FROM establishment_succession WHERE establishment_succession_id = ANY(@s)
-            UNION SELECT successor_establishment_id FROM establishment_succession WHERE establishment_succession_id = ANY(@s)
-            UNION SELECT origin_establishment_id FROM establishment_provision_transfer WHERE establishment_provision_transfer_id = ANY(@t)
-            UNION SELECT recipient_establishment_id FROM establishment_provision_transfer WHERE establishment_provision_transfer_id = ANY(@t)
+            SELECT provider_id FROM reorganisation_participant WHERE provider_reorganisation_id = ANY(@r)
+            UNION SELECT predecessor_provider_id FROM provider_succession WHERE provider_succession_id = ANY(@s)
+            UNION SELECT successor_provider_id FROM provider_succession WHERE provider_succession_id = ANY(@s)
+            UNION SELECT origin_provider_id FROM provider_provision_transfer WHERE provider_provision_transfer_id = ANY(@t)
+            UNION SELECT recipient_provider_id FROM provider_provision_transfer WHERE provider_provision_transfer_id = ANY(@t)
             """;
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("r", reorgIds);
@@ -344,11 +344,11 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
     private static async Task<List<ReorganisationRow>> ReadReorganisationsAsync(NpgsqlConnection connection, Guid[] ids, CancellationToken ct)
     {
         const string sql = """
-            SELECT r.establishment_reorganisation_id, p.name, c.name, r.effective_date, r.description
-            FROM establishment_reorganisation r
+            SELECT r.provider_reorganisation_id, p.name, c.name, r.effective_date, r.description
+            FROM provider_reorganisation r
             JOIN reorganisation_pattern p USING (reorganisation_pattern_id)
             LEFT JOIN reorganisation_cause c USING (reorganisation_cause_id)
-            WHERE r.establishment_reorganisation_id = ANY(@ids)
+            WHERE r.provider_reorganisation_id = ANY(@ids)
             """;
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("ids", ids);
@@ -362,20 +362,20 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
         return result;
     }
 
-    private sealed record ParticipantRow(Guid ReorganisationId, Guid ParticipantId, Guid EstablishmentId, int Urn,
+    private sealed record ParticipantRow(Guid ReorganisationId, Guid ParticipantId, Guid ProviderId, int Urn,
         string Name, string Outcome, DateOnly? OpenDate, DateOnly? CloseDate, string? Status);
 
     private static async Task<List<ParticipantRow>> ReadParticipantsAsync(NpgsqlConnection connection, Guid[] ids, CancellationToken ct)
     {
         const string sql = """
-            SELECT rp.establishment_reorganisation_id, rp.reorganisation_participant_id, e.establishment_id, e.urn, e.name,
+            SELECT rp.provider_reorganisation_id, rp.reorganisation_participant_id, e.provider_id, e.urn, e.name,
                    o.name, l.open_date, l.close_date, status.name
             FROM reorganisation_participant rp
-            JOIN establishment e ON e.establishment_id = rp.establishment_id
+            JOIN provider e ON e.provider_id = rp.provider_id
             JOIN reorganisation_outcome o ON o.reorganisation_outcome_id = rp.reorganisation_outcome_id
-            LEFT JOIN establishment_lifecycle l ON l.establishment_id = e.establishment_id
-            LEFT JOIN establishment_status status ON status.establishment_status_id=l.establishment_status_id
-            WHERE rp.establishment_reorganisation_id = ANY(@ids)
+            LEFT JOIN provider_lifecycle l ON l.provider_id = e.provider_id
+            LEFT JOIN provider_status status ON status.provider_status_id=l.provider_status_id
+            WHERE rp.provider_reorganisation_id = ANY(@ids)
             ORDER BY e.urn
             """;
         await using var command = new NpgsqlCommand(sql, connection);
@@ -416,28 +416,28 @@ public sealed class TimelineStore(NpgsqlDataSource dataSource, SourceLinks sourc
         Person From, DateOnly? FromCloseDate, Person To, DateOnly? ToOpenDate);
 
     private const string SuccessionSql = """
-        SELECT s.establishment_succession_id, s.establishment_reorganisation_id, s.effective_date,
-               a.establishment_id, a.urn, a.name, la.close_date,
-               b.establishment_id, b.urn, b.name, lb.open_date
-        FROM establishment_succession s
-        JOIN establishment a ON a.establishment_id = s.predecessor_establishment_id
-        JOIN establishment b ON b.establishment_id = s.successor_establishment_id
-        LEFT JOIN establishment_lifecycle la ON la.establishment_id = a.establishment_id
-        LEFT JOIN establishment_lifecycle lb ON lb.establishment_id = b.establishment_id
-        WHERE s.establishment_reorganisation_id = ANY(@r) OR s.establishment_succession_id = ANY(@p)
+        SELECT s.provider_succession_id, s.provider_reorganisation_id, s.effective_date,
+               a.provider_id, a.urn, a.name, la.close_date,
+               b.provider_id, b.urn, b.name, lb.open_date
+        FROM provider_succession s
+        JOIN provider a ON a.provider_id = s.predecessor_provider_id
+        JOIN provider b ON b.provider_id = s.successor_provider_id
+        LEFT JOIN provider_lifecycle la ON la.provider_id = a.provider_id
+        LEFT JOIN provider_lifecycle lb ON lb.provider_id = b.provider_id
+        WHERE s.provider_reorganisation_id = ANY(@r) OR s.provider_succession_id = ANY(@p)
         ORDER BY a.urn, b.urn
         """;
 
     private const string TransferSql = """
-        SELECT t.establishment_provision_transfer_id, t.establishment_reorganisation_id, t.effective_date,
-               a.establishment_id, a.urn, a.name, la.close_date,
-               b.establishment_id, b.urn, b.name, lb.open_date
-        FROM establishment_provision_transfer t
-        JOIN establishment a ON a.establishment_id = t.origin_establishment_id
-        JOIN establishment b ON b.establishment_id = t.recipient_establishment_id
-        LEFT JOIN establishment_lifecycle la ON la.establishment_id = a.establishment_id
-        LEFT JOIN establishment_lifecycle lb ON lb.establishment_id = b.establishment_id
-        WHERE t.establishment_reorganisation_id = ANY(@r) OR t.establishment_provision_transfer_id = ANY(@p)
+        SELECT t.provider_provision_transfer_id, t.provider_reorganisation_id, t.effective_date,
+               a.provider_id, a.urn, a.name, la.close_date,
+               b.provider_id, b.urn, b.name, lb.open_date
+        FROM provider_provision_transfer t
+        JOIN provider a ON a.provider_id = t.origin_provider_id
+        JOIN provider b ON b.provider_id = t.recipient_provider_id
+        LEFT JOIN provider_lifecycle la ON la.provider_id = a.provider_id
+        LEFT JOIN provider_lifecycle lb ON lb.provider_id = b.provider_id
+        WHERE t.provider_reorganisation_id = ANY(@r) OR t.provider_provision_transfer_id = ANY(@p)
         ORDER BY a.urn, b.urn
         """;
 

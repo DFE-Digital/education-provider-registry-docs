@@ -29,8 +29,8 @@ public sealed class SourceLinks
         byOrigin = rows.ToLookup(r => r.FromUrn);
     }
 
-    // Show the selected establishment's outgoing observations, as the live Links tab does.
-    // For a connected event without that establishment, show observations among its members.
+    // Show the selected education provider's outgoing observations, as the live Links tab does.
+    // For a connected event without that education provider, show observations among its members.
     public IReadOnlyList<SourceLink> ForParticipants(IReadOnlyList<ItemParticipant> participants, int enteredUrn)
     {
         var members = participants.Select(p => p.Urn).ToHashSet();

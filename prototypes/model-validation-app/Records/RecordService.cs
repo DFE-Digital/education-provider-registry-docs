@@ -21,29 +21,29 @@ public sealed record Governance(bool Available, IReadOnlyList<GovernanceAppointm
 
 public sealed record CouncilLink(string Relationship, string Name, DateOnly? StartDate);
 
-public sealed record EstablishmentPage(EstablishmentRecord Record, IReadOnlyList<CouncilLink> Responsibilities,
-    Governance Governance, EstablishmentLinks Links);
+public sealed record ProviderPage(ProviderRecord Record, IReadOnlyList<CouncilLink> Responsibilities,
+    Governance Governance, ProviderLinks Links);
 
 public sealed record GroupPage(GroupRecord Group, IReadOnlyList<GroupMember> Members);
 
 /// <summary>Reads everything a record page shows, in one read-only transaction.</summary>
 public sealed class RecordService(RegistryDatabase database)
 {
-    public Task<EstablishmentPage?> LoadEstablishmentAsync(int urn, bool connected, CancellationToken ct) =>
+    public Task<ProviderPage?> LoadProviderAsync(int urn, bool connected, CancellationToken ct) =>
         database.ReadAsync(async connection =>
         {
-            var record = (await RecordQueries.ReadEstablishmentsAsync(connection, urn, ct)).SingleOrDefault();
+            var record = (await RecordQueries.ReadProvidersAsync(connection, urn, ct)).SingleOrDefault();
             if (record is null) return null;
-            var responsibilities = await ReadResponsibilitiesAsync(connection, record.EstablishmentId, ct);
+            var responsibilities = await ReadResponsibilitiesAsync(connection, record.ProviderId, ct);
             var governance = await ReadGovernanceAsync(connection, urn, ct);
-            var links = await LinksStore.LoadAsync(connection, record.EstablishmentId, urn, connected, ct);
-            return new EstablishmentPage(record, responsibilities, governance, links);
+            var links = await LinksStore.LoadAsync(connection, record.ProviderId, urn, connected, ct);
+            return new ProviderPage(record, responsibilities, governance, links);
         }, ct);
 
     public Task<GroupPage?> LoadGroupAsync(string uid, CancellationToken ct) =>
         database.ReadAsync(async connection =>
         {
-            if (!await RegistryDatabase.HasRelationsAsync(connection, ct, "establishment.group_identifier", "establishment.organisation_group"))
+            if (!await RegistryDatabase.HasRelationsAsync(connection, ct, "education_provider.group_identifier", "education_provider.organisation_group"))
                 return null;
             var group = (await RecordQueries.ReadGroupsAsync(connection, uid, ct)).FirstOrDefault();
             if (group is null) return null;
@@ -53,7 +53,7 @@ public sealed class RecordService(RegistryDatabase database)
     public Task<bool> IsGroupUidAsync(string uid, CancellationToken ct) =>
         database.ReadAsync(async connection =>
         {
-            if (!await RegistryDatabase.HasRelationsAsync(connection, ct, "establishment.group_identifier")) return false;
+            if (!await RegistryDatabase.HasRelationsAsync(connection, ct, "education_provider.group_identifier")) return false;
             await using var command = new NpgsqlCommand("""
                 SELECT EXISTS (SELECT 1 FROM group_identifier i
                     JOIN group_identifier_type t ON t.group_identifier_type_id = i.group_identifier_type_id
@@ -65,17 +65,17 @@ public sealed class RecordService(RegistryDatabase database)
 
     // Maintenance by a council and proprietorship are dated responsibilities in
     // the new model. Trusts and sponsors are shown as groups instead.
-    private static async Task<List<CouncilLink>> ReadResponsibilitiesAsync(NpgsqlConnection connection, Guid establishmentId, CancellationToken ct)
+    private static async Task<List<CouncilLink>> ReadResponsibilitiesAsync(NpgsqlConnection connection, Guid providerId, CancellationToken ct)
     {
         await using var command = new NpgsqlCommand("""
             SELECT CASE r.responsibility_type_id WHEN 5 THEN 'Maintained by' ELSE 'Proprietor' END,
                    coalesce(entity.name, 'An individual'), r.start_date
-            FROM establishment_responsibility r
+            FROM provider_responsibility r
             LEFT JOIN legal_entity entity ON entity.legal_entity_id = r.legal_entity_id
-            WHERE r.establishment_id = @id AND r.is_current AND r.responsibility_type_id IN (4, 5)
+            WHERE r.provider_id = @id AND r.is_current AND r.responsibility_type_id IN (4, 5)
             ORDER BY r.responsibility_type_id DESC, entity.name
             """, connection);
-        command.Parameters.AddWithValue("id", establishmentId);
+        command.Parameters.AddWithValue("id", providerId);
         await using var reader = await command.ExecuteReaderAsync(ct);
         var result = new List<CouncilLink>();
         while (await reader.ReadAsync(ct)) result.Add(new CouncilLink(reader.GetString(0), reader.GetString(1), reader.Date(2)));
@@ -102,7 +102,7 @@ public sealed class RecordService(RegistryDatabase database)
                 WHERE holder.governance_appointment_id = appointment.governance_appointment_id
                   AND (holder.end_date IS NULL OR holder.end_date >= CURRENT_DATE)
             ) offices ON true
-            WHERE appointment.establishment_urn = @urn
+            WHERE appointment.provider_urn = @urn
             ORDER BY offices.names IS NULL, role.name, term.start_date NULLS LAST
             """, connection);
         command.Parameters.AddWithValue("urn", urn);
@@ -118,12 +118,12 @@ public sealed class RecordService(RegistryDatabase database)
         const string columns = """
             SELECT DISTINCT e.urn, e.name, phase.name AS phase, t.name AS type_name, status.name AS status, la.name AS la_name, {0} AS joined
             FROM {1}
-            JOIN establishment e ON e.establishment_id = link.establishment_id
-            JOIN establishment_type t ON t.establishment_type_id = e.establishment_type_id
+            JOIN provider e ON e.provider_id = link.provider_id
+            JOIN provider_type t ON t.provider_type_id = e.provider_type_id
             LEFT JOIN education_phase phase ON phase.education_phase_id = e.education_phase_id
-            LEFT JOIN establishment_lifecycle lifecycle ON lifecycle.establishment_id = e.establishment_id
-            LEFT JOIN establishment_status status ON status.establishment_status_id = lifecycle.establishment_status_id
-            LEFT JOIN establishment_geography geo ON geo.establishment_id = e.establishment_id
+            LEFT JOIN provider_lifecycle lifecycle ON lifecycle.provider_id = e.provider_id
+            LEFT JOIN provider_status status ON status.provider_status_id = lifecycle.provider_status_id
+            LEFT JOIN provider_geography geo ON geo.provider_id = e.provider_id
             LEFT JOIN local_authority_area la ON la.local_authority_area_id = geo.local_authority_area_id
             WHERE {2}
             ORDER BY e.name, e.urn
@@ -139,7 +139,7 @@ public sealed class RecordService(RegistryDatabase database)
         }
         else if (group.LegalEntityId is Guid legalEntityId && group.RoleTypeId is 1 or 2)
         {
-            sql = string.Format(columns, "link.start_date", "establishment_responsibility link",
+            sql = string.Format(columns, "link.start_date", "provider_responsibility link",
                 "link.legal_entity_id = @owner AND link.responsibility_type_id = @type AND link.is_current");
             command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("owner", legalEntityId);

@@ -49,7 +49,7 @@ function addDetail(label, value) {
   document.getElementById('group-details').append(term, description);
 }
 
-function establishmentLink(urn, name) {
+function providerLink(urn, name) {
   return el('a', {
     href: 'https://www.get-information-schools.service.gov.uk/Establishments/Establishment/Details/' + encodeURIComponent(urn),
     target: '_blank',
@@ -57,17 +57,17 @@ function establishmentLink(urn, name) {
   }, name);
 }
 
-function memberDetails(establishment) {
+function memberDetails(provider) {
   const details = el('dl', { class: 'member-details' });
   const fields = [
-    ['Address', establishment.address],
-    ['Phase / type', establishment.phaseAndType],
-    ['URN', establishmentLink(establishment.urn, String(establishment.urn))],
-    ['UKPRN', establishment.ukprn],
-    ['LAESTAB', establishment.laestab],
-    ['Status', establishment.status],
-    ['Local authority name', establishment.localAuthority],
-    ['Joined date', formatDate(establishment.joinedDate)],
+    ['Address', provider.address],
+    ['Phase / type', provider.phaseAndType],
+    ['URN', providerLink(provider.urn, String(provider.urn))],
+    ['UKPRN', provider.ukprn],
+    ['LAESTAB', provider.laestab],
+    ['Status', provider.status],
+    ['Local authority name', provider.localAuthority],
+    ['Joined date', formatDate(provider.joinedDate)],
   ];
   for (const [label, value] of fields) {
     details.append(el('dt', {}, label), el('dd', {}, value || 'Not recorded'));
@@ -75,15 +75,15 @@ function memberDetails(establishment) {
   return details;
 }
 
-function renderEstablishments(establishments) {
+function renderProviders(providers) {
   list.replaceChildren();
-  for (const establishment of establishments) {
+  for (const provider of providers) {
     const details = el('details', { class: 'establishment-item', name: 'group-establishment' });
-    const summaryNode = el('summary', {}, el('span', { class: 'establishment-name' }, establishment.name));
-    details.append(summaryNode, memberDetails(establishment));
+    const summaryNode = el('summary', {}, el('span', { class: 'establishment-name' }, provider.name));
+    details.append(summaryNode, memberDetails(provider));
     details.addEventListener('toggle', () => {
       if (!details.open) return;
-      for (const sibling of list.querySelectorAll('details.establishment-item')) {
+      for (const sibling of list.querySelectorAll('details.provider-item')) {
         if (sibling !== details) sibling.open = false;
       }
     });
@@ -119,10 +119,10 @@ function render(group) {
   addDetail('Group type', profile.groupType);
   addDetail('Incorporated on (open date)', formatDate(profile.openDate));
 
-  renderEstablishments(group.establishments || []);
+  renderProviders(group.providers || []);
   document.getElementById('establishment-heading').textContent =
-    'Establishments (' + (group.establishments || []).length + ')';
-  summary.textContent = 'Showing ' + (group.establishments || []).length + ' establishments for ' + profile.name;
+    'Establishments (' + (group.providers || []).length + ')';
+  summary.textContent = 'Showing ' + (group.providers || []).length + ' establishments for ' + profile.name;
   summary.hidden = false;
   result.hidden = false;
 }

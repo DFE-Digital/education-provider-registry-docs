@@ -3,11 +3,11 @@ using System.Threading.RateLimiting;
 using ApiDemo;
 using Npgsql;
 
-// Local demo of the Establishment API (contract 1.0.0).
+// Local demo of the Education Provider API (contract 1.0.0).
 // Reads the local read_projection PostgreSQL database and serves:
-//   GET /v1/establishments/{URN}
-//   GET /v1/establishments[?status=open|closed&establishmenttype=01,02,03&include=reorganisations&page=1&pageSize=1000]
-//   GET /v1/establishment-types
+//   GET /v1/education-providers/{URN}
+//   GET /v1/education-providers[?status=open|closed&educationprovidertype=01,02,03&include=reorganisations&page=1&pageSize=1000]
+//   GET /v1/education-provider-types
 //   GET /openapi/v1.json
 //   GET /swagger
 
@@ -21,7 +21,7 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var connectionString = builder.Configuration.GetConnectionString("Registry")
     ?? throw new InvalidOperationException("ConnectionStrings:Registry is not set.");
-builder.Services.AddSingleton(new EstablishmentStore(NpgsqlDataSource.Create(connectionString)));
+builder.Services.AddSingleton(new ProviderStore(NpgsqlDataSource.Create(connectionString)));
 
 var permitLimit = builder.Configuration.GetValue("RateLimit:PermitLimit", 120);
 var windowSeconds = builder.Configuration.GetValue("RateLimit:WindowSeconds", 60);
@@ -42,7 +42,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
-var store = app.Services.GetRequiredService<EstablishmentStore>();
+var store = app.Services.GetRequiredService<ProviderStore>();
 var log = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("api");
 var specification = OpenApiDocument.Load(AppContext.BaseDirectory);
 
@@ -83,6 +83,6 @@ app.UseSwaggerUI(options =>
 
 // One terminal handler, so we control exact path matching. ASP.NET routing
 // would accept a trailing slash, which the contract says must return 404.
-app.Run(context => EstablishmentEndpoints.HandleAsync(context, store, log, specification));
+app.Run(context => ProviderEndpoints.HandleAsync(context, store, log, specification));
 
 app.Run();

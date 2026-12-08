@@ -14,17 +14,17 @@ public sealed record Address(string? Line1, string? Line2, string? Line3, string
     }
 }
 
-/// <summary>A current link from an establishment to a group, trust or council.</summary>
+/// <summary>A current link from an education provider to a group, trust or council.</summary>
 public sealed record GroupLink(string? Uid, string Name, string Relationship, string? GroupType);
 
-/// <summary>One establishment, read from the new model.</summary>
-public sealed class EstablishmentRecord
+/// <summary>One education provider, read from the new model.</summary>
+public sealed class ProviderRecord
 {
-    public Guid EstablishmentId { get; init; }
+    public Guid ProviderId { get; init; }
     public int Urn { get; init; }
     public required string Name { get; init; }
     public string? Ukprn { get; init; }
-    public int? EstablishmentNumber { get; init; }
+    public int? ProviderNumber { get; init; }
     public required string TypeCode { get; init; }
     public required string TypeName { get; init; }
     public required string TypeCategory { get; init; }
@@ -71,8 +71,8 @@ public sealed class EstablishmentRecord
     public IReadOnlyList<string> SenTypes { get; init; } = [];
     public IReadOnlyList<GroupLink> Groups { get; set; } = [];
 
-    /// <summary>DfE number (LAESTAB), shown as LA code, slash, four-digit establishment number.</summary>
-    public string? DfeNumber => LaCode is int la && EstablishmentNumber is int number ? $"{la:000}/{number:0000}" : null;
+    /// <summary>DfE number (LAESTAB), shown as LA code, slash, four-digit education provider number.</summary>
+    public string? DfeNumber => LaCode is int la && ProviderNumber is int number ? $"{la:000}/{number:0000}" : null;
 
     public bool IsOpen => Status is not null && Status.StartsWith("Open", StringComparison.OrdinalIgnoreCase);
 }

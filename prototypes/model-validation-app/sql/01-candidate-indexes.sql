@@ -14,20 +14,20 @@
 -- Tier 1: lookups with no index today. These paths run on every record page.
 
 -- "Part of group" and group member lists. The only index on membership leads
--- with the membership key, so finding an establishment's groups scans the table.
-CREATE INDEX IF NOT EXISTS demo_organisation_group_member_establishment
-    ON establishment.organisation_group_member (establishment_id);
+-- with the membership key, so finding an education provider's groups scans the table.
+CREATE INDEX IF NOT EXISTS demo_organisation_group_member_provider
+    ON education_provider.organisation_group_member (provider_id);
 CREATE INDEX IF NOT EXISTS demo_organisation_group_member_group
-    ON establishment.organisation_group_member (organisation_group_id);
+    ON education_provider.organisation_group_member (organisation_group_id);
 
--- A trust's current academies. Existing responsibility indexes lead with the establishment.
-CREATE INDEX IF NOT EXISTS demo_establishment_responsibility_holder_current
-    ON establishment.establishment_responsibility (legal_entity_id, responsibility_type_id)
+-- A trust's current academies. Existing responsibility indexes lead with the education provider.
+CREATE INDEX IF NOT EXISTS demo_provider_responsibility_holder_current
+    ON education_provider.provider_responsibility (legal_entity_id, responsibility_type_id)
     WHERE is_current;
 
 -- Governance tab: appointments are found by URN.
 CREATE INDEX IF NOT EXISTS demo_governance_appointment_urn
-    ON governance.governance_appointment (establishment_urn);
+    ON governance.governance_appointment (provider_urn);
 CREATE INDEX IF NOT EXISTS demo_office_holder_assignment_appointment
     ON governance.office_holder_assignment (governance_appointment_id);
 
@@ -35,48 +35,48 @@ CREATE INDEX IF NOT EXISTS demo_office_holder_assignment_appointment
 -- B-tree can't serve. Trigram GIN indexes can.
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
-CREATE INDEX IF NOT EXISTS demo_establishment_name_trgm
-    ON establishment.establishment USING gin (name gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS demo_provider_name_trgm
+    ON education_provider.provider USING gin (name gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS demo_legal_entity_name_trgm
-    ON establishment.legal_entity USING gin (name gin_trgm_ops);
+    ON education_provider.legal_entity USING gin (name gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS demo_organisation_group_name_trgm
-    ON establishment.organisation_group USING gin (name gin_trgm_ops);
+    ON education_provider.organisation_group USING gin (name gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS demo_address_town_trgm
-    ON establishment.address USING gin (town gin_trgm_ops);
+    ON education_provider.address USING gin (town gin_trgm_ops);
 
 -- Postcode search compares postcodes without spaces, in upper case.
 CREATE INDEX IF NOT EXISTS demo_address_postcode_compact
-    ON establishment.address (upper(replace(postcode, ' ', '')) text_pattern_ops);
+    ON education_provider.address (upper(replace(postcode, ' ', '')) text_pattern_ops);
 
 -- Identifier searches.
-CREATE INDEX IF NOT EXISTS demo_establishment_ukprn
-    ON establishment.establishment (ukprn);
+CREATE INDEX IF NOT EXISTS demo_provider_ukprn
+    ON education_provider.provider (ukprn);
 CREATE INDEX IF NOT EXISTS demo_group_identifier_value_upper
-    ON establishment.group_identifier (upper(value));
+    ON education_provider.group_identifier (upper(value));
 
 -- Sorting A to Z with a page limit.
-CREATE INDEX IF NOT EXISTS demo_establishment_name_lower
-    ON establishment.establishment (lower(name));
+CREATE INDEX IF NOT EXISTS demo_provider_name_lower
+    ON education_provider.provider (lower(name));
 
--- Tier 3: filter columns. With around 55,000 establishments, PostgreSQL will
+-- Tier 3: filter columns. With around 55,000 education providers, PostgreSQL will
 -- often prefer a sequential scan and hash joins, so keep these only if the
 -- plans show them used for selective filters.
-CREATE INDEX IF NOT EXISTS demo_establishment_type
-    ON establishment.establishment (establishment_type_id);
-CREATE INDEX IF NOT EXISTS demo_establishment_phase
-    ON establishment.establishment (education_phase_id);
+CREATE INDEX IF NOT EXISTS demo_provider_type
+    ON education_provider.provider (provider_type_id);
+CREATE INDEX IF NOT EXISTS demo_provider_phase
+    ON education_provider.provider (education_phase_id);
 CREATE INDEX IF NOT EXISTS demo_lifecycle_status
-    ON establishment.establishment_lifecycle (establishment_status_id);
+    ON education_provider.provider_lifecycle (provider_status_id);
 CREATE INDEX IF NOT EXISTS demo_lifecycle_open_date
-    ON establishment.establishment_lifecycle (open_date);
+    ON education_provider.provider_lifecycle (open_date);
 CREATE INDEX IF NOT EXISTS demo_lifecycle_close_date
-    ON establishment.establishment_lifecycle (close_date);
+    ON education_provider.provider_lifecycle (close_date);
 CREATE INDEX IF NOT EXISTS demo_geography_local_authority
-    ON establishment.establishment_geography (local_authority_area_id);
+    ON education_provider.provider_geography (local_authority_area_id);
 CREATE INDEX IF NOT EXISTS demo_geography_region
-    ON establishment.establishment_geography (government_office_region_id);
+    ON education_provider.provider_geography (government_office_region_id);
 
-ANALYZE establishment.establishment, establishment.establishment_lifecycle, establishment.establishment_geography,
-        establishment.address, establishment.legal_entity, establishment.organisation_group,
-        establishment.organisation_group_member, establishment.establishment_responsibility,
-        establishment.group_identifier, governance.governance_appointment, governance.office_holder_assignment;
+ANALYZE education_provider.provider, education_provider.provider_lifecycle, education_provider.provider_geography,
+        education_provider.address, education_provider.legal_entity, education_provider.organisation_group,
+        education_provider.organisation_group_member, education_provider.provider_responsibility,
+        education_provider.group_identifier, governance.governance_appointment, governance.office_holder_assignment;

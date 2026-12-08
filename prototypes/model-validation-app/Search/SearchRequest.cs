@@ -121,9 +121,13 @@ public sealed class SearchRequest
         return query == "" ? "/results" : query;
     }
 
+    /// <summary>Switch record type, dropping filters that type doesn't show, so none applies unseen.</summary>
     public string WithKind(string? kind) => Url(p =>
     {
-        p.RemoveAll(x => x.Key == "kind");
+        p.RemoveAll(x => x.Key == "kind"
+            || (Facets.ByKey.TryGetValue(x.Key, out var facet) && !Facets.ShownFor(facet, kind))
+            || (kind == "group" && (x.Key.StartsWith("open_", StringComparison.Ordinal)
+                || x.Key.StartsWith("close_", StringComparison.Ordinal) || x.Key.StartsWith("age_", StringComparison.Ordinal))));
         if (kind is not null) p.Add(new("kind", kind));
     });
 

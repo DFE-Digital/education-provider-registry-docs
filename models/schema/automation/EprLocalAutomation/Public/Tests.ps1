@@ -1,37 +1,37 @@
 # Database validation and separately invoked tooling regression checks.
 
-function Test-EstablishmentCoreValidation {
+function Test-ProviderCoreValidation {
     <#
     .SYNOPSIS
-    Checks that every core establishment table is populated and the keys join up.
+    Checks that every core provider table is populated and the keys join up.
     #>
     param([Parameter(Mandatory)]$Target)
 
-    Write-Step 'Test: core establishment validation'
-    Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/validate-scripts/validate-establishment-fixture.sql') -FailureMessage 'Core establishment validation failed'
+    Write-Step 'Test: core education provider validation'
+    Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/validate-scripts/validate-provider-fixture.sql') -FailureMessage 'Core education provider validation failed'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/validate-scripts/validate-null-reference-policy.sql') -FailureMessage 'Null reference policy failed'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/validate-scripts/validate-group-address-constraints.sql') -FailureMessage 'Group-address constraints failed'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/validate-scripts/validate-reference-identities.sql') -FailureMessage 'Reference identity validation failed'
 }
 
-function Test-EstablishmentBuildInputPreflight {
+function Test-ProviderBuildInputPreflight {
     Write-Step 'Test: missing rebuild input preflight'
-    Assert-EstablishmentBuildInputs -IncludeReferenceSeed -FixtureSeedFile @('seed-establishment-fixture.sql')
+    Assert-ProviderBuildInputs -IncludeReferenceSeed -FixtureSeedFile @('seed-provider-fixture.sql')
     $missingInput = Join-Path ([System.IO.Path]::GetTempPath()) ('epr-missing-input-' + [guid]::NewGuid())
     $originalRoot = $script:SchemaRoot
     $rejected = $false
     try {
         $script:SchemaRoot = $missingInput
-        try { Assert-EstablishmentBuildInputs }
+        try { Assert-ProviderBuildInputs }
         catch {
-            if ($_.Exception.Message -notlike '*Required file not found:*establishment-schema.sql*') { throw }
+            if ($_.Exception.Message -notlike '*Required file not found:*education-provider-schema.sql*') { throw }
             $rejected = $true
         }
     }
     finally { $script:SchemaRoot = $originalRoot }
     if (-not $rejected) { throw 'Missing schema creation input was accepted.' }
     $rejected = $false
-    try { Assert-EstablishmentBuildInputs -IncludeReferenceSeed -FixtureSeedFile @($missingInput) }
+    try { Assert-ProviderBuildInputs -IncludeReferenceSeed -FixtureSeedFile @($missingInput) }
     catch {
         if ($_.Exception.Message -notlike '*Required file not found:*') { throw }
         $rejected = $true
@@ -40,10 +40,10 @@ function Test-EstablishmentBuildInputPreflight {
     Write-Host '    Missing schema/fixture inputs rejected by read-only preflight.'
 }
 
-function Test-EstablishmentApproval {
+function Test-ProviderApproval {
     <#
     .SYNOPSIS
-    Compares the complete loaded record for one establishment with its approved
+    Compares the complete loaded record for one provider with its approved
     snapshot in tests/approval.
     .PARAMETER UpdateApproval
     Replaces the approved snapshot with the current result instead of comparing.
@@ -56,11 +56,11 @@ function Test-EstablishmentApproval {
     )
 
     Write-Step "Test: approval snapshot for URN $Urn"
-    $approvalFile = Get-SchemaPath "tests/approval/establishment-$Urn.approved.json"
+    $approvalFile = Get-SchemaPath "tests/approval/provider-$Urn.approved.json"
     if (-not $UpdateApproval) { Assert-FileExists -Path $approvalFile }
 
     $actual = ConvertTo-ApprovalText (Invoke-Psql -Target $Target -Output 'Csv' `
-        -File (Get-SchemaPath 'establishment/transforms/select-establishment-by-urn.sql') `
+        -File (Get-SchemaPath 'education-provider/transforms/select-provider-by-urn.sql') `
         -Variables @{ urn = $Urn } -FailureMessage "Approval query failed for URN $Urn")
 
     if ($UpdateApproval) {
@@ -76,46 +76,46 @@ function Test-EstablishmentApproval {
         Write-Host $expected
         Write-Host 'Actual:'
         Write-Host $actual
-        throw "Establishment approval test failed for URN $Urn."
+        throw "Provider approval test failed for URN $Urn."
     }
     Write-Host "    Approval test passed for URN $Urn." -ForegroundColor Green
 }
 
 
-function Test-EstablishmentScope {
+function Test-ProviderScope {
     <#
     .SYNOPSIS
-    Checks that the database holds exactly the expected establishments.
+    Checks that the database holds exactly the expected providers.
     #>
     param(
         [Parameter(Mandatory)]$Target,
         [Parameter(Mandatory)][int[]]$ExpectedUrn
     )
 
-    Write-Step 'Test: establishment scope'
-    $loaded = Invoke-Psql -Target $Target -Output 'Scalar' -FailureMessage 'Establishment scope query failed' `
-        -Command 'SELECT string_agg(urn::text, '','' ORDER BY urn) FROM establishment.establishment;'
+    Write-Step 'Test: education provider scope'
+    $loaded = Invoke-Psql -Target $Target -Output 'Scalar' -FailureMessage 'Provider scope query failed' `
+        -Command 'SELECT string_agg(urn::text, '','' ORDER BY urn) FROM education_provider.provider;'
     $loadedUrns = @()
     if ($loaded) { $loadedUrns = @($loaded -split ',' | ForEach-Object { [int]$_ }) }
     $expectedUrns = @($ExpectedUrn | Sort-Object)
 
     $difference = Compare-Object -ReferenceObject $expectedUrns -DifferenceObject $loadedUrns
     if ($difference) {
-        throw "Expected establishments $($expectedUrns -join ', '), but the database holds $($loadedUrns -join ', ')."
+        throw "Expected education providers $($expectedUrns -join ', '), but the database holds $($loadedUrns -join ', ')."
     }
     Write-Host "    Scope test passed: $($expectedUrns -join ', ')." -ForegroundColor Green
 }
 
-function Test-EstablishmentUrnValidation {
+function Test-ProviderUrnValidation {
     # Exercise selection boundaries and ensure command validation stays aligned.
     Write-Step 'Test: URN validation boundaries'
     $selectionTestPath = [System.IO.Path]::GetTempFileName()
     try {
         foreach ($testUrn in @(1, 20001, 136102, 999999, -1, 0, 1000000)) {
             @{
-                organisationType = 'establishment-fixture-set'
+                organisationType = 'provider-fixture-set'
                 urns = @($testUrn)
-                establishmentPartyRoleResponsibilities = @()
+                providerPartyRoleResponsibilities = @()
             } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $selectionTestPath -Encoding utf8
             $accepted = $false
             try {
@@ -130,7 +130,7 @@ function Test-EstablishmentUrnValidation {
         }
         foreach ($testUrn in @(-1,0,1000000)) {
             $rejected=$false
-            try { Import-DevelopmentEstablishmentSeed -Source @{} -Target @{} -WorkingDirectory ([IO.Path]::GetTempPath()) -Urn $testUrn }
+            try { Import-DevelopmentProviderSeed -Source @{} -Target @{} -WorkingDirectory ([IO.Path]::GetTempPath()) -Urn $testUrn }
             catch {
                 if ($_.Exception.Message -notlike '*outside the valid range*') {throw}
                 $rejected=$true
@@ -145,17 +145,17 @@ function Test-EstablishmentUrnValidation {
 
 
 
-function Invoke-EstablishmentToolingTests {
+function Invoke-ProviderToolingTests {
     <#
     .SYNOPSIS
     Runs tooling regression checks without connecting to either database.
     #>
-    Test-EstablishmentBuildInputPreflight
-    Test-EstablishmentUrnValidation
-    Write-Host 'All establishment tooling tests passed.' -ForegroundColor Green
+    Test-ProviderBuildInputPreflight
+    Test-ProviderUrnValidation
+    Write-Host 'All education provider tooling tests passed.' -ForegroundColor Green
 }
 
-function Invoke-EstablishmentTests {
+function Invoke-ProviderTests {
     <#
     .SYNOPSIS
     Validates the loaded database: core validation, one approval snapshot per
@@ -167,10 +167,10 @@ function Invoke-EstablishmentTests {
         [int[]]$ApprovalUrn = $Selection.Urns
     )
 
-    Test-EstablishmentCoreValidation -Target $Target
+    Test-ProviderCoreValidation -Target $Target
     foreach ($urn in $ApprovalUrn) {
-        Test-EstablishmentApproval -Target $Target -Urn $urn
+        Test-ProviderApproval -Target $Target -Urn $urn
     }
-    Test-EstablishmentScope -Target $Target -ExpectedUrn $Selection.Urns
-    Write-Host 'All establishment tests passed.' -ForegroundColor Green
+    Test-ProviderScope -Target $Target -ExpectedUrn $Selection.Urns
+    Write-Host 'All education provider tests passed.' -ForegroundColor Green
 }

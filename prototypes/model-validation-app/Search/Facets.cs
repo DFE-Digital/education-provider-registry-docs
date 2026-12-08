@@ -5,7 +5,7 @@ public enum FacetStyle { Checkbox, Autocomplete, TypeGroups }
 
 /// <summary>
 /// A filter over one value of a record, expressed as SQL against the model.
-/// <see cref="ProviderSql"/> reads the value for an establishment row and
+/// <see cref="ProviderSql"/> reads the value for an education provider row and
 /// <see cref="GroupSql"/> for a group row (see <see cref="SqlSearch"/> for the
 /// aliases). A null expression means the facet doesn't apply to that kind.
 /// Facets that can be blank offer a "Not recorded" option. The new model never
@@ -51,6 +51,17 @@ public static class Facets
     ];
 
     public static readonly IReadOnlyDictionary<string, Facet> ByKey = All.ToDictionary(f => f.Key);
+
+    /// <summary>
+    /// The filters the prototype shows for each record type. All results show every filter,
+    /// providers every filter but group type, and groups only operating status and group type.
+    /// </summary>
+    public static bool ShownFor(Facet facet, string? kind) => kind switch
+    {
+        "group" => facet.Key is "status" or "group_type",
+        "provider" => facet.ProviderSql is not null,
+        _ => true,
+    };
 
     /// <summary>The order the prototype lists provider type groups in.</summary>
     public static readonly IReadOnlyList<string> CategoryOrder =

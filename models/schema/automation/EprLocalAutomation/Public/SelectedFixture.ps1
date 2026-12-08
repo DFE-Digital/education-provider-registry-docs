@@ -1,5 +1,5 @@
 # Capture the successful, possibly lossy BAU projection; never reclassify it.
-function Export-SelectedEstablishmentFixture {
+function Export-SelectedProviderFixture {
     param(
         [Parameter(Mandatory)]$Target,
         [Parameter(Mandatory)][string]$OutputDirectory,
@@ -16,7 +16,7 @@ function Export-SelectedEstablishmentFixture {
     try {
         [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
         $env:PGCLIENTENCODING='UTF8'
-        $sql=Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/export-selected-establishment-fixture.sql') `
+        $sql=Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/export-selected-provider-fixture.sql') `
             -Variables @{urns=($selection.Urns -join ',')} -Output Scalar -FailureMessage 'Selected fixture export failed'
     } finally {
         [Console]::OutputEncoding=$previousEncoding
@@ -27,19 +27,19 @@ function Export-SelectedEstablishmentFixture {
     $manifest=$header.Substring('-- fixture-manifest: '.Length) | ConvertFrom-Json
     if ($manifest.version -ne 1 -or @($selection.Urns | Where-Object {$_ -notin $manifest.urns}).Count) {throw 'Unexpected fixture export scope.'}
     [void](New-Item -ItemType Directory -Path $OutputDirectory -Force)
-    $path=Join-Path $OutputDirectory 'seed-selected-establishment-fixture.sql'
+    $path=Join-Path $OutputDirectory 'seed-selected-provider-fixture.sql'
     # Publish only a complete successful capture, leaving an earlier fixture intact on failure.
     $temporary=$path+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
     try {
         [IO.File]::WriteAllText($temporary,$sql+"`n",[Text.UTF8Encoding]::new($false))
         Move-Item -LiteralPath $temporary -Destination $path -Force
     } finally {if(Test-Path -LiteralPath $temporary){Remove-Item -LiteralPath $temporary}}
-    Write-Host "Exported $($manifest.urns.Count) establishments and their accepted related data to $path"
+    Write-Host "Exported $($manifest.urns.Count) education providers and their accepted related data to $path"
 }
 
-function Get-SelectedEstablishmentFixtureManifest {
+function Get-SelectedProviderFixtureManifest {
     param([Parameter(Mandatory)][string]$Path)
-    if(-not (Test-Path -LiteralPath $Path)){throw "Selected establishment fixture missing: $Path"}
+    if(-not (Test-Path -LiteralPath $Path)){throw "Selected education provider fixture missing: $Path"}
     $reader=[IO.File]::OpenText($Path)
     try {$header=$reader.ReadLine()} finally {$reader.Dispose()}
     if(-not $header.StartsWith('-- fixture-manifest: ')){throw 'Invalid selected fixture header.'}
@@ -50,14 +50,14 @@ function Get-SelectedEstablishmentFixtureManifest {
     return $manifest
 }
 
-function Import-SelectedEstablishmentFixture {
+function Import-SelectedProviderFixture {
     param([Parameter(Mandatory)]$Target,[Parameter(Mandatory)][string]$Path)
-    $manifest=Get-SelectedEstablishmentFixtureManifest -Path $Path
-    Write-Step "Replaying accepted migration snapshot ($($manifest.urns.Count) establishments)"
+    $manifest=Get-SelectedProviderFixtureManifest -Path $Path
+    Write-Step "Replaying accepted migration snapshot ($($manifest.urns.Count) education providers)"
     $previousClientEncoding=$env:PGCLIENTENCODING
     try {
         $env:PGCLIENTENCODING='UTF8'
         Invoke-Psql -Target $Target -File $Path -FailureMessage 'Selected fixture replay or source-equivalence validation failed'
     } finally {$env:PGCLIENTENCODING=$previousClientEncoding}
-    Test-EstablishmentScope -Target $Target -ExpectedUrn @($manifest.urns)
+    Test-ProviderScope -Target $Target -ExpectedUrn @($manifest.urns)
 }

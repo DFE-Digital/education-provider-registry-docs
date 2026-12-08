@@ -1,11 +1,11 @@
 # Validation SQL
 
-The test suite runs these scripts against the local Establishment
-database, through `Test-EstablishmentCoreValidation`:
+The test suite runs these scripts against the local Education Provider
+database, through `Test-ProviderCoreValidation`:
 
 | Script | Checks |
 | --- | --- |
-| `validate-establishment-fixture.sql` | Core tables are populated and their keys join up. |
+| `validate-provider-fixture.sql` | Core tables are populated and their keys join up. |
 | `validate-null-reference-policy.sql` | No Unknown or Not applicable rows or links remain in the reference tables. |
 | `validate-group-address-constraints.sql` | Group and legal-entity address constraints hold. |
 | `validate-sen.sql` | Current SEN reference values, associations and keys hold. |
@@ -19,5 +19,5 @@ selection from the repository root:
 
 ```powershell
 Import-Module .\models\schema\automation\EprLocalAutomation\EprLocalAutomation.psm1
-Invoke-EstablishmentTests -Target (New-PostgresTarget) -Selection (Get-FixtureSelection)
+Invoke-ProviderTests -Target (New-PostgresTarget) -Selection (Get-FixtureSelection)
 ```

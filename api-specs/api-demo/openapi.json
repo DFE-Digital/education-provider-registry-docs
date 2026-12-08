@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Published Establishment API local demo",
+    "title": "Published Education Provider API local demo",
     "description": "Demo contract including pagination, type lookup and OR-based type filtering. Shared payload schemas come from the published contract. Exact lowercase paths, no trailing slash, GET only and no request bodies. Query names are case-sensitive; unknown collection parameters and any lookup query parameter return 400. Type filtering happens before pagination and is preserved in next links.",
     "version": "1.0.0"
   },
@@ -12,11 +12,11 @@
   ],
   "security": [],
   "paths": {
-    "/v1/establishment-types": {
+    "/v1/education-provider-types": {
       "get": {
-        "operationId": "listEstablishmentTypes",
+        "operationId": "listEducationProviderTypes",
         "description": "Full loaded lookup, ordered by code. Returns only code and name; no filters or pagination. Codes retain leading zeroes.",
-        "summary": "List establishment types",
+        "summary": "List education provider types",
         "responses": {
           "200": {
             "content": {
@@ -24,12 +24,12 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/EstablishmentType"
+                    "$ref": "#/components/schemas/EducationProviderType"
                   }
                 }
               }
             },
-            "description": "All loaded establishment types in code order; an empty lookup returns [].",
+            "description": "All loaded education provider types in code order; an empty lookup returns [].",
             "headers": {
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -119,19 +119,19 @@
         ]
       }
     },
-    "/v1/establishments": {
+    "/v1/education-providers": {
       "get": {
-        "operationId": "listEstablishments",
+        "operationId": "listEducationProviders",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EstablishmentPage"
+                  "$ref": "#/components/schemas/EducationProviderPage"
                 }
               }
             },
-            "description": "A page of full establishment objects, sorted numerically by URN. Filters apply before pagination. Empty pages return items: [], hasNextPage: false and next: null.",
+            "description": "A page of full education provider objects, sorted numerically by URN. Filters apply before pagination. Empty pages return items: [], hasNextPage: false and next: null.",
             "headers": {
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -201,13 +201,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         },
-        "summary": "List and filter published establishments",
+        "summary": "List and filter published education providers",
         "parameters": [
           {
-            "name": "establishmenttype",
+            "name": "educationprovidertype",
             "in": "query",
             "required": false,
-            "description": "Filter by establishment type code.\nMultiple codes are combined using OR: an establishment matches\nif its type code equals any supplied code.\nThis filter is combined with other filters using AND.\nSupply the parameter once without spaces or empty entries. Duplicate codes have no additional effect. Well-formed unknown codes match nothing; malformed or repeated values return invalid-establishmenttype-filter.",
+            "description": "Filter by education provider type code.\nMultiple codes are combined using OR: an education provider matches\nif its type code equals any supplied code.\nThis filter is combined with other filters using AND.\nSupply the parameter once without spaces or empty entries. Duplicate codes have no additional effect. Well-formed unknown codes match nothing; malformed or repeated values return invalid-educationprovidertype-filter.",
             "style": "form",
             "explode": false,
             "schema": {
@@ -225,7 +225,7 @@
             ]
           },
           {
-            "description": "One lowercase untrimmed value, supplied once. Omit to include Open and Closed published records. Combines with establishmenttype using AND.",
+            "description": "One lowercase untrimmed value, supplied once. Omit to include Open and Closed published records. Combines with educationprovidertype using AND.",
             "name": "status",
             "in": "query",
             "schema": {
@@ -260,7 +260,7 @@
             }
           },
           {
-            "description": "Adds content to each item; not a filter. reorganisations adds linkedEstablishments.reorganisations. Supply once, comma-separated, without whitespace or empty entries. Unsupported values return invalid-include-parameter.",
+            "description": "Adds content to each item; not a filter. reorganisations adds linkedEducationProviders.reorganisations. Supply once, comma-separated, without whitespace or empty entries. Unsupported values return invalid-include-parameter.",
             "name": "include",
             "in": "query",
             "required": false,
@@ -299,19 +299,19 @@
         ]
       }
     },
-    "/v1/establishments/{URN}": {
+    "/v1/education-providers/{URN}": {
       "get": {
-        "operationId": "getEstablishment",
+        "operationId": "getEducationProvider",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Establishment"
+                  "$ref": "#/components/schemas/EducationProvider"
                 }
               }
             },
-            "description": "One published establishment.",
+            "description": "One published education_provider.",
             "headers": {
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -384,7 +384,7 @@
             "$ref": "#/components/responses/NotFound"
           }
         },
-        "summary": "Get one published establishment",
+        "summary": "Get one published education provider",
         "parameters": [
           {
             "name": "URN",
@@ -425,7 +425,7 @@
             }
           }
         },
-        "description": "Invalid query, URN or body. Codes include invalid-establishmenttype-filter, invalid-status-filter, invalid-include-parameter, invalid-pagination, unsupported-query-parameter, invalid-urn and unexpected-request-body.",
+        "description": "Invalid query, URN or body. Codes include invalid-educationprovidertype-filter, invalid-status-filter, invalid-include-parameter, invalid-pagination, unsupported-query-parameter, invalid-urn and unexpected-request-body.",
         "headers": {
           "API-Version": {
             "schema": {
@@ -647,10 +647,10 @@
       }
     },
     "schemas": {
-      "Establishment": {
-        "$ref": "../establishment-api.openapi.json#/definitions/Establishment"
+      "EducationProvider": {
+        "$ref": "../education-provider-api.openapi.json#/definitions/EducationProvider"
       },
-      "EstablishmentType": {
+      "EducationProviderType": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -670,14 +670,14 @@
           }
         }
       },
-      "EstablishmentPage": {
+      "EducationProviderPage": {
         "additionalProperties": false,
         "properties": {
           "hasNextPage": {
             "type": "boolean"
           },
           "next": {
-            "description": "Relative next-page URL with status and establishmenttype filters preserved, or null on the final page.",
+            "description": "Relative next-page URL with status and educationprovidertype filters preserved, or null on the final page.",
             "type": "string",
             "nullable": true
           },
@@ -692,7 +692,7 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/Establishment"
+              "$ref": "#/components/schemas/EducationProvider"
             },
             "type": "array"
           }
@@ -707,10 +707,10 @@
         ]
       },
       "Problem": {
-        "$ref": "../establishment-api.openapi.json#/definitions/Problem"
+        "$ref": "../education-provider-api.openapi.json#/definitions/Problem"
       },
       "ValidationProblem": {
-        "$ref": "../establishment-api.openapi.json#/definitions/ValidationProblem"
+        "$ref": "../education-provider-api.openapi.json#/definitions/ValidationProblem"
       }
     },
     "headers": {

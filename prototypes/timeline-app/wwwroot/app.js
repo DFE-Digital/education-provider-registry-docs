@@ -229,7 +229,7 @@ function render() {
     showMessage('Establishment not found', 'No establishment was found for URN ' + data.urn + '. Check the number and try again.');
     return;
   }
-  const entered = data.establishment;
+  const entered = data.provider;
   const associations = data.associations || [];
   const direct = data.items.filter((i) => i.direct).length;
   const linked = data.items.length - direct;

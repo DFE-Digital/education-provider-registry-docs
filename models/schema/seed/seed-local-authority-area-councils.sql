@@ -5227,12 +5227,12 @@ BEGIN
 
     IF EXISTS (
         SELECT 1 FROM council_mapping_document d, LATERAL jsonb_array_elements(d.document->'areas') a
-        LEFT JOIN establishment.local_authority_area t ON t.code=(a->>'areaCode')::integer
+        LEFT JOIN education_provider.local_authority_area t ON t.code=(a->>'areaCode')::integer
         WHERE t.code IS NULL OR t.name IS DISTINCT FROM a->>'areaName'
            OR a->>'reviewStatus' NOT IN ('evidence_checked','pending')
            OR (a->>'reviewStatus'='pending' AND jsonb_array_length(a->'periods')<>0)
            OR (a->>'reviewStatus'='evidence_checked' AND jsonb_array_length(a->'periods')=0)
-    ) OR (SELECT count(*) FROM establishment.local_authority_area) <>
+    ) OR (SELECT count(*) FROM education_provider.local_authority_area) <>
          (SELECT jsonb_array_length(document->'areas') FROM council_mapping_document) +
          (SELECT count(DISTINCT l.entity_id) FROM migration.council_reorganisation_lineage l
           JOIN migration.council_reorganisation e USING(event_id)
@@ -5243,20 +5243,20 @@ BEGIN
     THEN RAISE EXCEPTION 'Council mapping area scope or labels changed; source review required'; END IF;
 
     IF EXISTS (
-        SELECT 1 FROM council_seed_entities c JOIN establishment.legal_entity t
+        SELECT 1 FROM council_seed_entities c JOIN education_provider.legal_entity t
         ON t.legal_entity_id=c."legalEntityId"
         WHERE t.name IS DISTINCT FROM c.name OR t.legal_entity_type_id IS DISTINCT FROM 9
            OR t.incorporation_date IS DISTINCT FROM c."incorporationDate"
            OR t.dissolution_date IS DISTINCT FROM c."dissolutionDate"
     ) OR EXISTS (
-        SELECT 1 FROM council_seed_entities c JOIN establishment.legal_entity t
+        SELECT 1 FROM council_seed_entities c JOIN education_provider.legal_entity t
         ON lower(btrim(t.name))=lower(btrim(c.name)) AND t.legal_entity_id<>c."legalEntityId"
     ) THEN RAISE EXCEPTION 'Council identity collision or changed decision; review required'; END IF;
 
     IF EXISTS (
-        SELECT 1 FROM council_seed_periods p JOIN establishment.local_authority_area_council_period t
+        SELECT 1 FROM council_seed_periods p JOIN education_provider.local_authority_area_council_period t
         ON t.local_authority_area_council_period_id=p."periodId"
-        JOIN establishment.local_authority_area a USING(local_authority_area_id)
+        JOIN education_provider.local_authority_area a USING(local_authority_area_id)
         WHERE (a.code IS DISTINCT FROM p.area_code OR t.legal_entity_id IS DISTINCT FROM p."councilId"
            OR t.start_date IS DISTINCT FROM p."startDate" OR t.end_date IS DISTINCT FROM p."endDate"
            OR t.is_current IS DISTINCT FROM p."isCurrent") AND NOT EXISTS(
@@ -5271,13 +5271,13 @@ BEGIN
     ) THEN RAISE EXCEPTION 'Council period changed; review required'; END IF;
 END $$;
 
-INSERT INTO establishment.legal_entity(legal_entity_id,name,legal_entity_type_id,incorporation_date,dissolution_date)
+INSERT INTO education_provider.legal_entity(legal_entity_id,name,legal_entity_type_id,incorporation_date,dissolution_date)
 SELECT "legalEntityId",name,9,"incorporationDate","dissolutionDate" FROM council_seed_entities
 ON CONFLICT (legal_entity_id) DO NOTHING;
 
-INSERT INTO establishment.local_authority_area_council_period
+INSERT INTO education_provider.local_authority_area_council_period
     (local_authority_area_council_period_id,local_authority_area_id,legal_entity_id,start_date,end_date,is_current)
 SELECT p."periodId",a.local_authority_area_id,p."councilId",p."startDate",p."endDate",p."isCurrent"
-FROM council_seed_periods p JOIN establishment.local_authority_area a ON a.code=p.area_code
+FROM council_seed_periods p JOIN education_provider.local_authority_area a ON a.code=p.area_code
 ON CONFLICT (local_authority_area_council_period_id) DO NOTHING;
 COMMIT;

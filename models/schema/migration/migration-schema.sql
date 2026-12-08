@@ -18,8 +18,8 @@ CREATE TABLE migration.migration_run (
     notes text
 );
 
-CREATE TABLE migration.establishment_load_error (
-    establishment_load_error_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+CREATE TABLE migration.provider_load_error (
+    provider_load_error_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     migration_run_id uuid NOT NULL REFERENCES migration.migration_run(migration_run_id),
     urn integer NOT NULL,
     sqlstate character(5) NOT NULL,
@@ -64,9 +64,9 @@ CREATE TABLE migration.source_record (
     UNIQUE (source_snapshot_id, source_table, source_key)
 );
 
-CREATE TABLE migration.establishment_party_role_evidence (
+CREATE TABLE migration.provider_party_role_evidence (
     evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    establishment_party_role_id uuid NOT NULL REFERENCES establishment.establishment_party_role (establishment_party_role_id),
+    provider_party_role_id uuid NOT NULL REFERENCES education_provider.provider_party_role (provider_party_role_id),
     source_record_id uuid REFERENCES migration.source_record (source_record_id),
     first_observed_date date,
     end_date_basis text CHECK (end_date_basis IS NULL OR end_date_basis IN ('evidenced', 'inferred')),
@@ -75,9 +75,9 @@ CREATE TABLE migration.establishment_party_role_evidence (
     notes text
 );
 
-CREATE TABLE migration.establishment_responsibility_evidence (
+CREATE TABLE migration.provider_responsibility_evidence (
     evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    establishment_responsibility_id uuid NOT NULL REFERENCES establishment.establishment_responsibility (establishment_responsibility_id),
+    provider_responsibility_id uuid NOT NULL REFERENCES education_provider.provider_responsibility (provider_responsibility_id),
     source_record_id uuid REFERENCES migration.source_record (source_record_id),
     first_observed_date date,
     end_date_basis text CHECK (end_date_basis IS NULL OR end_date_basis IN ('evidenced', 'inferred')),
@@ -91,7 +91,7 @@ CREATE TABLE migration.establishment_responsibility_evidence (
 CREATE TABLE migration.academy_trust_classification_evidence (
     evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     academy_trust_classification_id uuid NOT NULL
-        REFERENCES establishment.academy_trust_classification (academy_trust_classification_id),
+        REFERENCES education_provider.academy_trust_classification (academy_trust_classification_id),
     source_record_id uuid REFERENCES migration.source_record (source_record_id),
     assertion_rule text NOT NULL,
     review_status text NOT NULL DEFAULT 'accepted',
@@ -101,7 +101,7 @@ CREATE TABLE migration.academy_trust_classification_evidence (
 
 CREATE TABLE migration.organisation_group_member_evidence (
     evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    organisation_group_member_id uuid NOT NULL REFERENCES establishment.organisation_group_member (organisation_group_member_id),
+    organisation_group_member_id uuid NOT NULL REFERENCES education_provider.organisation_group_member (organisation_group_member_id),
     source_record_id uuid REFERENCES migration.source_record (source_record_id),
     first_observed_date date,
     left_date_basis text CHECK (left_date_basis IS NULL OR left_date_basis IN ('evidenced', 'inferred')),
@@ -124,9 +124,9 @@ CREATE TABLE migration.identity_resolution (
 );
 
 CREATE INDEX ix_party_role_evidence_role
-    ON migration.establishment_party_role_evidence (establishment_party_role_id);
+    ON migration.provider_party_role_evidence (provider_party_role_id);
 CREATE INDEX ix_responsibility_evidence_responsibility
-    ON migration.establishment_responsibility_evidence (establishment_responsibility_id);
+    ON migration.provider_responsibility_evidence (provider_responsibility_id);
 CREATE INDEX ix_classification_evidence_classification
     ON migration.academy_trust_classification_evidence (academy_trust_classification_id);
 CREATE INDEX ix_group_member_evidence_member

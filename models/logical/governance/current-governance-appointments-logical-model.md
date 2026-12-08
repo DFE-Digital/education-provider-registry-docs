@@ -21,7 +21,7 @@ and for what term?
 This slice includes:
 
 - A natural person or organisation acting as a governance participant.
-- A governance body and the establishment, federation or academy trust it governs.
+- A governance body and the education provider, federation or academy trust it governs.
 - A governance appointment held either at a governance body or directly at an academy trust legal entity.
 - Role type, appointment basis and an optional appointing body.
 - A term of office.
@@ -108,7 +108,7 @@ erDiagram
 - A governance participant is exactly one of a person or organisation. An organisation is needed because a corporate body can be an academy trust member.
 - A governance appointment has exactly one participant.
 - A governance appointment applies in exactly one place: either at one governance body or directly at one academy trust legal entity. It cannot be both and cannot be neither.
-- A governance body can govern one or more establishments, federations or academy trusts. A governed organisation can have more than one governance body where its real-world arrangements require it.
+- A governance body can govern one or more education providers, federations or academy trusts. A governed organisation can have more than one governance body where its real-world arrangements require it.
 - A direct appointment at an academy trust legal entity is not evidence of membership of the trust board. This supports, for example, academy trust members and appointments such as Accounting Officer or Chief Financial Officer.
 - An appointment has one governance role type and one appointment basis. These must remain separate from each other and from its appointing body.
 - An appointing body is optional. It is normally relevant to statutory or otherwise formally appointed roles, not every operational appointment.
@@ -148,7 +148,7 @@ Illustrative example: A.M. is a fictional person who serves as an academy truste
 Business-friendly pattern:
 
 ```text
-What governance body is responsible for governing this establishment,
+What governance body is responsible for governing this provider,
 federation or academy trust?
 ```
 
@@ -168,17 +168,17 @@ Illustrative example: Riverside Learning Trust is governed by a trust board call
 
 ## Governance Body Scope
 
-`GovernanceBodyScope` records what a governance body governs. It separates the body from the establishment, federation or academy trust in its scope.
+`GovernanceBodyScope` records what a governance body governs. It separates the body from the education provider, federation or academy trust in its scope.
 
 Business-friendly pattern:
 
 ```text
-Which establishment, federation or academy trust does this governance body govern?
+Which provider, federation or academy trust does this governance body govern?
 ```
 
 Modelling decisions:
 
-- `governed_organisation_id` references an establishment, federation or academy trust in the organisation model.
+- `governed_organisation_id` references an education provider, federation or academy trust in the organisation model.
 - The relationship does not turn the governance body into the governed organisation, and does not turn an academy trust into its trust board.
 
 Illustrative example: the Riverside Learning Trust Board governs the Riverside Learning Trust academy trust.
@@ -187,7 +187,7 @@ Illustrative example: the Riverside Learning Trust Board governs the Riverside L
 |---|---|---|
 | `governance_body_scope_id` | Stable identifier for the governance-body scope relationship. | `scope-riverside-board-to-trust` |
 | `governance_body_id` | The governance body. | `governance-body-riverside-trust-board` |
-| `governed_organisation_id` | The establishment, federation or academy trust governed by that body. | `academy-trust-riverside-learning-trust` |
+| `governed_organisation_id` | The education provider, federation or academy trust governed by that body. | `academy-trust-riverside-learning-trust` |
 
 ## Governance Appointment
 

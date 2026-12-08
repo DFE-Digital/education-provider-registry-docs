@@ -158,7 +158,7 @@ CREATE SCHEMA establishment;
 CREATE SCHEMA governance;
 ```
 
-Target table definitions must be maintained as migrations against the [Establishment model](../models/schema/establishment/establishment-schema.sql) and [Governance model](../models/schema/governance/governance-schema.sql). Native logical replication does not create target tables or propagate DDL. The target must contain all published columns with compatible types and usable keys; it must not contain mandatory extra columns that cannot be populated.
+Target table definitions must be maintained as migrations against the [Education Provider model](../models/schema/education-provider/education-provider-schema.sql) and [Governance model](../models/schema/governance/governance-schema.sql). Native logical replication does not create target tables or propagate DDL. The target must contain all published columns with compatible types and usable keys; it must not contain mandatory extra columns that cannot be populated.
 
 Target constraints and triggers must support independent initial table copies. Cross-domain constraints must not assume atomic delivery from separate subscriptions. Source constraints continue validating source writes. Application teams own the additional read indexes and read models.
 

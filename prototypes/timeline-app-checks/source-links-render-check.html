@@ -55,7 +55,7 @@ try {
   if (card(item,{urn:112445,name:'Casterton'}).querySelector('img')) throw new Error('Source text was interpreted as HTML');
   item.sourceLinks[0].label = 'Merged - expansion of school capacity';
   item.date = '2013-09-09';
-  data = {found:true,urn:112445,establishment:{urn:112445,name:'Casterton, Sedbergh Preparatory School'},items:[item],associations:[]};
+  data = {found:true,urn:112445,provider:{urn:112445,name:'Casterton, Sedbergh Preparatory School'},items:[item],associations:[]};
   render();
   if (!document.getElementById('summary').textContent.startsWith('Showing 1 reorganisation')) throw new Error('Relationship cards counted as separate events');
   if (document.getElementById('timeline').querySelectorAll('article').length !== 2) throw new Error('Timeline did not render two cards');
@@ -69,7 +69,7 @@ try {
     pairs:[{kind:'succession',fromUrn:131441,toUrn:133660}],
     sourceLinks:[{fromUrn:131441,toUrn:133660,label:'Expansion',linkDate:'2014-10-21'}]
   };
-  data = {found:true,urn:131441,establishment:{urn:131441,name:'Poplar Grove School'},items:[poplar],associations:[]};
+  data = {found:true,urn:131441,provider:{urn:131441,name:'Poplar Grove School'},items:[poplar],associations:[]};
   render();
   const when = document.querySelector('.when');
   if (!when.textContent.includes('1 Oct 2014') || when.querySelector('small').textContent !== 'School closure date') throw new Error('Timeline closure date basis missing');

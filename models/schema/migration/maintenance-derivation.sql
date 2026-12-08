@@ -1,7 +1,7 @@
 -- Maintenance provenance and derivation. Included by migration-schema.sql.
 CREATE TABLE migration.maintenance_source_observation (
     source_record_id uuid PRIMARY KEY REFERENCES migration.source_record(source_record_id),
-    establishment_id uuid NOT NULL REFERENCES establishment.establishment(establishment_id),
+    provider_id uuid NOT NULL REFERENCES education_provider.provider(provider_id),
     area_code integer,
     source_type_name text,
     source_status_code integer,
@@ -14,18 +14,18 @@ CREATE TABLE migration.maintenance_source_observation (
 
 CREATE TABLE migration.maintenance_derivation (
     maintenance_derivation_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    establishment_id uuid NOT NULL REFERENCES establishment.establishment(establishment_id),
-    council_period_id uuid NOT NULL REFERENCES establishment.local_authority_area_council_period(local_authority_area_council_period_id),
+    provider_id uuid NOT NULL REFERENCES education_provider.provider(provider_id),
+    council_period_id uuid NOT NULL REFERENCES education_provider.local_authority_area_council_period(local_authority_area_council_period_id),
     derivation_version text NOT NULL,
-    establishment_responsibility_id uuid NOT NULL UNIQUE
-        REFERENCES establishment.establishment_responsibility(establishment_responsibility_id),
+    provider_responsibility_id uuid NOT NULL UNIQUE
+        REFERENCES education_provider.provider_responsibility(provider_responsibility_id),
     accepted_inputs jsonb NOT NULL,
-    UNIQUE(establishment_id,council_period_id,derivation_version)
+    UNIQUE(provider_id,council_period_id,derivation_version)
 );
 
 CREATE UNIQUE INDEX maintenance_evidence_source_unique
-ON migration.establishment_responsibility_evidence
-    (establishment_responsibility_id,source_record_id,inference_rule)
+ON migration.provider_responsibility_evidence
+    (provider_responsibility_id,source_record_id,inference_rule)
 WHERE inference_rule='maintenance-v1';
 
 CREATE FUNCTION migration.derive_maintenance(snapshot_id uuid)
@@ -41,26 +41,26 @@ BEGIN
     FOR o IN SELECT obs.*,sr.source_urn
              FROM migration.maintenance_source_observation obs
              JOIN migration.source_record sr USING(source_record_id)
-             WHERE sr.source_snapshot_id=snapshot_id ORDER BY obs.establishment_id
+             WHERE sr.source_snapshot_id=snapshot_id ORDER BY obs.provider_id
     LOOP
         -- A source assertion and its derived business rows succeed together.
         -- Contradictions are retained for review, without partial derivation.
         BEGIN
             IF migration.retain_reviewed_maintenance(o.source_record_id,observed_on) THEN CONTINUE; END IF;
-            PERFORM 1 FROM establishment.establishment WHERE establishment_id=o.establishment_id FOR UPDATE;
-            SELECT e.establishment_type_id,t.code AS type_code,status.establishment_status_id AS establishment_status_code,l.open_date,l.close_date,
+            PERFORM 1 FROM education_provider.provider WHERE provider_id=o.provider_id FOR UPDATE;
+            SELECT e.provider_type_id,t.code AS type_code,status.provider_status_id AS provider_status_code,l.open_date,l.close_date,
                    a.local_authority_area_id,a.code,j.name AS jurisdiction,t.name AS type_name
-            INTO STRICT school FROM establishment.establishment e
-            JOIN establishment.establishment_lifecycle l USING(establishment_id)
-    JOIN establishment.establishment_status status USING(establishment_status_id)
-            JOIN establishment.establishment_geography g USING(establishment_id)
-            JOIN establishment.local_authority_area a USING(local_authority_area_id)
-            JOIN establishment.local_authority_jurisdiction j USING(local_authority_jurisdiction_id)
-            JOIN establishment.establishment_type t USING(establishment_type_id)
-            WHERE e.establishment_id=o.establishment_id;
+            INTO STRICT school FROM education_provider.provider e
+            JOIN education_provider.provider_lifecycle l USING(provider_id)
+    JOIN education_provider.provider_status status USING(provider_status_id)
+            JOIN education_provider.provider_geography g USING(provider_id)
+            JOIN education_provider.local_authority_area a USING(local_authority_area_id)
+            JOIN education_provider.local_authority_jurisdiction j USING(local_authority_jurisdiction_id)
+            JOIN education_provider.provider_type t USING(provider_type_id)
+            WHERE e.provider_id=o.provider_id;
             eligible:=school.type_code IN ('01','02','03','05','07','12','14','15');
             IF school.code IS DISTINCT FROM o.area_code
-               OR school.establishment_status_code IS DISTINCT FROM o.source_status_code
+               OR school.provider_status_code IS DISTINCT FROM o.source_status_code
                OR school.open_date IS DISTINCT FROM o.open_date
                OR school.close_date IS DISTINCT FROM o.close_date
                OR eligible IS DISTINCT FROM (o.source_type_name IN (
@@ -68,7 +68,7 @@ BEGIN
                    'Voluntary aided school','Voluntary controlled school','Foundation school',
                    'Pupil referral unit','Maintained nursery school'))
                OR (eligible AND school.type_name IS DISTINCT FROM o.source_type_name) THEN
-                RAISE EXCEPTION 'Source inputs disagree with the loaded establishment; reconcile before deriving maintenance';
+                RAISE EXCEPTION 'Source inputs disagree with the loaded education provider; reconcile before deriving maintenance';
             END IF;
             IF school.jurisdiction='Welsh' THEN
                 UPDATE migration.maintenance_source_observation SET processing_status='welsh_excluded',
@@ -78,8 +78,8 @@ BEGIN
                 CONTINUE;
             END IF;
             IF school.jurisdiction<>'English' OR NOT eligible OR o.source_status_code=4 THEN
-                IF EXISTS (SELECT 1 FROM establishment.establishment_responsibility
-                           WHERE establishment_id=o.establishment_id AND responsibility_type_id=5 AND is_current) THEN
+                IF EXISTS (SELECT 1 FROM education_provider.provider_responsibility
+                           WHERE provider_id=o.provider_id AND responsibility_type_id=5 AND is_current) THEN
                     RAISE EXCEPTION 'Current maintenance conflicts with the source type or status; reviewed transition required';
                 END IF;
                 UPDATE migration.maintenance_source_observation SET processing_status='ineligible',
@@ -97,8 +97,8 @@ BEGIN
             END IF;
             matched:=0; current_matched:=0;
             FOR p IN SELECT cp.*,c.incorporation_date,c.dissolution_date
-                     FROM establishment.local_authority_area_council_period cp
-                     JOIN establishment.legal_entity c USING(legal_entity_id)
+                     FROM education_provider.local_authority_area_council_period cp
+                     JOIN education_provider.legal_entity c USING(legal_entity_id)
                      WHERE cp.local_authority_area_id=school.local_authority_area_id
                      ORDER BY cp.start_date NULLS FIRST,cp.local_authority_area_council_period_id
             LOOP
@@ -129,8 +129,8 @@ BEGIN
                     'rule','maintenance-v1');
                 SELECT d.*,r.legal_entity_id,r.start_date,r.end_date,r.end_date_basis,r.is_current
                 INTO existing FROM migration.maintenance_derivation d
-                JOIN establishment.establishment_responsibility r USING(establishment_responsibility_id)
-                WHERE d.establishment_id=o.establishment_id
+                JOIN education_provider.provider_responsibility r USING(provider_responsibility_id)
+                WHERE d.provider_id=o.provider_id
                   AND d.council_period_id=p.local_authority_area_council_period_id AND d.derivation_version='maintenance-v1';
                 IF FOUND THEN
                     IF existing.legal_entity_id IS DISTINCT FROM p.legal_entity_id
@@ -138,30 +138,30 @@ BEGIN
                        OR existing.end_date_basis IS DISTINCT FROM basis OR existing.is_current IS DISTINCT FROM current_flag THEN
                         RAISE EXCEPTION 'Existing maintenance boundary or holder differs; explicit reviewed update required';
                     END IF;
-                    responsibility_id:=existing.establishment_responsibility_id;
-                    UPDATE establishment.establishment_responsibility
+                    responsibility_id:=existing.provider_responsibility_id;
+                    UPDATE education_provider.provider_responsibility
                     SET first_observed_date=least(first_observed_date,observed_on)
-                    WHERE establishment_responsibility_id=responsibility_id;
+                    WHERE provider_responsibility_id=responsibility_id;
                 ELSE
                     responsibility_id:=gen_random_uuid();
-                    INSERT INTO establishment.establishment_responsibility(
-                        establishment_responsibility_id,establishment_id,legal_entity_id,responsibility_type_id,
+                    INSERT INTO education_provider.provider_responsibility(
+                        provider_responsibility_id,provider_id,legal_entity_id,responsibility_type_id,
                         start_date,end_date,is_current,end_date_basis,first_observed_date)
-                    VALUES(responsibility_id,o.establishment_id,p.legal_entity_id,5,
+                    VALUES(responsibility_id,o.provider_id,p.legal_entity_id,5,
                            start_on,end_on,current_flag,basis,observed_on);
-                    INSERT INTO migration.maintenance_derivation(establishment_id,council_period_id,
-                        derivation_version,establishment_responsibility_id,accepted_inputs)
-                    VALUES(o.establishment_id,p.local_authority_area_council_period_id,'maintenance-v1',responsibility_id,inputs);
+                    INSERT INTO migration.maintenance_derivation(provider_id,council_period_id,
+                        derivation_version,provider_responsibility_id,accepted_inputs)
+                    VALUES(o.provider_id,p.local_authority_area_council_period_id,'maintenance-v1',responsibility_id,inputs);
                 END IF;
-                INSERT INTO migration.establishment_responsibility_evidence(
-                    establishment_responsibility_id,source_record_id,first_observed_date,end_date_basis,inference_rule,notes)
+                INSERT INTO migration.provider_responsibility_evidence(
+                    provider_responsibility_id,source_record_id,first_observed_date,end_date_basis,inference_rule,notes)
                 VALUES(responsibility_id,o.source_record_id,observed_on,basis,'maintenance-v1',inputs::text)
                 ON CONFLICT DO NOTHING;
                 matched:=matched+1;
                 IF current_flag THEN current_matched:=current_matched+1; END IF;
             END LOOP;
-            SELECT count(*) INTO current_count FROM establishment.establishment_responsibility
-            WHERE establishment_id=o.establishment_id AND responsibility_type_id=5 AND is_current;
+            SELECT count(*) INTO current_count FROM education_provider.provider_responsibility
+            WHERE provider_id=o.provider_id AND responsibility_type_id=5 AND is_current;
             IF o.source_status_code IN (1,3) AND (current_count<>1 OR current_matched<>1) THEN
                 RAISE EXCEPTION 'Open eligible school has no resolved current council';
             END IF;

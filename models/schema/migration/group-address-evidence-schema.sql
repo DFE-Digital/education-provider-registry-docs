@@ -4,8 +4,8 @@
 CREATE TABLE IF NOT EXISTS migration.group_address_evidence (
     group_address_evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     source_record_id uuid NOT NULL UNIQUE REFERENCES migration.source_record(source_record_id),
-    legal_entity_id uuid NOT NULL REFERENCES establishment.legal_entity(legal_entity_id),
-    legal_entity_address_id uuid REFERENCES establishment.legal_entity_address(legal_entity_address_id),
+    legal_entity_id uuid NOT NULL REFERENCES education_provider.legal_entity(legal_entity_id),
+    legal_entity_address_id uuid REFERENCES education_provider.legal_entity_address(legal_entity_address_id),
     source_address_block text NOT NULL CHECK(source_address_block IN ('primary','contact','registered_office')),
     raw_source_values jsonb NOT NULL,
     mapping_decision text NOT NULL,
@@ -16,8 +16,8 @@ CREATE TABLE IF NOT EXISTS migration.group_address_evidence (
 CREATE TABLE IF NOT EXISTS migration.organisation_group_address_evidence (
     organisation_group_address_evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     source_record_id uuid NOT NULL UNIQUE REFERENCES migration.source_record(source_record_id),
-    organisation_group_id uuid NOT NULL REFERENCES establishment.organisation_group(organisation_group_id),
-    organisation_group_address_id uuid REFERENCES establishment.organisation_group_address(organisation_group_address_id),
+    organisation_group_id uuid NOT NULL REFERENCES education_provider.organisation_group(organisation_group_id),
+    organisation_group_address_id uuid REFERENCES education_provider.organisation_group_address(organisation_group_address_id),
     source_address_block text NOT NULL CHECK(source_address_block IN ('primary','contact')),
     raw_source_values jsonb NOT NULL,
     mapping_decision text NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS migration.organisation_group_address_evidence (
 CREATE TABLE IF NOT EXISTS migration.person_address_evidence (
     person_address_evidence_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     source_record_id uuid NOT NULL UNIQUE REFERENCES migration.source_record(source_record_id),
-    person_id uuid NOT NULL REFERENCES establishment.person(person_id),
+    person_id uuid NOT NULL REFERENCES education_provider.person(person_id),
     source_address_block text NOT NULL CHECK(source_address_block IN ('primary','contact')),
     raw_source_values jsonb NOT NULL,
     mapping_decision text NOT NULL CHECK(mapping_decision='blank-source-block'),

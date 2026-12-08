@@ -11,7 +11,7 @@ BEGIN
     FOR ref IN
         SELECT c.oid, c.relname
         FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE n.nspname='establishment' AND c.relkind='r'
+        WHERE n.nspname='education_provider' AND c.relkind='r'
           AND c.relname IN (
               'sen','education_phase','gender_of_entry_type','admissions_policy',
               'boarding_provision','nursery_provision','sixth_form_provision',
@@ -31,12 +31,12 @@ BEGIN
             WHERE con.contype='f' AND con.confrelid=ref.oid
         LOOP
             EXECUTE format(
-                'SELECT count(*) FROM %s e JOIN establishment.%I r ON e.%I=r.%I WHERE r.name ~* $1',
+                'SELECT count(*) FROM %s e JOIN education_provider.%I r ON e.%I=r.%I WHERE r.name ~* $1',
                 link.owner_table,ref.relname,link.owner_column,link.reference_column)
                 INTO invalid_count USING absence_pattern;
             total_links := total_links + invalid_count;
         END LOOP;
-        EXECUTE format('SELECT count(*) FROM establishment.%I WHERE name ~* $1',ref.relname)
+        EXECUTE format('SELECT count(*) FROM education_provider.%I WHERE name ~* $1',ref.relname)
             INTO invalid_count USING absence_pattern;
         IF invalid_count > 0 OR total_links > 0 THEN
             RAISE EXCEPTION '%: % placeholder rows, % placeholder links',

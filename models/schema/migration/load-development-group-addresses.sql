@@ -18,9 +18,9 @@ CREATE TEMP TABLE development_group_address_source (
 DELETE FROM development_group_address_source staged
 WHERE NOT EXISTS (
     SELECT 1
-    FROM establishment.group_identifier identifier
-    JOIN establishment.group_identifier_type identifier_type USING (group_identifier_type_id)
-    JOIN establishment.group_identifier_issuer issuer USING (group_identifier_issuer_id)
+    FROM education_provider.group_identifier identifier
+    JOIN education_provider.group_identifier_type identifier_type USING (group_identifier_type_id)
+    JOIN education_provider.group_identifier_issuer issuer USING (group_identifier_issuer_id)
     WHERE identifier_type.name = 'Group UID'
       AND issuer.name = 'GIAS'
       AND identifier.value = staged.group_uid
@@ -45,7 +45,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM migration.migration_run
         WHERE migration_run_id = run_id
-          AND run_type = 'development-establishment-seed'
+          AND run_type = 'development-provider-seed'
           AND source_system = 'GIAS BAU'
           AND status = 'running'
     ) THEN
@@ -77,16 +77,16 @@ BEGIN
             END IF;
 
             SELECT address_purpose_id INTO STRICT purpose_id
-            FROM establishment.address_purpose
+            FROM education_provider.address_purpose
             WHERE code = src.address_purpose_code;
 
             SELECT role.legal_entity_id, identifier.organisation_group_id
             INTO entity_id, group_owner_id
-            FROM establishment.group_identifier identifier
-            JOIN establishment.group_identifier_type identifier_type USING (group_identifier_type_id)
-            JOIN establishment.group_identifier_issuer issuer USING (group_identifier_issuer_id)
-            LEFT JOIN establishment.establishment_party_role role
-              ON role.establishment_party_role_id = identifier.establishment_party_role_id
+            FROM education_provider.group_identifier identifier
+            JOIN education_provider.group_identifier_type identifier_type USING (group_identifier_type_id)
+            JOIN education_provider.group_identifier_issuer issuer USING (group_identifier_issuer_id)
+            LEFT JOIN education_provider.provider_party_role role
+              ON role.provider_party_role_id = identifier.provider_party_role_id
             WHERE identifier_type.name = 'Group UID'
               AND issuer.name = 'GIAS'
               AND identifier.is_current
@@ -102,8 +102,8 @@ BEGIN
                        address.address_line_1, address.address_line_2, address.address_line_3,
                        address.town, address.county, address.postcode
                 INTO existing
-                FROM establishment.legal_entity_address link
-                JOIN establishment.address address USING (address_id)
+                FROM education_provider.legal_entity_address link
+                JOIN education_provider.address address USING (address_id)
                 WHERE link.legal_entity_id = entity_id
                   AND link.address_purpose_id = purpose_id
                   AND link.is_current;
@@ -120,13 +120,13 @@ BEGIN
                     address_id := existing.address_id;
                     address_use_id := existing.use_id;
                 ELSE
-                    INSERT INTO establishment.address AS inserted_address (
+                    INSERT INTO education_provider.address AS inserted_address (
                         address_line_1, address_line_2, address_line_3, town, county, postcode
                     ) VALUES (
                         src.address_line_1, src.address_line_2, src.address_line_3,
                         src.address_town, src.address_county, src.address_postcode
                     ) RETURNING inserted_address.address_id INTO address_id;
-                    INSERT INTO establishment.legal_entity_address (
+                    INSERT INTO education_provider.legal_entity_address (
                         legal_entity_id, address_id, address_purpose_id, is_current
                     ) VALUES (entity_id, address_id, purpose_id, true)
                     RETURNING legal_entity_address_id INTO address_use_id;
@@ -136,8 +136,8 @@ BEGIN
                        address.address_line_1, address.address_line_2, address.address_line_3,
                        address.town, address.county, address.postcode
                 INTO existing
-                FROM establishment.organisation_group_address link
-                JOIN establishment.address address USING (address_id)
+                FROM education_provider.organisation_group_address link
+                JOIN education_provider.address address USING (address_id)
                 WHERE link.organisation_group_id = group_owner_id
                   AND link.address_purpose_id = purpose_id
                   AND link.is_current;
@@ -154,13 +154,13 @@ BEGIN
                     address_id := existing.address_id;
                     address_use_id := existing.use_id;
                 ELSE
-                    INSERT INTO establishment.address AS inserted_address (
+                    INSERT INTO education_provider.address AS inserted_address (
                         address_line_1, address_line_2, address_line_3, town, county, postcode
                     ) VALUES (
                         src.address_line_1, src.address_line_2, src.address_line_3,
                         src.address_town, src.address_county, src.address_postcode
                     ) RETURNING inserted_address.address_id INTO address_id;
-                    INSERT INTO establishment.organisation_group_address (
+                    INSERT INTO education_provider.organisation_group_address (
                         organisation_group_id, address_id, address_purpose_id, is_current
                     ) VALUES (group_owner_id, address_id, purpose_id, true)
                     RETURNING organisation_group_address_id INTO address_use_id;

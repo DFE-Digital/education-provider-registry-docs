@@ -8,7 +8,7 @@ public static class OpenApiDocument
     public static JsonObject Load(string directory)
     {
         var document = JsonNode.Parse(File.ReadAllText(Path.Combine(directory, "openapi.json")))!.AsObject();
-        var published = JsonNode.Parse(File.ReadAllText(Path.Combine(directory, "establishment-api.openapi.json")))!;
+        var published = JsonNode.Parse(File.ReadAllText(Path.Combine(directory, "education-provider-api.openapi.json")))!;
         var schemas = document["components"]!["schemas"]!.AsObject();
         foreach (var (name, schema) in published["definitions"]!.AsObject())
         {

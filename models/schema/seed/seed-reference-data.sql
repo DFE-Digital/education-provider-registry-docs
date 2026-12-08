@@ -20,29 +20,29 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Data for Name: academy_route; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: academy_route; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.academy_route (academy_route_id, name) VALUES
+INSERT INTO education_provider.academy_route (academy_route_id, name) VALUES
 	(1, 'Converter'),
 	(2, 'Sponsor led');
 
 
 --
--- Data for Name: address_purpose; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: address_purpose; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.address_purpose (address_purpose_id, code, name) VALUES
+INSERT INTO education_provider.address_purpose (address_purpose_id, code, name) VALUES
 	(1, 'registered', 'Registered office'),
 	(2, 'contact', 'Contact'),
 	(3, 'administrative', 'Administrative');
 
 
 --
--- Data for Name: administrative_ward; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: administrative_ward; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('023fc9a8-9281-4f65-b2f8-7fc7c95e2f6e', '00AAFA', 'Aldersgate'),
 	('8d44fcb1-fa95-4f57-9fe8-8092968149b7', '00AAFB', 'Aldgate'),
 	('577a8480-2f6a-4af3-9f89-42fda05f7073', '00AAFC', 'Bassishaw'),
@@ -1043,7 +1043,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('761bdd21-c4a5-495e-ac83-26d400344317', '00CEFZ', 'Armthorpe'),
 	('5131497c-f801-44cd-a94d-bf42616edf7d', '00CEGA', 'Askern Spa'),
 	('6258925e-eedb-4c03-a13a-25df67c84c1b', '00CEGB', 'Balby');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('8a36bec6-a225-440a-8e44-bd20b34791d9', '00CEGC', 'Bentley'),
 	('b8d28c95-0091-4923-9449-069e36050f20', '00CEGD', 'Bessacarr and Cantley'),
 	('b42a0575-90dc-4cf2-a885-8459afb4f514', '00CEGE', 'Central'),
@@ -2044,7 +2044,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('d7e33202-4e81-4a4c-a2f4-0e216d37a79f', '00FPNE', 'Oakham South East'),
 	('b08005e4-fe97-4479-a903-8075e3f59c63', '00FPNF', 'Oakham South West'),
 	('0e2bd191-1d35-424f-9b0f-d9e846cfd996', '00FPNG', 'Ryhall and Casterton');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('9fa643f1-322a-4be7-92ba-98975cbad3e8', '00FPNH', 'Uppingham'),
 	('b339efa3-5bfc-472c-8302-8cf857995b55', '00FPNJ', 'Whissendine'),
 	('2c0dabd8-5407-4723-be30-a7965c9916ef', '00FYNE', 'Arboretum'),
@@ -3045,7 +3045,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('ed6712d4-3ecf-4f1d-8530-72bbfbf02317', '00MWPF', 'Binstead'),
 	('dd834cfc-841c-44b9-9a77-66d52ba7e699', '00MWPG', 'Brading and St Helens'),
 	('5cbc2d07-fe3f-426f-b59d-4107d159d1ae', '00MWPH', 'Brighstone and Calbourne');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('f047bbe6-3cb4-49e0-8a53-5246d955653f', '00MWPJ', 'Carisbrooke East'),
 	('ce1491ac-2070-4fbe-9266-b546d89c6c5b', '00MWPK', 'Carisbrooke West'),
 	('bceceaf6-4d11-4178-a6d0-03abe5ac5108', '00MWPL', 'Central Rural'),
@@ -4046,7 +4046,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('8ba510a5-654d-408d-8a31-57bfd92548ab', '00QCMD', 'Monifeith and Sidlaw'),
 	('1162b472-d7ad-4681-8519-4605bdb4bbe8', '00QCME', 'Carnoustie and District'),
 	('039c81a7-9eb3-47de-8f5e-72bef15d372e', '00QCMF', 'Arbroath West and Letham');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('6dd9612f-4c23-4f35-82eb-882b0429522a', '00QCMG', 'Arbroath East and Lunan'),
 	('9e5be4ea-84f3-4546-b73d-25f1360c85d9', '00QCMH', 'Montrose and District'),
 	('d48775a4-d27b-4d21-bda1-2613a5372a6e', '00QDMA', 'South Kintyre'),
@@ -5047,7 +5047,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('ee5bdc12-7d00-4a36-9630-5bd58a02ad93', '16UEGK', 'Distington'),
 	('41bbdec1-5fde-4389-bde5-dbdf5be37ddc', '16UEGL', 'Egremont North'),
 	('79b5d762-db6f-43bd-9113-ab78c58bc6c8', '16UEGM', 'Egremont South');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('d4b7e84f-70dd-4b66-9a7b-37ddaf7d9c32', '16UEGN', 'Ennerdale'),
 	('c29d13db-ce4e-4c38-9008-3c2c43414ea8', '16UEGP', 'Frizington'),
 	('345a6e6c-30e9-4147-bbb2-816da9c49d6c', '16UEGQ', 'Gosforth'),
@@ -6048,7 +6048,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('d0493f76-a9f4-4b6e-90b2-46334d845090', '22UGHA', 'St John''s'),
 	('9b91400a-2313-476c-9ead-ec387a5502f4', '22UGHB', 'Shrub End'),
 	('9566d869-c99f-47ad-a07e-6852e1fa11bb', '22UGHC', 'Stanway');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('9b69bc4f-08a7-4062-8d9e-9ecbb8e96fd9', '22UGHD', 'Tiptree'),
 	('3b39e754-6d2d-4dc3-82b8-35ce0779c9e8', '22UGHE', 'West Bergholt and Eight Ash Green'),
 	('e65c4f9b-658b-4cb9-945e-ee7439cc2e57', '22UGHF', 'West Mersea'),
@@ -7049,7 +7049,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('a67dc619-ccd4-4afa-88fc-c8dcf1e359de', '29UNGR', 'Kingsgate'),
 	('4702ff27-64fe-4cd9-a401-4310ceabfa28', '29UNGS', 'Margate Central'),
 	('8f937eca-15d7-4d98-b3bf-cc0f3100bcd3', '29UNGT', 'Nethercourt');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('b0c5dbff-5cb3-4429-8d5c-30384a4ef49c', '29UNGU', 'Newington'),
 	('0c0922a8-8ed6-402c-a71c-1d05b646403f', '29UNGW', 'Northwood'),
 	('2077c5d3-294a-41f1-8e9d-a45d570bd189', '29UNGX', 'St Peters'),
@@ -8050,7 +8050,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('e5c2f64b-e2c3-4a6c-8a8d-c5d4699dfb7d', '35UCFZ', 'Flodden'),
 	('a10d6f55-6cc4-40f3-a0df-ebf33e0c9003', '35UCGA', 'Ford'),
 	('efbb9559-8de8-4419-a284-fcb09144f96e', '35UCGB', 'Islandshire');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('8d247ad6-0b11-4b8c-9bde-66294aa63560', '35UCGC', 'Lowick'),
 	('ed8a337a-deb6-432e-b5ee-f82ae764ac57', '35UCGD', 'Norhamshire'),
 	('5861225f-0ad6-43ff-acbd-6fa0a02fc987', '35UCGE', 'North Sunderland'),
@@ -9051,7 +9051,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('42cc1000-6a53-4995-b08e-a56240dd3da4', '42UBHA', 'Long Melford'),
 	('37478076-7a4d-4813-bd78-88864bc31e9c', '42UBHB', 'Lower Brett'),
 	('2a86076a-1160-4f61-9394-497a3d613da0', '42UBHC', 'Mid Samford');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('111980a8-da3f-44f0-905c-ff29fa3f9cec', '42UBHD', 'Nayland'),
 	('9811b322-0ca6-483a-9c0d-ccb9d1896320', '42UBHE', 'North Cosford'),
 	('8a6ae3bc-1b22-4575-9240-1f3f970e5a1b', '42UBHF', 'Pinewood'),
@@ -10052,7 +10052,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('debdf9bf-ee91-4423-b11a-36aa8c520ce0', '95H 12', 'Lecumpher'),
 	('aa9a14ac-bdcb-4171-8e4a-93aae41b37c0', '95H 13', 'Ballymaguigan'),
 	('f329a7a5-c682-4f70-bc3a-83dbecf987d8', '95H 14', 'Town Parks West');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('cc463d8d-82db-4368-94bc-f813b51e4dcb', '95H 15', 'Glebe'),
 	('3cd6ddb5-ed4c-46c4-a21f-a9118b9a2744', '95H 16', 'Town Parks East'),
 	('4ebfb9a2-b9da-4870-91a1-5c193560c361', '95I 01', 'Dunnamore'),
@@ -11053,7 +11053,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('9b6e3217-15a3-4816-bb52-4aad4e67c474', 'E05000565', 'Sutton North'),
 	('669e34fe-af60-45f8-956c-f9ed551254f1', 'E05000566', 'Sutton South'),
 	('dd9e4faf-f217-4484-ab13-5b3b573e2e93', 'E05000567', 'Sutton West');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('5538b0b9-d5c7-46c4-a0ce-16f9ab9fa0ac', 'E05000569', 'Wallington North'),
 	('f0f3906a-e8cd-44a8-b0c5-ae7b1fb02948', 'E05000570', 'Wallington South'),
 	('2f938582-53b4-4979-995a-212ef245a90c', 'E05000571', 'Wandle Valley'),
@@ -12054,7 +12054,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('43a49624-d8e5-41b6-aaed-9a90c2d164b8', 'E05001566', 'Hurworth'),
 	('4a9ea385-263d-48dd-ab9b-a572a86e4089', 'E05001567', 'Lascelles'),
 	('9450eca5-67bb-40af-8908-a155730d61dc', 'E05001568', 'Lingfield');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('c4df75db-9b87-4df7-bcd0-f81675cac875', 'E05001569', 'Middleton St George'),
 	('fe738c22-547f-45b0-ab06-7f968ce74496', 'E05001570', 'Mowden'),
 	('6500436f-e32d-40db-af11-5738a474c4ee', 'E05001571', 'North Road'),
@@ -13055,7 +13055,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('64e2f7b3-1c74-439b-ac5e-84d0416ce6a7', 'E05002688', 'Icknield'),
 	('c20423e8-35af-4714-a3f6-273a180fb8fb', 'E05002689', 'Lacey Green, Speen and the Hampdens'),
 	('d6f8245d-0827-4247-8359-cabdbcc35e71', 'E05002690', 'Marlow North and West');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('814d7a69-0ba5-4368-a585-021f9cfe6b44', 'E05002691', 'Marlow South East'),
 	('e879513d-b553-4aa0-9426-dd9ee5a70c45', 'E05002692', 'Micklefield'),
 	('398abb72-8386-4531-b79e-257d42ecf258', 'E05002693', 'Oakridge and Castlefield'),
@@ -14056,7 +14056,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('eb9c4e8c-e427-4b41-a40f-19223ac51ef1', 'E05004131', 'Lexden'),
 	('0ba3fe7e-b044-412f-978d-5d7ef40efc62', 'E05004132', 'Marks Tey'),
 	('1e285c34-ea57-4a99-b53f-db23103ba0b3', 'E05004133', 'Mile End');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('597d4264-7d52-40ae-8528-ccfa0302f159', 'E05004134', 'New Town'),
 	('f4f088aa-1c96-40ef-8060-3e72b3f9f8f1', 'E05004135', 'Prettygate'),
 	('7c0d7459-79b9-4c8c-840e-0ba0726ba27a', 'E05004136', 'Pyefleet'),
@@ -15057,7 +15057,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('c9325379-4817-4d7e-b8b8-44ee28d364dc', 'E05005131', 'Brenchley and Horsmonden'),
 	('4f4a0523-3b3a-43bb-a3a7-a1ee6407aaed', 'E05005132', 'Broadwater'),
 	('ad831e6d-2517-4cdc-946c-7f02b5f35d67', 'E05005133', 'Capel');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('b758af56-cfed-4e0a-98f0-f9b1fb7082b7', 'E05005134', 'Culverden'),
 	('54b6066a-23fb-46ac-a63d-b8efb29939c8', 'E05005135', 'Frittenden and Sissinghurst'),
 	('b304e2ee-b537-419b-a0b0-0848fef45053', 'E05005136', 'Goudhurst and Lamberhurst'),
@@ -16058,7 +16058,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('62e03daf-0a60-416c-af54-4fbdcd8fdd0e', 'E05006250', 'Knaresborough Scriven Park'),
 	('9842702b-fbe8-4185-88de-74aee03cf29a', 'E05006251', 'Low Harrogate'),
 	('c26dc937-dafd-4902-8851-16887ef3ca8f', 'E05006252', 'Lower Nidderdale');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('636736f1-2e8b-4b52-b6cf-69ece5288eb3', 'E05006253', 'Marston Moor'),
 	('1de05f37-0419-473a-b4e3-bcafe504dbff', 'E05006254', 'Mashamshire'),
 	('4d63104a-331e-4a68-b4d7-a4795cb6d529', 'E05006255', 'Newby'),
@@ -17059,7 +17059,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('fa13e5cb-f8bc-4344-97a5-30e1613630ce', 'E05007356', 'Englefield Green West'),
 	('2fdcff1a-870f-4101-9cff-14b283f0c0bf', 'E05007357', 'Foxhills'),
 	('20dd89e7-218e-4818-a698-947947844ba6', 'E05007358', 'New Haw');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('40934ee8-be51-4b68-9299-f3292d953baf', 'E05007359', 'Thorpe'),
 	('6c69d1d6-a2e3-46f7-b927-bf819534fa4c', 'E05007360', 'Virginia Water'),
 	('8304b2fa-7744-402f-b3ae-738c27159722', 'E05007361', 'Woodham'),
@@ -18060,7 +18060,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('d6551e6b-591b-4871-86fe-9bc38eb4425a', 'E05008485', 'Cowes Medina'),
 	('488d5ced-01ed-4884-8c47-aee66d280dcc', 'E05008486', 'Cowes North'),
 	('84b12d09-ec82-4aa2-a2e8-4fc67c2073aa', 'E05008487', 'Cowes South and Northwood');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('8a4a4d87-9d94-4718-bc02-4576dbcbbf99', 'E05008488', 'Cowes West and Gurnard'),
 	('5a804442-2080-4a46-8211-b2ff74ce9647', 'E05008489', 'East Cowes'),
 	('4bb37e56-da06-44e0-9db6-9a4640ec8665', 'E05008490', 'Freshwater North'),
@@ -19061,7 +19061,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('d8d5b73d-4f6f-4bb2-88d3-b0874e35b781', 'E05009489', 'Widemarsh'),
 	('d116613e-c172-4d21-bd79-4be06e504fc9', 'E05009490', 'Wormside'),
 	('cf549bcb-1cf8-4b98-a8a6-e7fab5d87ff7', 'E05009491', 'Bassenhally');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('915c0a15-db1d-42fc-b54d-9220c942ad24', 'E05009492', 'Benwick, Coates & Eastrea'),
 	('9a63ebe4-15e3-4607-aa6a-e4a02c136d2a', 'E05009493', 'Birch'),
 	('97977eac-bd36-4d11-baf4-86d04a8980fb', 'E05009494', 'Clarkson'),
@@ -20062,7 +20062,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('2e132331-ae1f-42a7-ba31-7bc6ed59dcc5', 'E05010498', 'Seighford & Church Eaton'),
 	('35a8d4c6-75e0-45f4-a0a4-69133defcb83', 'E05010499', 'Swynnerton & Oulton'),
 	('8708a55f-757d-4c56-965e-18e0a9195747', 'E05010500', 'Walton');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('2a7d36ee-a59f-4cb5-90dc-83c210afb5b5', 'E05010501', 'Weeping Cross & Wildwood'),
 	('6b1fc5f5-4d5f-4d11-83f6-2f94b16fab98', 'E05010502', 'Aggborough & Spennells'),
 	('d21a71c9-0126-4a5d-a785-fb3aa13a2d76', 'E05010503', 'Areley Kings & Riverside'),
@@ -21063,7 +21063,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('767c399b-6d5c-4349-b963-17abc31ea17e', 'E05011504', 'Sedbergh & Kirkby Lonsdale'),
 	('418155bd-ecf5-4fa4-8477-3c595a730bcd', 'E05011505', 'Ulverston East'),
 	('4f2f8433-2886-4f99-b117-510d13af96b3', 'E05011506', 'Ulverston West');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('e2d6779d-8da4-4959-9ad6-1c963bc43079', 'E05011507', 'Windermere'),
 	('1b3024ba-063e-4d49-a734-9c8b32fd03bf', 'E05011508', 'Audley & Queen''s Park'),
 	('b76856d4-5f7a-4174-af84-e8b10be49db1', 'E05011509', 'Bastwell & Daisyfield'),
@@ -22064,7 +22064,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('ce815b84-6dba-47c5-8a61-53c384f5241e', 'E05012541', 'Wincanton'),
 	('b1a50f66-78eb-4448-a730-01c21e284736', 'E05012542', 'Windwhistle'),
 	('94a66dcd-e9d8-46fb-9801-56b336ee5a82', 'E05012543', 'Yeovil College');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('a97e5a46-474c-4826-90ee-ade45100d1ae', 'E05012544', 'Yeovil Lyde'),
 	('3e6af792-4a71-4975-9f7b-7c3267b2d553', 'E05012545', 'Yeovil Summerlands'),
 	('fcd21719-d206-42a3-9a7b-604cb9e3c175', 'E05012546', 'Yeovil Westland'),
@@ -23065,7 +23065,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('75a0afe1-612e-4de4-8e3d-255a342b5025', 'E05013571', 'Hillingdon East'),
 	('12aaec71-881e-4608-92c2-a6cc34cecf73', 'E05013572', 'Hillingdon West'),
 	('67894412-f375-43af-adcc-ad0edc6a13f2', 'E05013573', 'Ickenham & South Harefield');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('cc92d71e-8a5e-4124-998f-1e962e0c69fc', 'E05013574', 'Northwood'),
 	('eda9d522-7aa2-4b98-9275-3779918e20c7', 'E05013575', 'Northwood Hills'),
 	('3e7cf353-c208-4ab1-8013-d239bed71b57', 'E05013576', 'Pinkwell'),
@@ -24066,7 +24066,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('6abc5455-8108-4dab-8331-a4b727aeac34', 'E05014571', 'Goldenhill & Sandyford'),
 	('9dc5cbfa-c5ed-417a-ad3c-90fac7eff62f', 'E05014572', 'Great Chell & Packmoor'),
 	('d58cf138-67d3-43fe-ae42-ab4af639a680', 'E05014573', 'Hanford, Newstead & Trentham');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('881ecf31-4649-4758-bea2-c47a947a06c6', 'E05014574', 'Hanley Park, Joiner''s Square & Shelton'),
 	('0aa2978b-7557-4dbb-ad1e-afa1253e10ac', 'E05014575', 'Hartshill Park & Stoke'),
 	('096bc072-3661-4d53-a0a7-5e2b17ca8088', 'E05014576', 'Hollybush'),
@@ -25067,7 +25067,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('bf9e5be5-d13c-4be1-aa73-70cb4f355278', 'E05015577', 'Iceni'),
 	('cc622098-642c-4849-b6a8-ca90f72da437', 'E05015578', 'Manor'),
 	('41cd49be-c813-460f-a775-1cd1892d9e50', 'E05015579', 'Moreton Hall');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('e6530423-057e-4b96-901c-c7002c299226', 'E05015580', 'Rougham'),
 	('4f5cbc36-2339-4883-8bb9-34dd0e3bf1ec', 'E05015581', 'Bedhampton'),
 	('e057566e-03cf-4b66-b543-a4e1aa960cd3', 'E05015582', 'Cowplain'),
@@ -26068,7 +26068,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('e8240374-c8a0-46ac-9253-4bb3b1a8099c', 'E05016577', 'Kingstone'),
 	('5baa2113-1ca0-47a7-92c5-f7d73f938381', 'E05016578', 'Monk Bretton'),
 	('589cc146-a87a-4c1f-845e-4444be69664b', 'E05016579', 'North East');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('1b6aa693-85c5-4290-9fbc-3c62adbe7dd4', 'E05016580', 'Old Town'),
 	('c51660f9-b71f-4561-ba4e-43cca7c0547f', 'E05016581', 'Penistone East'),
 	('79d64859-5469-4848-bf0a-76fc214ebc8e', 'E05016582', 'Penistone West'),
@@ -27069,7 +27069,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('7111709f-7c5c-4414-82da-3df9a2e093b9', 'S13002960', 'Howe of Fife and Tay Coast'),
 	('833a8d09-39a7-4200-b070-f2a64efe2a92', 'S13002961', 'Tay Bridgehead'),
 	('9b29c931-a96f-4600-96b4-359dc75e3061', 'S13002962', 'St Andrews');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('c39ded2f-bb1c-477f-89ca-30e61e178e0c', 'S13002963', 'East Neuk and Landward'),
 	('1ab4a048-c399-472e-8901-f5997a6be1b8', 'S13002964', 'Cupar'),
 	('9bbdce89-3714-414b-b848-a412f46b3759', 'S13002965', 'Leven, Kennoway and Largo'),
@@ -28070,7 +28070,7 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 	('ab6e0871-27a3-4d51-bc66-4ba65f4d40ea', 'W05000865', 'Lisvane'),
 	('f36093bd-0a0c-4c46-af27-0ebf538e883b', 'W05000866', 'Llandaff'),
 	('1d856fce-3c10-4bf8-9107-e3d3753e5e3e', 'W05000867', 'Llandaff North');
-INSERT INTO establishment.administrative_ward (id, code, name) VALUES
+INSERT INTO education_provider.administrative_ward (id, code, name) VALUES
 	('07039759-7caf-4c91-a8c4-5081b594eaef', 'W05000868', 'Llanishen'),
 	('85d04784-8bdc-4578-9e46-c2c44c6c1ffd', 'W05000869', 'Llanrumney'),
 	('625b3691-d480-4e3f-86da-1e6197b8b52a', 'W05000870', 'Pentwyn'),
@@ -29004,10 +29004,10 @@ INSERT INTO establishment.administrative_ward (id, code, name) VALUES
 
 
 --
--- Data for Name: admissions_policy; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: admissions_policy; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.admissions_policy (admissions_policy_id, code, name) VALUES
+INSERT INTO education_provider.admissions_policy (admissions_policy_id, code, name) VALUES
 	(1, 1, 'Comprehensive (secondary)'),
 	(2, 2, 'Selective (grammar)'),
 	(3, 3, 'Modern (secondary)'),
@@ -29015,10 +29015,10 @@ INSERT INTO establishment.admissions_policy (admissions_policy_id, code, name) V
 
 
 --
--- Data for Name: boarding_provision; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: boarding_provision; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.boarding_provision (boarding_provision_id, code, name) VALUES
+INSERT INTO education_provider.boarding_provision (boarding_provision_id, code, name) VALUES
 	(1, 1, 'No boarders'),
 	(2, 2, 'Children''s home (Boarding school)'),
 	(3, 3, 'Boarding school'),
@@ -29026,10 +29026,10 @@ INSERT INTO establishment.boarding_provision (boarding_provision_id, code, name)
 
 
 --
--- Data for Name: diocese; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: diocese; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.diocese (diocese_id, code, name) VALUES
+INSERT INTO education_provider.diocese (diocese_id, code, name) VALUES
 	('4b863b67-e3e9-00f9-ab94-7e77d5c87a5f', '0002', 'Diocese is not trustees'),
 	('91f61701-b835-0628-d243-6685609f787a', 'CE01', 'Diocese of Bath and Wells'),
 	('cde509d3-f0a3-1015-b530-b3c061fc2287', 'CE02', 'Diocese of Birmingham'),
@@ -29095,10 +29095,10 @@ INSERT INTO establishment.diocese (diocese_id, code, name) VALUES
 
 
 --
--- Data for Name: district_administrative; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: district_administrative; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.district_administrative (id, code, name, archived) VALUES
+INSERT INTO education_provider.district_administrative (id, code, name, archived) VALUES
 	('88bcfcec-071a-4b84-b36f-8c9bb43bb792', '00AA', 'City of London', true),
 	('5bed74c8-0522-4c07-b3d4-a331278805ed', '00AB', 'Barking and Dagenham', true),
 	('0ec10a19-ca4e-4b01-bb95-1b0a057c076a', '00AC', 'Barnet', true),
@@ -29966,10 +29966,10 @@ INSERT INTO establishment.district_administrative (id, code, name, archived) VAL
 
 
 --
--- Data for Name: education_phase; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: education_phase; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.education_phase (education_phase_id, code, name) VALUES
+INSERT INTO education_provider.education_phase (education_phase_id, code, name) VALUES
 	(1, 1, 'Nursery'),
 	(2, 2, 'Primary'),
 	(3, 3, 'Middle deemed primary'),
@@ -29980,10 +29980,10 @@ INSERT INTO establishment.education_phase (education_phase_id, code, name) VALUE
 
 
 --
--- Data for Name: establishment_status; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: provider_status; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.establishment_status (establishment_status_id, code, name) VALUES
+INSERT INTO education_provider.provider_status (provider_status_id, code, name) VALUES
 	(1, 1, 'Open'),
 	(2, 2, 'Closed'),
 	(3, 3, 'Open, but proposed to close'),
@@ -29991,10 +29991,10 @@ INSERT INTO establishment.establishment_status (establishment_status_id, code, n
 
 
 --
--- Data for Name: establishment_type_category; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: provider_type_category; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.establishment_type_category (establishment_type_category_id, code, name) VALUES
+INSERT INTO education_provider.provider_type_category (provider_type_category_id, code, name) VALUES
 	(1, 1, 'Colleges'),
 	(2, 2, 'Universities'),
 	(3, 3, 'Independent schools'),
@@ -30009,10 +30009,10 @@ INSERT INTO establishment.establishment_type_category (establishment_type_catego
 
 
 --
--- Data for Name: establishment_type; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: provider_type; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.establishment_type (establishment_type_id, code, name, establishment_type_category_id, academy_route_id) VALUES
+INSERT INTO education_provider.provider_type (provider_type_id, code, name, provider_type_category_id, academy_route_id) VALUES
 	(1, '01', 'Community school', 4, NULL),
 	(2, '02', 'Voluntary aided school', 4, NULL),
 	(3, '03', 'Voluntary controlled school', 4, NULL),
@@ -30057,10 +30057,10 @@ INSERT INTO establishment.establishment_type (establishment_type_id, code, name,
 
 
 --
--- Data for Name: further_education_type; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: further_education_type; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.further_education_type (further_education_type_id, code, name) VALUES
+INSERT INTO education_provider.further_education_type (further_education_type_id, code, name) VALUES
 	(1, '01', 'Land-Based College'),
 	(2, '02', 'Art, Design and Performing Arts College'),
 	(3, '03', 'General Further Education College'),
@@ -30072,20 +30072,20 @@ INSERT INTO establishment.further_education_type (further_education_type_id, cod
 
 
 --
--- Data for Name: gender_of_entry_type; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: gender_of_entry_type; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.gender_of_entry_type (gender_of_entry_type_id, code, name) VALUES
+INSERT INTO education_provider.gender_of_entry_type (gender_of_entry_type_id, code, name) VALUES
 	(1, 1, 'Boys'),
 	(2, 2, 'Girls'),
 	(3, 3, 'Mixed');
 
 
 --
--- Data for Name: government_office_region; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: government_office_region; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.government_office_region (government_office_region_id, code, name) VALUES
+INSERT INTO education_provider.government_office_region (government_office_region_id, code, name) VALUES
 	('6765287a-bfe8-4d22-9782-96e377de5736', 'A', 'North East'),
 	('31f0cce3-79b1-4019-9085-74ed1343172a', 'B', 'North West'),
 	('47d528a0-085a-4fed-bac2-5ef01d7f326a', 'D', 'Yorkshire and the Humber'),
@@ -30099,10 +30099,10 @@ INSERT INTO establishment.government_office_region (government_office_region_id,
 
 
 --
--- Data for Name: gss_local_authority_code; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: gss_local_authority_code; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.gss_local_authority_code (id, code) VALUES
+INSERT INTO education_provider.gss_local_authority_code (id, code) VALUES
 	('ec2c78be-25d8-462c-bf75-c274413cef1a', 'E06000001'),
 	('b779ad5b-e43d-4134-8ac5-6e0110618019', 'E06000002'),
 	('5bd17171-e91e-4f62-865c-713532c73a6e', 'E06000003'),
@@ -30296,19 +30296,19 @@ INSERT INTO establishment.gss_local_authority_code (id, code) VALUES
 
 
 --
--- Data for Name: local_authority_jurisdiction; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: local_authority_jurisdiction; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.local_authority_jurisdiction (local_authority_jurisdiction_id, code, name) VALUES
+INSERT INTO education_provider.local_authority_jurisdiction (local_authority_jurisdiction_id, code, name) VALUES
 	(1, 'english', 'English'),
 	(2, 'welsh', 'Welsh');
 
 
 --
--- Data for Name: local_authority_area; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: local_authority_area; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.local_authority_area (local_authority_area_id, code, name, local_authority_jurisdiction_id, gss_local_authority_code_id) VALUES
+INSERT INTO education_provider.local_authority_area (local_authority_area_id, code, name, local_authority_jurisdiction_id, gss_local_authority_code_id) VALUES
 	('86cf0c5a-7090-42c8-98f4-17ea2f49d9dd', 670, 'Swansea', 2, NULL),
 	('2a3c0873-623d-4328-8d2a-1eed96c45d62', 883, 'Thurrock', 1, NULL),
 	('cca66d7b-9a48-4c39-90cd-3ca09788872c', 201, 'City of London', 1, '18e9bd5f-0220-46e2-adda-d3725a8e7ba5'),
@@ -30518,10 +30518,10 @@ INSERT INTO establishment.local_authority_area (local_authority_area_id, code, n
 
 
 --
--- Data for Name: local_authority_area_contact; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: local_authority_area_contact; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.local_authority_area_contact (local_authority_area_contact_id, local_authority_area_id, contact_email, contact_first_name, contact_last_name, contact_title, contact_phone, contact_role, is_current) VALUES
+INSERT INTO education_provider.local_authority_area_contact (local_authority_area_contact_id, local_authority_area_id, contact_email, contact_first_name, contact_last_name, contact_title, contact_phone, contact_role, is_current) VALUES
 	('23023db4-082e-499e-9b51-d938cb5ce42c', 'cca66d7b-9a48-4c39-90cd-3ca09788872c', NULL, NULL, NULL, NULL, '020 7974 4370', 'BAU local authority contact', true),
 	('4b979783-27cf-4032-9f1d-18c228d49f7a', '591b5ab3-0a9b-4ffd-a197-046dea0fb78b', NULL, NULL, NULL, NULL, '020 7974 2948', 'BAU local authority contact', true),
 	('e034a0c2-38da-4dcf-ad0f-a478262d3e26', '5264873d-858d-43e3-aa67-be77f426cfc3', NULL, NULL, NULL, NULL, '020 8921 3712', 'BAU local authority contact', true),
@@ -30657,10 +30657,10 @@ INSERT INTO establishment.local_authority_area_contact (local_authority_area_con
 
 
 --
--- Data for Name: local_authority_area_government_office_region; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: local_authority_area_government_office_region; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.local_authority_area_government_office_region (local_authority_area_id, government_office_region_id) VALUES
+INSERT INTO education_provider.local_authority_area_government_office_region (local_authority_area_id, government_office_region_id) VALUES
 	('cca66d7b-9a48-4c39-90cd-3ca09788872c', '31b0c265-5ee9-48f7-a42c-4534c77008c7'),
 	('591b5ab3-0a9b-4ffd-a197-046dea0fb78b', '31b0c265-5ee9-48f7-a42c-4534c77008c7'),
 	('5264873d-858d-43e3-aa67-be77f426cfc3', '31b0c265-5ee9-48f7-a42c-4534c77008c7'),
@@ -30868,10 +30868,10 @@ INSERT INTO establishment.local_authority_area_government_office_region (local_a
 
 
 --
--- Data for Name: lsoa; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: lsoa; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('4d8757f8-037d-4a8a-974b-2c66a1648923', '95AA01S1', 'Aldergrove 1'),
 	('d04160e8-2b8b-4ccc-8345-84c833a8c6d7', '95AA01S2', 'Aldergrove 2'),
 	('17669269-2b58-4a48-b299-7f97501849bc', '95AA01S3', 'Aldergrove 3'),
@@ -31872,7 +31872,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('091619b9-0e1d-41c2-a092-7f9b161bc8c7', 'E01000107', 'Barking and Dagenham 010C'),
 	('db195c04-4fb0-4a17-b403-239824887aab', 'E01000108', 'Barking and Dagenham 010D'),
 	('1eae5f64-d6d2-4388-9e2a-9260ca42f8e1', 'E01000109', 'Barking and Dagenham 004D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('e009a232-b2fa-4db4-b885-f8324f5f4734', 'E01000110', 'Barking and Dagenham 002C'),
 	('a8965424-bf0f-43a3-b544-15e5d2f473a7', 'E01000111', 'Barking and Dagenham 002D'),
 	('2619e506-c01d-4716-b5c7-79a82d2490dd', 'E01000112', 'Barking and Dagenham 002E'),
@@ -32873,7 +32873,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('fc08efb1-3e67-4802-84ec-4421f3870764', 'E01001108', 'Croydon 035E'),
 	('7ebf6fe7-4675-4861-941f-cd76c5543626', 'E01001109', 'Croydon 013B'),
 	('4606295c-1a52-438a-9274-a90be38e9cc0', 'E01001110', 'Croydon 020D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('1746f3c3-4d9f-44da-9900-4e3b1049a694', 'E01001111', 'Croydon 010D'),
 	('a5dc5943-601e-47cc-845f-8670791eb400', 'E01001112', 'Croydon 013C'),
 	('ae2f7b9f-beea-4d37-955f-bf6e9d872478', 'E01001113', 'Croydon 013D'),
@@ -33874,7 +33874,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('a2d1ccb1-e0c6-4c19-a896-a56593f04ed7', 'E01002108', 'Harrow 008B'),
 	('ae16b393-2aec-49a8-9da6-59e6aacb0450', 'E01002109', 'Harrow 008C'),
 	('f9502775-1660-4672-a923-f77ecaf38b1d', 'E01002110', 'Harrow 008D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('281322e0-00e4-431e-abb9-ca66238f8654', 'E01002111', 'Harrow 008E'),
 	('f699e874-6fc7-4597-bfb3-da414da61d7c', 'E01002112', 'Harrow 001A'),
 	('5daeafe2-112b-4bd2-9f85-3c97849a0279', 'E01002113', 'Harrow 002A'),
@@ -34875,7 +34875,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('1bfa0208-760c-4fbf-8f72-d846ee6d5ebb', 'E01003108', 'Lambeth 002B'),
 	('f6b9d6c9-8e73-4c4b-a9c3-748fa8bd551e', 'E01003109', 'Lambeth 003E'),
 	('443118c4-cd94-45ee-8c86-ad569625d1cd', 'E01003110', 'Lambeth 002C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('7ae9d298-c58d-4867-a6ec-a40f9c77ea47', 'E01003111', 'Lambeth 002D'),
 	('b6f02d0e-192c-49e2-a3c8-ff491372879d', 'E01003112', 'Lambeth 002E'),
 	('cc0f7528-da49-4ec4-b934-11765ce2b09d', 'E01003113', 'Lambeth 032A'),
@@ -35876,7 +35876,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('11e6de4a-6ec4-4eeb-8b62-fbc7e1a80fbd', 'E01004107', 'Sutton 020B'),
 	('0dcce8ae-908a-46f6-9acd-4ff60488b509', 'E01004108', 'Sutton 024C'),
 	('d248f7f3-aa87-47a8-9622-733b4758046d', 'E01004109', 'Sutton 024D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('bce0584a-9f5e-4127-9118-530b6eb432e6', 'E01004110', 'Sutton 016A'),
 	('ea24e8d9-466a-408a-b213-16918b04f074', 'E01004111', 'Sutton 016B'),
 	('c107d987-c738-464a-94dc-a6b3dd85aab3', 'E01004112', 'Sutton 016C'),
@@ -36877,7 +36877,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('7b2d3b13-b75b-4603-8219-306422892fcc', 'E01005108', 'Manchester 017A'),
 	('2f38f37d-0007-4f4b-be5a-d1ec060ff1c2', 'E01005109', 'Manchester 017B'),
 	('8f065c95-3d53-4e7d-89ab-2ce231e5304d', 'E01005110', 'Manchester 017C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('236ecda5-d541-4c64-8c76-2f4d15672624', 'E01005111', 'Manchester 047B'),
 	('7aaa87f6-0f25-43a4-a5a5-59687c384fb7', 'E01005112', 'Manchester 048D'),
 	('8376b33f-8e74-4f7a-8ab3-7725a18b08b2', 'E01005113', 'Manchester 047C'),
@@ -37878,7 +37878,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('f25995a7-e626-4392-9679-df33660d7c77', 'E01006108', 'Trafford 017E'),
 	('ca3ac68d-e48f-492f-ae8c-8e049bca1a5a', 'E01006109', 'Trafford 001A'),
 	('7949abc6-b45b-4ea1-927e-28c4bf598c17', 'E01006110', 'Trafford 001B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('dfa7285e-1e74-4cda-89dc-f732e7823ce9', 'E01006111', 'Trafford 001C'),
 	('07ec60c9-3b10-4ce2-8f0a-9e4c6d8b9835', 'E01006112', 'Trafford 001D'),
 	('41dded17-55e1-480f-a8da-af957efe5bd4', 'E01006113', 'Trafford 004A'),
@@ -38879,7 +38879,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('07b57d99-05e5-4405-bc33-2c2047581f0f', 'E01007108', 'Sefton 025F'),
 	('0602dc92-6fd7-4596-a09f-c0324d652cb8', 'E01007109', 'Sefton 028E'),
 	('4809da1a-c9d9-426e-aeb1-6ec4e53b0879', 'E01007110', 'Wirral 035A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('41ccf0b1-79fe-42e7-9be5-69b6104c0998', 'E01007111', 'Wirral 032A'),
 	('312552d0-647b-41ce-8be4-ecf47850c491', 'E01007112', 'Wirral 032B'),
 	('67605508-9324-45ce-97c3-84c289fab0c0', 'E01007113', 'Wirral 032C'),
@@ -39880,7 +39880,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('0763dd0f-a51f-436c-86f8-cdb92ff88fcd', 'E01008108', 'Sheffield 042A'),
 	('ff597414-407f-4a71-bdc7-74d7fe91f0b9', 'E01008109', 'Sheffield 042B'),
 	('3b777f59-7e82-4b68-a138-4b66766d356a', 'E01008110', 'Sheffield 042C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('ba9433d6-d78c-4be1-a011-51ea15c60eba', 'E01008111', 'Sheffield 040D'),
 	('b6a4d3b6-ef4a-45dd-a709-0a74bceba2d5', 'E01008112', 'Sheffield 042D'),
 	('4bc90d31-316b-48b6-a75d-69cbe707420d', 'E01008113', 'Sheffield 042E'),
@@ -40881,7 +40881,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('d2b77f82-fcdc-4ceb-96f1-0772176fca55', 'E01009107', 'Birmingham 128A'),
 	('1361b1e2-3e3c-4fb3-b170-8d7ec86c766a', 'E01009108', 'Birmingham 127A'),
 	('6cc741f6-01f3-4d4a-b6a0-dbcf2ea7cbbc', 'E01009109', 'Birmingham 123B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('b991c91f-904b-4442-ad43-a837c832b1c3', 'E01009110', 'Birmingham 128B'),
 	('d72b3d41-95fb-4d02-a0ef-9dcc78c3d532', 'E01009111', 'Birmingham 127B'),
 	('e5b1d04d-615e-418e-85ae-d189c6502f28', 'E01009112', 'Birmingham 127C'),
@@ -41882,7 +41882,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('af325142-b067-4a10-9de1-21bdd9094548', 'E01010108', 'Solihull 017A'),
 	('a0289fef-7354-4613-9646-622d65334b05', 'E01010109', 'Solihull 009A'),
 	('cdc85c8c-e114-4bc7-915e-5bdb2a3c5e6a', 'E01010110', 'Solihull 009B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('5f92a3dd-6d21-495a-81ac-ad93fc23f14e', 'E01010111', 'Solihull 008A'),
 	('56ad796c-6ff0-4eac-9361-bb2ce37059ad', 'E01010112', 'Solihull 009C'),
 	('af9eb3f8-e3ef-4e3f-ba4c-95148b2e51e7', 'E01010113', 'Solihull 009D'),
@@ -42883,7 +42883,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('1c8dc6ab-0c9c-4dd2-a61a-f1c41a831e3d', 'E01011108', 'Kirklees 022D'),
 	('d2507f3d-b7a6-4c9c-bf3d-7184d5b5c62d', 'E01011109', 'Kirklees 054A'),
 	('b4fa783d-f787-4085-8699-715172450f8f', 'E01011110', 'Kirklees 057A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('161c0fbb-ae8c-47e6-9730-3fc289cf24d8', 'E01011111', 'Kirklees 057B'),
 	('d178ac5d-71fc-4607-8bf9-a641b095ff46', 'E01011112', 'Kirklees 057C'),
 	('bef10924-fe5f-4018-a265-a84bed71d9c1', 'E01011113', 'Kirklees 054B'),
@@ -43884,7 +43884,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('7f6ba3f1-f275-456d-ab1c-0201e109e1f2', 'E01012108', 'Redcar and Cleveland 011A'),
 	('09b9f1ed-76d7-4f57-92e0-595705fb3723', 'E01012109', 'Redcar and Cleveland 011B'),
 	('e9dd0db3-8aaa-493d-8aa4-218c909954f8', 'E01012110', 'Redcar and Cleveland 011C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('91ac0aba-8ffc-4557-a927-95ec24020439', 'E01012111', 'Redcar and Cleveland 011D'),
 	('df4e3da1-155c-4a0f-8ff1-593581fafc8f', 'E01012112', 'Redcar and Cleveland 015A'),
 	('ecdaa308-d35b-4bef-82a1-7ccea0c5bd0c', 'E01012113', 'Redcar and Cleveland 009A'),
@@ -44885,7 +44885,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('7379f9cf-9bf3-46ab-a17b-51f55906f027', 'E01013107', 'East Riding of Yorkshire 034E'),
 	('bdd52f53-167d-40ef-94c0-949ae588fb3a', 'E01013108', 'East Riding of Yorkshire 028A'),
 	('18f191d5-bf0e-413b-be56-0b79ba5853c7', 'E01013109', 'East Riding of Yorkshire 030F');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('91721084-12ca-40a6-9cd5-3ce24fc82e1f', 'E01013110', 'East Riding of Yorkshire 027B'),
 	('9e7425cc-b2f4-4da1-9c76-1f1252ab9779', 'E01013111', 'East Riding of Yorkshire 027C'),
 	('7ac39d55-1e08-48eb-96c2-4e08eb2bf58f', 'E01013112', 'East Riding of Yorkshire 025D'),
@@ -45886,7 +45886,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('92fec26f-930a-4598-9fb1-0ee2f3a7e230', 'E01014107', 'Telford and Wrekin 020B'),
 	('df1ba77e-9bdd-4721-afae-effe15ebc82d', 'E01014108', 'Telford and Wrekin 020C'),
 	('94f6816f-585b-4d87-bb93-0019a02efe82', 'E01014109', 'Telford and Wrekin 020D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('8a6f533c-24b2-4af9-84e3-ca168225363f', 'E01014110', 'Telford and Wrekin 020E'),
 	('1fced385-7e31-4f19-be32-1fcb03140b19', 'E01014111', 'Telford and Wrekin 004A'),
 	('b8bc8feb-b9a9-4230-b5ce-4f46d37d0990', 'E01014112', 'Telford and Wrekin 002A'),
@@ -46887,7 +46887,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('11881ae5-9075-4f33-b102-cf20adbb188a', 'E01015108', 'Plymouth 022A'),
 	('70a7f2f4-4c78-4dab-a888-b03091065578', 'E01015109', 'Plymouth 022B'),
 	('ad97afac-a9a2-4ec2-bfe8-e8ea2f5bfa10', 'E01015110', 'Plymouth 018B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('af5bf7a2-4a42-4255-ae18-28741278aca9', 'E01015111', 'Plymouth 018C'),
 	('52fb1d0f-3015-4059-abbf-d7af7d1f991d', 'E01015112', 'Plymouth 019A'),
 	('2567756a-d779-4f19-a1bf-06626b9f7593', 'E01015113', 'Plymouth 019B'),
@@ -47888,7 +47888,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('cd2f3d25-0d7a-4eb1-ab6b-c4fc205be788', 'E01016108', 'Medway 007B'),
 	('98b6c519-5bc4-4ce7-96be-f9c62d6ad41c', 'E01016109', 'Medway 007C'),
 	('57b05f86-be36-438e-b498-e3a52625c3c2', 'E01016110', 'Medway 015D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('a566aea1-4361-4a7c-bee6-24e1c186ad6e', 'E01016111', 'Medway 015E'),
 	('ed6912df-d3c8-43c3-aa1d-619833964602', 'E01016112', 'Medway 007D'),
 	('2705d376-d442-4a8a-a420-b7ecb7256c19', 'E01016113', 'Medway 017A'),
@@ -48889,7 +48889,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('c77cfb4c-b18a-4430-9139-4c2eab90a3ec', 'E01017108', 'Portsmouth 010C'),
 	('b08b494d-7f13-4c05-9d0b-073874876f0f', 'E01017109', 'Portsmouth 010D'),
 	('cc0c73aa-76e7-48dc-9c7a-30815a261bba', 'E01017110', 'Portsmouth 011E');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('2469ff65-9643-4e25-8931-06ac85a698d6', 'E01017111', 'Portsmouth 011F'),
 	('cc8071a5-3afd-4a5f-aecb-fa86f08e6a43', 'E01017112', 'Portsmouth 001A'),
 	('a37a03c8-fdab-45ab-9b9c-021a826c21b5', 'E01017113', 'Portsmouth 004B'),
@@ -49890,7 +49890,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('b711929a-32f0-4b02-97ac-c05ff19af5d7', 'E01018108', 'Fenland 002D'),
 	('609c2992-f206-4640-8486-3826664cb646', 'E01018109', 'Fenland 002E'),
 	('88048325-7fc3-4c0f-9471-208d58906f96', 'E01018110', 'Fenland 011E');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('91de9d55-5f6c-4802-b1cd-a2b10b4abda2', 'E01018111', 'Fenland 010C'),
 	('95106e93-d32f-4499-b2d2-69a6c59b604d', 'E01018112', 'Huntingdonshire 010A'),
 	('fd22d679-e75d-444d-bf36-bd5658eacdb2', 'E01018113', 'Huntingdonshire 010B'),
@@ -50891,7 +50891,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('4c8c3b92-f97d-467c-ba61-43584cd8b1ed', 'E01019108', 'Allerdale 010A'),
 	('6c11a613-2d3c-4bfc-8bfc-c8adb471c1b4', 'E01019109', 'Allerdale 010B'),
 	('8297869b-c459-4143-b334-66b4fdde74c7', 'E01019110', 'Allerdale 010C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('5c894b86-1923-4074-b585-d6672089bd85', 'E01019111', 'Allerdale 009A'),
 	('1a45090c-ba72-426d-9788-ad978fea6ab2', 'E01019112', 'Allerdale 009B'),
 	('2bbdc084-8fa7-422a-bdf4-0ec1cec530e7', 'E01019113', 'Allerdale 009C'),
@@ -51892,7 +51892,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('f4e5eea0-4af3-47bc-b39f-68497c616b68', 'E01020108', 'North Devon 004B'),
 	('ca272251-fb30-4c4d-a5ce-4de3d6b9418e', 'E01020109', 'North Devon 004C'),
 	('726113bf-c70f-4b55-bc9a-e495bf9f6e62', 'E01020110', 'North Devon 005E');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('b60ef2c7-07a6-4451-9e69-9ff0b1100e67', 'E01020111', 'North Devon 001A'),
 	('bfce1e54-5847-408d-bd86-d339f5982c26', 'E01020112', 'North Devon 001B'),
 	('bacdc434-ab77-489d-ae0e-736316a0e7a0', 'E01020113', 'North Devon 003A'),
@@ -52893,7 +52893,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('17ae8511-75a4-44d8-b762-7937a2fc9de2', 'E01021108', 'Rother 010D'),
 	('c57fe1b4-259a-444b-9868-b25a821557e9', 'E01021109', 'Rother 005D'),
 	('6d915c9d-d4f2-4c11-b0f2-1209d22f391a', 'E01021110', 'Rother 005E');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('fc2014ca-cadd-4ace-894f-573e22a71feb', 'E01021111', 'Rother 007A'),
 	('046dac45-e510-44db-85d9-88463a27faec', 'E01021112', 'Rother 008A'),
 	('28ebbc61-2570-4170-8968-76c49633c80f', 'E01021113', 'Rother 007B'),
@@ -53894,7 +53894,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('940c21fb-3527-44c1-97ff-87646c05cea1', 'E01022108', 'Cheltenham 010C'),
 	('ae2a9d39-b061-41a7-bc5c-92ab7e97e5de', 'E01022109', 'Cheltenham 012D'),
 	('c7067f44-5f86-45f2-8fe8-6bd5c9703a02', 'E01022110', 'Cheltenham 012E');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('a8e2aac5-8859-465f-bbc0-e543d1a5708d', 'E01022111', 'Cheltenham 012F'),
 	('f1e97510-1d62-4924-85b5-f9cc781006d7', 'E01022112', 'Cheltenham 012G'),
 	('ed30699a-bd4f-4b1d-a2d6-47cfb47fe6a7', 'E01022113', 'Cheltenham 014A'),
@@ -54895,7 +54895,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('10132452-d7f3-450f-9fc1-46698b992104', 'E01023108', 'Rushmoor 012B'),
 	('b14522cc-db98-4d11-b205-ebb58117705a', 'E01023109', 'Rushmoor 011A'),
 	('745751c2-f3be-4458-8c86-b3c56066c773', 'E01023110', 'Rushmoor 012C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('31de2c56-e720-4662-9751-f5d134cf75e4', 'E01023111', 'Rushmoor 004D'),
 	('1e145ed4-3055-4cc0-8ee2-fb258cb2df84', 'E01023112', 'Rushmoor 004E'),
 	('4fc52926-4d5d-492a-bb42-19bf80c65cb2', 'E01023113', 'Rushmoor 007A'),
@@ -55896,7 +55896,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('c85c959c-0be2-4838-beb4-0f07193e8f6f', 'E01024108', 'Canterbury 009D'),
 	('2527f398-6ad0-4f66-bde2-e42f53f2f53b', 'E01024109', 'Canterbury 009E'),
 	('bf147272-a6b9-4b6d-a105-93f059c9ac2d', 'E01024110', 'Canterbury 011B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('f6ffc225-2416-46e7-9428-01addc8a449f', 'E01024111', 'Canterbury 011C'),
 	('9ee613bd-9207-4b5e-988e-b5a1c2b39784', 'E01024112', 'Canterbury 011D'),
 	('d7a4d45a-79f0-42ff-a52a-2f94f6457f20', 'E01024113', 'Canterbury 011E'),
@@ -56897,7 +56897,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('24506968-0852-4933-b356-12473461fb97', 'E01025108', 'Lancaster 005A'),
 	('564d30d3-c69f-4467-bd53-6bff859067ef', 'E01025109', 'Lancaster 005B'),
 	('d90c7b35-75d0-41ff-b288-fa89b2ec7311', 'E01025110', 'Lancaster 009A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('e3a764dd-cdd7-4a7d-bc3a-b252080f1489', 'E01025111', 'Lancaster 008A'),
 	('b2f592a3-27be-443d-bc3b-3b05634bc61f', 'E01025112', 'Lancaster 006A'),
 	('2f0ee6ea-36f3-4d22-8bf4-8ee77c117b1a', 'E01025113', 'Lancaster 008B'),
@@ -57898,7 +57898,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('fc52183b-a43b-4d39-b07d-26e09f19a487', 'E01026108', 'East Lindsey 003G'),
 	('9f6efa53-7fa7-460a-8f3b-e1b4c580ee80', 'E01026109', 'East Lindsey 006C'),
 	('e724d0a4-0d9d-4920-86a4-35b8386667cd', 'E01026110', 'East Lindsey 017B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('326bebbd-7df0-486e-b147-86d18bceb864', 'E01026111', 'East Lindsey 017C'),
 	('ea8030cd-fd6e-40ef-b575-f5ceb1b69c73', 'E01026112', 'East Lindsey 017D'),
 	('f8405a8b-9f3c-4af3-8b1e-c29ecc7b65ce', 'E01026113', 'East Lindsey 008D'),
@@ -58899,7 +58899,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('52cc043c-7694-4bed-bec3-6e84dd79d798', 'E01027108', 'North Northamptonshire 013D'),
 	('b834c420-a1aa-49c0-8243-5d6820bf2515', 'E01027109', 'North Northamptonshire 013E'),
 	('9e2b1d36-9e55-4645-8b2a-30f07b1ea8dd', 'E01027110', 'Kettering 007B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('86aae17f-2f5e-40e1-81dd-73915932ee7d', 'E01027111', 'North Northamptonshire 017C'),
 	('4922c4ea-a210-4f62-a8f4-665be303ea00', 'E01027112', 'North Northamptonshire 017D'),
 	('e498754d-3075-417d-971c-108a8b761c1a', 'E01027113', 'North Northamptonshire 018B'),
@@ -59900,7 +59900,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('94a1d042-d74c-4218-9fc6-9c267a01d678', 'E01028108', 'Broxtowe 001D'),
 	('b6aedc1d-6db5-4c3b-9517-d1d4c274ad28', 'E01028109', 'Broxtowe 003A'),
 	('3551c537-729f-479f-8af2-8b9374d90f4e', 'E01028110', 'Broxtowe 002A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('42cf8d66-13f3-4056-af1d-2d474fa1274d', 'E01028111', 'Broxtowe 002B'),
 	('61d84764-3aa2-49ca-b578-c5be012e0905', 'E01028112', 'Broxtowe 002C'),
 	('2ad168b4-67ea-4e5a-ace9-5e42ffdc3331', 'E01028113', 'Broxtowe 002D'),
@@ -60901,7 +60901,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('882880ef-58ee-4ea3-8f5e-d02c5e4255f6', 'E01029108', 'Sedgemoor 010D'),
 	('35b41758-9dba-46c5-80a4-41d0697650a3', 'E01029109', 'Sedgemoor 008E'),
 	('dca21e52-88a5-4077-ab43-c117bb246413', 'E01029110', 'Sedgemoor 009C');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('e2258f42-d231-4644-9a47-f421a69200d5', 'E01029111', 'Sedgemoor 009D'),
 	('ea6991f7-c478-48ab-9da8-e795a67fa42e', 'E01029112', 'Sedgemoor 009E'),
 	('f013fb95-8a57-4df5-afc2-17522e691998', 'E01029113', 'Sedgemoor 002D'),
@@ -61902,7 +61902,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('f30c984a-5cbc-4046-b2a2-d3a3da2582a6', 'E01030108', 'West Suffolk 020D'),
 	('89a4a712-3544-4833-84af-359cfbb9fa7f', 'E01030109', 'West Suffolk 019A'),
 	('b20537e2-26dd-4614-9770-44767334d14a', 'E01030110', 'West Suffolk 019B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('d9f36990-e02d-42bf-9533-4d454f2473f9', 'E01030111', 'West Suffolk 019C'),
 	('91dc4c6e-01e6-4761-9108-fdc27150bc76', 'E01030112', 'West Suffolk 019D'),
 	('50c78146-61ba-4553-88ef-2bfcb6303b66', 'E01030113', 'West Suffolk 020E'),
@@ -62903,7 +62903,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('87168cc5-1d00-49a7-b7a3-c8c49b6affa8', 'E01031108', 'Nuneaton and Bedworth 012D'),
 	('1244206a-197f-48fe-994f-b47e38d1dc38', 'E01031109', 'Nuneaton and Bedworth 012E'),
 	('2ab06ede-e67b-44ef-8dd2-d52a9548531e', 'E01031110', 'Nuneaton and Bedworth 001A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('1c830c51-78d3-45bf-ac90-29d37582a93a', 'E01031111', 'Nuneaton and Bedworth 001B'),
 	('3f825d86-7496-4a2a-a691-7e4ee2a3968b', 'E01031112', 'Nuneaton and Bedworth 001C'),
 	('82b6d02e-7ff2-4fe4-aa7c-5cda948d3e25', 'E01031113', 'Nuneaton and Bedworth 001D'),
@@ -63904,7 +63904,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('2028b664-41c8-4333-973c-a9765cda73ee', 'E01032108', 'Wiltshire 042D'),
 	('ea7a7b5e-1795-4bbf-a21f-f8ac3f1823ba', 'E01032109', 'Wiltshire 044C'),
 	('ac8bd135-c1e0-4e2c-a7bd-0d64b7ce90e7', 'E01032110', 'Wiltshire 043A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('8a1ad390-b4d0-4d10-9d57-535417f80af3', 'E01032111', 'Wiltshire 043B'),
 	('1eaf8c0b-1880-4093-aa89-7fa7a893eff2', 'E01032112', 'Wiltshire 043C'),
 	('8a557f2e-2353-48da-a719-5382be04bd2d', 'E01032113', 'Wiltshire 043D'),
@@ -64905,7 +64905,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('5653c61b-4ed4-4c6a-9a28-558ba5a89cd1', 'E01033151', 'Enfield 025G'),
 	('338b66d5-7317-4fd6-a26b-384eb0e8297c', 'E01033153', 'Waltham Forest 020G'),
 	('7dca2ffc-2b2d-48d9-84a6-93820da851b1', 'E01033154', 'North Dorset 006E');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('a561779e-48a7-4794-ab99-f09e18440035', 'E01033156', 'Dorset 002D'),
 	('2571cb7c-cc06-4d52-8f4b-4942860a2576', 'E01033158', 'Dorset 002E'),
 	('44013466-1594-4051-a32c-b1781bf1ee35', 'E01033159', 'North Dorset 006F'),
@@ -65906,7 +65906,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('3398e7c7-f863-40f2-a1a4-bf33001f9758', 'E01034225', 'Newham 042B'),
 	('6d50da89-522e-4cf0-9a43-3af7421bef20', 'E01034226', 'Newham 042C'),
 	('22a637b3-c0bf-4a58-aca0-a213084746c5', 'E01034227', 'Newham 042D');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('0f122381-092f-437a-8d20-82cd365d1604', 'E01034228', 'Newham 042E'),
 	('e7e694b9-1326-4953-9878-d515eee882cf', 'E01034229', 'Newham 042F'),
 	('f454a7b7-ed5b-499c-8aaf-f574ebfc8087', 'E01034230', 'Newham 042G'),
@@ -66907,7 +66907,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('66f613a4-eb95-455c-921e-2a055ca33457', 'E01035269', 'Wokingham 018G'),
 	('56716d7c-b2d5-4db7-a13e-dd39393157ac', 'E01035270', 'Dartford 001E'),
 	('0b432f67-1165-4f57-8fea-0d4a81754120', 'E01035271', 'Dartford 001F');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('993a61d9-d3ba-4e04-a7ba-5d689e2307cc', 'E01035272', 'Dartford 001G'),
 	('9bebfd69-fbe0-4271-80fd-50a4844a9505', 'E01035273', 'Dartford 001H'),
 	('5aec763f-a3e7-4d29-ac00-f699d181d37c', 'E01035274', 'Dartford 001I'),
@@ -67908,7 +67908,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('c4c4b497-4b75-45e2-87f6-0a9c5811f6b9', 'N21000507', 'Mid_Tyrone_D'),
 	('bc3f36ef-add6-4d55-90e8-9801783d3b9a', 'N21000508', 'Mid_Tyrone_E'),
 	('be21b784-995f-4b68-be7f-f1419c221109', 'N21000509', 'Mid_Tyrone_F');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('56ab8e76-5673-432c-9b4e-74c2dcb875b6', 'N21000510', 'Mid_Tyrone_G'),
 	('77598de0-601f-4795-9514-9fe08ba50fa1', 'N21000511', 'Downshire_West_A'),
 	('7f8335e6-7c6c-40e2-8d48-82d3027db33c', 'N21000512', 'Downshire_West_B'),
@@ -68909,7 +68909,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('14080cbe-d7bc-4d02-a6f4-f719080d3457', 'S01007161', 'Carnoustie West - 06'),
 	('d7723d69-1ad0-42fd-b580-e4d43fd9a070', 'S01007162', 'Carnoustie West - 07'),
 	('59ef8858-d851-487b-a699-dc40e08fe498', 'S01007163', 'Carnoustie East - 01');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('6f1023b3-be40-4a48-b118-07440ee72727', 'S01007164', 'Carnoustie East - 02'),
 	('bb6d3221-a34c-4c76-b3e3-ed4ff7ebd160', 'S01007165', 'Carnoustie East - 03'),
 	('1f93cc04-a4b8-4645-bce6-a2c6f6a47f5d', 'S01007166', 'Carnoustie East - 04'),
@@ -69910,7 +69910,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('008544cc-6c04-4cc5-b722-125df61e5802', 'S01008162', 'Lennoxtown - 05'),
 	('6122fd0b-8816-4890-89df-61d257c2b56f', 'S01008163', 'IZ01 - 01'),
 	('8520e06e-bc0a-4674-8c22-fc1924efa047', 'S01008164', 'IZ01 - 02');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('a2578062-be85-44d1-b278-de72a92294ea', 'S01008165', 'IZ01 - 03'),
 	('02e608a0-1e11-4f87-8f75-768161b3c3dd', 'S01008166', 'IZ01 - 04'),
 	('550c2d41-3f96-476f-b6a3-1a302eb319a6', 'S01008167', 'IZ01 - 05'),
@@ -70911,7 +70911,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('68dd4dfc-e7c6-40f6-ac83-78ab3bcac7e0', 'S01009162', 'Falkirk - Camelon East - 04'),
 	('a3791675-a6d3-44b7-beff-8257fbe61f22', 'S01009163', 'Falkirk - Camelon East - 05'),
 	('88678ffc-3b78-41bc-946c-64c847bfac72', 'S01009164', 'Falkirk - Camelon West - 01');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('2692dfe4-519c-4d34-b944-4e250b622211', 'S01009165', 'Falkirk - Camelon West - 02'),
 	('88933fa9-537c-4753-8c80-b1d67f3ac76e', 'S01009166', 'Falkirk - Camelon West - 03'),
 	('f3a93a60-ebd4-4912-aec3-9070dd48965c', 'S01009167', 'Falkirk - Camelon West - 04'),
@@ -71912,7 +71912,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('dabb2b69-2d8b-4448-8b7d-d9b0f60a635f', 'S01010162', 'Cranhill, Lightburn and Queenslie South - 07'),
 	('e8d9f311-658b-4ad2-902a-97cc086d69b7', 'S01010163', 'Cranhill, Lightburn and Queenslie South - 08'),
 	('a62c55b6-e340-4ef5-ad3a-c842475b248e', 'S01010164', 'Cranhill, Lightburn and Queenslie South - 09');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('afcb57e3-f28f-47ff-af57-67c708a02175', 'S01010165', 'Craigend and Ruchazie - 01'),
 	('a143dd06-9afc-44d0-bf40-e292e9e10bbe', 'S01010166', 'Craigend and Ruchazie - 02'),
 	('4f34d962-65ba-4a65-8178-59ff65f167ee', 'S01010167', 'Craigend and Ruchazie - 03'),
@@ -72913,7 +72913,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('c199448b-38d9-4469-93ad-d226f3cfd1a4', 'S01011159', 'Forres South West and Mannachie - 01'),
 	('72784fc8-c7c6-417b-b0e8-33f033778ce2', 'S01011160', 'Forres South West and Mannachie - 02'),
 	('e3bca66d-9ae6-4666-a1d4-b9432f655375', 'S01011161', 'Forres South West and Mannachie - 03');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('34c8f143-ad76-40d3-b6ad-2019e4c38fa8', 'S01011162', 'Forres South West and Mannachie - 04'),
 	('e7fa6585-09aa-4844-9f4c-7873e23b18b4', 'S01011163', 'Forres South West and Mannachie - 05'),
 	('9c9f07e1-b05b-4241-a568-a6d558b0a5e4', 'S01011164', 'Forres South West and Mannachie - 06'),
@@ -73914,7 +73914,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('abadc481-8336-4a5e-959f-fadfecdafe7f', 'S01012161', 'Renfrew West - 03'),
 	('0328f6fb-90b1-4f28-84c8-5eb09c93e3ce', 'S01012162', 'Renfrew West - 04'),
 	('b2e6ec35-1032-4c59-8560-0245a69377a3', 'S01012163', 'Renfrew West - 05');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('445baa35-0020-4d15-8e9d-96f37b1831a0', 'S01012164', 'Renfrew West - 06'),
 	('97e26d72-98ad-4589-85c0-9035fb2c4956', 'S01012165', 'Renfrew West - 07'),
 	('d0a026ef-41f2-4413-a862-5ef6d13e2eaf', 'S01012166', 'Renfrew West - 08'),
@@ -74915,7 +74915,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('43c5accf-5f3c-42d9-a33a-16853767336c', 'S01013160', 'IZ07 - 03'),
 	('5f757228-3a0b-4288-96fd-c30ed647f563', 'S01013161', 'IZ07 - 04'),
 	('19ccaf12-aaa1-47b0-8fcb-992d16ac855d', 'S01013162', 'IZ07 - 05');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('f0a3b212-ff5d-4cf8-897a-5d6d2e2c3c37', 'S01013163', 'IZ07 - 06'),
 	('88eca7c5-3dc4-4b06-bbe3-998568f84139', 'S01013164', 'IZ08 - 01'),
 	('1b41c68e-01a5-4dba-8566-ec86958db442', 'S01013165', 'IZ08 - 02'),
@@ -75916,7 +75916,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('86e45884-3f9d-4095-a02a-0620624e33e6', 'S01014162', 'Monifieth West - 01'),
 	('847f26a6-2068-412f-8517-03822dd0c203', 'S01014163', 'Monifieth West - 02'),
 	('c9849d50-2d95-437a-9254-090ef816d9fb', 'S01014164', 'Monifieth West - 03');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('3714a645-bfd8-4dff-aa7e-7977a962bb08', 'S01014165', 'Monifieth West - 04'),
 	('732a4cd4-205c-4a17-ad82-75cba577264a', 'S01014166', 'Monifieth East - 01'),
 	('b9818ff7-d331-48b2-989e-2c64739649b7', 'S01014167', 'Monifieth East - 02'),
@@ -76917,7 +76917,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('966f48c3-0245-456c-8cf1-de2ba159df63', 'S01015160', 'Stranraer West - 04'),
 	('e373326d-9b91-4414-9c49-6a9d121e7184', 'S01015161', 'Rhins North - 01'),
 	('23fd1974-3175-4427-b9b5-69919e8dffb8', 'S01015162', 'Rhins North - 02');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('5ff16f3f-3ba4-42a0-b9c2-8f3d83f43834', 'S01015163', 'Rhins North - 03'),
 	('2bfbecaf-1d68-4a1d-8ea8-f2efe5f86aec', 'S01015164', 'Rhins North - 04'),
 	('d5258e5d-590d-4fa9-a207-d7b98a95b234', 'S01015165', 'Stranraer East - 01'),
@@ -77918,7 +77918,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('4cd7d138-8c0c-4206-ad62-b5277c0e0856', 'S01016162', 'Head of Muir and Dennyloanhead - 02'),
 	('cf3d2596-c106-4adf-b5e5-e8481ab9dd79', 'S01016163', 'Head of Muir and Dennyloanhead - 03'),
 	('3918b3d1-955a-4105-bdff-de007666ae24', 'S01016164', 'Head of Muir and Dennyloanhead - 04');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('b8c103cc-81a6-4423-99a4-52eb0b347380', 'S01016165', 'Banknock, Haggs and Longcroft - 01'),
 	('eabd1993-978e-4b68-82d9-0fcaea53f5a7', 'S01016166', 'Banknock, Haggs and Longcroft - 02'),
 	('f32d2a31-18eb-4b38-89c0-d1e69ec9c6a4', 'S01016167', 'Banknock, Haggs and Longcroft - 03'),
@@ -78919,7 +78919,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('971a9a23-b2b4-4e9a-9e30-c50100807431', 'S01017161', 'Gorbals and Hutchesontown - 03'),
 	('e3f030e0-7427-4e71-b042-ba84f20c060d', 'S01017162', 'Gorbals and Hutchesontown - 04'),
 	('20ebc82e-1419-40fc-8aa0-984e654d812c', 'S01017163', 'Gorbals and Hutchesontown - 05');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('1dbf470f-0097-42a7-aedd-f67af71b2042', 'S01017164', 'Gorbals and Hutchesontown - 06'),
 	('3a77ad28-ca7d-411e-b9bd-063667a843d7', 'S01017165', 'Gorbals and Hutchesontown - 07'),
 	('face19b9-11c7-4269-8afe-6ece49454ba1', 'S01017166', 'Gorbals and Hutchesontown - 08'),
@@ -79920,7 +79920,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('e0f90212-784c-45b3-b2fa-5bafc0a17036', 'S01018157', 'Poltonhall - 05'),
 	('589296ba-3c29-41f8-abbc-9d1f373b2345', 'S01018158', 'Poltonhall - 06'),
 	('7a7ddf8b-2d87-4380-a250-c14127613fa3', 'S01018159', 'Poltonhall - 07');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('8f0111a0-9a21-4cd7-8e41-fdf516863837', 'S01018160', 'Bonnyrigg North - 01'),
 	('7d87db1d-2a41-467f-b17b-3b32e610a962', 'S01018161', 'Bonnyrigg North - 02'),
 	('634d05ec-e292-4e11-a108-a110b691b707', 'S01018162', 'Bonnyrigg North - 03'),
@@ -80921,7 +80921,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('35404980-8f1b-4947-a459-14631367ac92', 'S01019157', 'Crieff South - 04'),
 	('876c7608-52c5-4b81-b07f-f23dac66a2e4', 'S01019158', 'Crieff South - 05'),
 	('6e31ed4b-a5e5-4469-9abb-470b2aa3b6e3', 'S01019159', 'Almondbank and Pitcairngreen - 01');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('781ca0b6-7096-48c6-8f31-6e80bd36f5d7', 'S01019160', 'Almondbank and Pitcairngreen - 02'),
 	('3561e185-289c-4a46-8260-637b75a22ea3', 'S01019161', 'Almondbank and Pitcairngreen - 03'),
 	('5e89f940-20b9-480e-9ced-de4bb78fe7f0', 'S01019162', 'Almondbank and Pitcairngreen - 04'),
@@ -81922,7 +81922,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('ad4fdafe-4a32-41a5-9c99-b4b947d1c8e0', 'S01020161', 'Uddingston and Kylepark - 06'),
 	('28788ddb-55b5-4d1e-8b12-d3cfe160d052', 'S01020162', 'Uddingston and Kylepark - 07'),
 	('6757a409-90ed-4e8b-b2e5-66ad69ac3cfe', 'S01020163', 'Uddingston and Kylepark - 08');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('11cbe4b0-3fc8-42c3-a824-59df1cca165c', 'S01020164', 'Newton - 01'),
 	('6fcd21cf-741d-4b75-94cb-976940276aa4', 'S01020165', 'Newton - 02'),
 	('b7c7d8cc-3ab3-4481-b4e8-b4ed4af6db7a', 'S01020166', 'Newton - 03'),
@@ -82923,7 +82923,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('3739e8f8-8f48-489e-89e5-0c34072b451c', 'W01000289', 'Flintshire 005A'),
 	('728e254b-a008-4255-820e-3d806120cf9c', 'W01000290', 'Flintshire 004B'),
 	('1c5a97ff-793c-4121-a170-6301519c2448', 'W01000291', 'Flintshire 005B');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('d8d924ec-7e77-4369-ad17-44acb41f45d9', 'W01000292', 'Flintshire 004C'),
 	('7aecdad1-754a-4660-b3de-f4ce8955f207', 'W01000293', 'Flintshire 004D'),
 	('23bcf790-a87b-410a-8dec-471d6e21ea10', 'W01000294', 'Flintshire 005C'),
@@ -83924,7 +83924,7 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 	('17c65288-3b8a-4033-a443-a2cf7a6c8d43', 'W01001289', 'Merthyr Tydfil 006A'),
 	('890501ca-2dec-429f-957f-b5e5456b36ad', 'W01001290', 'Merthyr Tydfil 007A'),
 	('0d0823fd-6dd3-4159-bbe3-0d4da9ed26a7', 'W01001291', 'Merthyr Tydfil 003A');
-INSERT INTO establishment.lsoa (id, code, name) VALUES
+INSERT INTO education_provider.lsoa (id, code, name) VALUES
 	('c44f3c65-8328-4d9c-8d9e-857dc60084bb', 'W01001292', 'Merthyr Tydfil 004A'),
 	('58f296a2-ddb6-4c4a-8b10-35446135b928', 'W01001293', 'Merthyr Tydfil 004B'),
 	('7b436ce6-fbe9-4113-a2bc-f60958253940', 'W01001294', 'Merthyr Tydfil 003B'),
@@ -84676,10 +84676,10 @@ INSERT INTO establishment.lsoa (id, code, name) VALUES
 
 
 --
--- Data for Name: msoa; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: msoa; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('bb008ae5-adae-44da-88ff-29ac84a61c00', 'E02000001', 'City of London 001'),
 	('5df72a11-3fe8-4bc6-971f-0170afdff03d', 'E02000002', 'Barking and Dagenham 001'),
 	('cb172bbe-2f26-4966-8c23-7930ffe1ffc6', 'E02000003', 'Barking and Dagenham 002'),
@@ -85680,7 +85680,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('f5c29e83-e991-4e5b-9688-31e908ea7194', 'E02000998', 'Bolton 015'),
 	('31b8e41d-c225-47ca-ac19-2e374e8f57d2', 'E02000999', 'Bolton 016'),
 	('4b23015e-f6b7-4c3b-9daa-d7027674789e', 'E02001000', 'Bolton 017');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('5fd161f5-8d58-4654-a5ec-78f1bed2d048', 'E02001001', 'Bolton 018'),
 	('7ddee8f4-acf5-4904-9c05-30af9cda93bb', 'E02001002', 'Bolton 019'),
 	('a8c36752-b9f6-44cd-b15a-886a128e990a', 'E02001003', 'Bolton 020'),
@@ -86681,7 +86681,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('90f8b227-3db8-4b8b-b46b-c3fc2764ca16', 'E02001998', 'Coventry 041'),
 	('acebdf44-3b8a-4831-926e-2a1f6e43d7ea', 'E02001999', 'Coventry 042'),
 	('f893723a-3a77-4a85-9c97-174967293cb2', 'E02002000', 'Dudley 001');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('97bf77f5-7b7d-4e60-9a12-6150ccc117a9', 'E02002001', 'Dudley 002'),
 	('14672df8-d545-4d9e-a0f6-af6537873ddb', 'E02002002', 'Dudley 003'),
 	('64eb4ff8-a001-4791-9f16-127cd932d5ff', 'E02002003', 'Dudley 004'),
@@ -87682,7 +87682,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('35558e74-a8c7-43d8-96c9-3527ce768f8a', 'E02002998', 'Bath and North East Somerset 014'),
 	('b7262734-20c6-474b-b164-24104a46f039', 'E02002999', 'Bath and North East Somerset 015'),
 	('eaf85770-396e-479f-a4d6-5757affae827', 'E02003000', 'Bath and North East Somerset 016');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('d31bf558-f4ba-42ff-b64d-4e823faa6299', 'E02003001', 'Bath and North East Somerset 017'),
 	('53d31805-d826-40e7-b721-87811a890382', 'E02003002', 'Bath and North East Somerset 018'),
 	('4dfa61fc-ba51-4443-a933-f8349b96f845', 'E02003003', 'Bath and North East Somerset 019'),
@@ -88683,7 +88683,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('33e785db-9fc5-4f7c-9e3e-82aef904e7ac', 'E02003998', 'Carlisle 012'),
 	('970c9a0d-3584-4fdd-9054-18d9214f2ac6', 'E02003999', 'Carlisle 013'),
 	('07b88b91-622d-47c6-b01e-c566496d71d8', 'E02004000', 'Copeland 001');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('93ad3eb3-7ba9-417a-a7c9-ae96f245ce4f', 'E02004001', 'Copeland 002'),
 	('ee3bbaf5-ecea-4c5f-a3fb-239fbf308e79', 'E02004002', 'Copeland 003'),
 	('fc780c2d-c79a-41ed-8d2b-72442887b960', 'E02004003', 'Copeland 004'),
@@ -89684,7 +89684,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('1f3c0b44-b17a-47bc-9e60-47b324e44afa', 'E02004998', 'Ashford 003'),
 	('61971fe2-70bc-42b6-ae3f-8b8022f6b8d9', 'E02004999', 'Ashford 004'),
 	('596855fa-17a2-4aec-a25f-9b9f8d9af940', 'E02005000', 'Ashford 005');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('8d3e52ee-8227-4b02-81be-e3b4d48e5813', 'E02005001', 'Ashford 006'),
 	('b287d83b-8b51-4165-8584-4bcf95ac5803', 'E02005002', 'Ashford 007'),
 	('708145df-78a9-49a6-a7e2-50481595d2cd', 'E02005003', 'Ashford 008'),
@@ -90685,7 +90685,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('fe67fc47-12e4-4299-b757-e22aa095f773', 'E02005998', 'West Oxfordshire 006'),
 	('e6c55506-31a2-4167-8b76-72d04fe5e24d', 'E02005999', 'West Oxfordshire 007'),
 	('d3a372e7-dfb9-4de1-9b7c-f6d3a1ef5eb8', 'E02006000', 'West Oxfordshire 008');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('3b603d2e-ad08-4b4f-a4a7-66dd837fe407', 'E02006001', 'West Oxfordshire 009'),
 	('ef65b207-90a8-48d6-9c8b-56b9fa3995a1', 'E02006002', 'West Oxfordshire 010'),
 	('0f2a371c-9882-4cf2-9f86-82ae7b295994', 'E02006003', 'West Oxfordshire 011'),
@@ -91686,7 +91686,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('4c600e42-7180-4fef-b9b3-b1a93df318cb', 'E02007001', 'Oldham 037'),
 	('8203f9f3-5054-430d-9d52-266bd483ba2e', 'E02007002', 'Rotherham 034'),
 	('82c4ab67-a9c7-4593-8cd4-bfa9ad48228a', 'E02007003', 'Pendle 014');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('8dae68de-6842-45e7-ab42-749e2a7b0d89', 'E02007004', 'Thurrock 021'),
 	('6cd51777-1794-47f4-8b87-8d61a1a29447', 'E02007005', 'Thurrock 022'),
 	('0b98d5d1-eacc-45e0-bb3d-31f7dce608c1', 'E02007006', 'Dorset 031'),
@@ -92687,7 +92687,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('4fa7291b-7ef6-4362-a457-8871a3d6c7ed', 'S02002119', 'Kilwinning Whitehirst Park and Woodside'),
 	('964b3f56-0cab-4450-a3a6-17510d2fa92a', 'S02002120', 'Kilwinning Pennyburn'),
 	('3b5496f1-2f6f-44c5-b6d9-cf9cc78333dd', 'S02002121', 'Kilwinning West and Blacklands');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('5dbfefe4-dbce-4047-8497-d4ba22ee882f', 'S02002122', 'Kilwinning Central and North'),
 	('805fdb74-08ce-40e8-aa70-fd2598ffd20e', 'S02002123', 'Dalry East and Rural'),
 	('cd3c40d9-3c19-48ec-a791-479ded3e9e5c', 'S02002124', 'Dalry West'),
@@ -93688,7 +93688,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('0b341434-8d1d-4e13-a1a2-2d96a46b9506', 'S02003118', 'Falkland and Freuchie'),
 	('ed9a87a6-c016-4b7f-a1f7-6c45f93a2b2d', 'S02003119', 'Auchtermuchty and Gateside'),
 	('f5069aad-4cf9-4e4a-a037-28d6440d1678', 'S02003120', 'Newburgh');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('3efe5f06-466d-420f-a4e1-ce60338f26bb', 'S02003121', 'Cupar West and Springfield'),
 	('d623e8af-f6a1-498a-b182-ce85d824b7e5', 'S02003122', 'Cupar Central'),
 	('d6f250bd-253e-4b1c-a714-007faa98b8ef', 'S02003123', 'Cupar East'),
@@ -94689,7 +94689,7 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 	('ebc87aaa-743f-4491-9cee-93b3643b239d', 'W02000271', 'Rhondda Cynon Taf 020'),
 	('610d958d-de72-4805-8322-186bebd8adfe', 'W02000272', 'Rhondda Cynon Taf 021'),
 	('f74d0559-501a-447a-8f67-2d9f7d52db03', 'W02000273', 'Rhondda Cynon Taf 022');
-INSERT INTO establishment.msoa (id, code, name) VALUES
+INSERT INTO education_provider.msoa (id, code, name) VALUES
 	('37820e99-a7c3-47a9-a8d6-769614776982', 'W02000274', 'Rhondda Cynon Taf 023'),
 	('ffef0d0d-47cf-4db6-91eb-4abdc136ea8a', 'W02000275', 'Rhondda Cynon Taf 024'),
 	('5d41e26a-e5a6-4fd4-9d1e-073d101f2654', 'W02000276', 'Rhondda Cynon Taf 025'),
@@ -94849,19 +94849,19 @@ INSERT INTO establishment.msoa (id, code, name) VALUES
 
 
 --
--- Data for Name: nursery_provision; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: nursery_provision; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.nursery_provision (nursery_provision_id, code, name) VALUES
+INSERT INTO education_provider.nursery_provision (nursery_provision_id, code, name) VALUES
 	(1, 1, 'Has Nursery Classes'),
 	(2, 2, 'No Nursery Classes');
 
 
 --
--- Data for Name: parliamentary_constituency; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: parliamentary_constituency; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.parliamentary_constituency (id, code, name) VALUES
+INSERT INTO education_provider.parliamentary_constituency (id, code, name) VALUES
 	('25ff8cf8-4a25-40ad-91c7-4b0ecb252002', '001', 'Aldershot'),
 	('23958ba9-e1fa-4e98-a01a-0ccdac151e81', '002', 'Aldridge-Brownhills'),
 	('4ad3c1a8-ec55-4e1f-a935-6c21e0ddbce7', '003', 'Altrincham and Sale West'),
@@ -95862,7 +95862,7 @@ INSERT INTO establishment.parliamentary_constituency (id, code, name) VALUES
 	('b7cd4ec2-59ae-4047-9869-ff64a64ac16b', 'D53', 'Plymouth, Moor View'),
 	('a0edb742-006c-4bf5-8499-6a7bbee61d3e', 'D54', 'Plymouth, Sutton and Devonport'),
 	('1bb5536f-cfa2-4876-be01-0f3bdeb474dd', 'D55', 'Poole');
-INSERT INTO establishment.parliamentary_constituency (id, code, name) VALUES
+INSERT INTO education_provider.parliamentary_constituency (id, code, name) VALUES
 	('30c8b6ba-3433-4f1b-ab05-99533eb501c8', 'D56', 'Poplar and Limehouse'),
 	('6b33a318-39e3-4918-a84b-fecb7855f6ec', 'D57', 'Portsmouth North'),
 	('585d5914-006c-457e-b74d-15501547ca66', 'D58', 'Portsmouth South'),
@@ -96863,7 +96863,7 @@ INSERT INTO establishment.parliamentary_constituency (id, code, name) VALUES
 	('f2c12ae5-c904-4303-ad25-6ca662871add', 'E14001468', 'Sheffield Hallam'),
 	('f52c6436-bfb7-4dc3-8ba2-1c05d26d9d37', 'E14001469', 'Sheffield Heeley'),
 	('0b9bb769-d4dd-4f08-9dd7-993eb6de49ea', 'E14001470', 'Sheffield South East');
-INSERT INTO establishment.parliamentary_constituency (id, code, name) VALUES
+INSERT INTO education_provider.parliamentary_constituency (id, code, name) VALUES
 	('5943d5c3-0aec-4d2d-8474-216554b8cd51', 'E14001471', 'Sherwood Forest'),
 	('62263d1c-e9ea-4b39-ba14-58781d9480ad', 'E14001472', 'Shipley'),
 	('a0c877c8-727a-4266-b7a4-22f54f5540d6', 'E14001473', 'Shrewsbury'),
@@ -97385,10 +97385,10 @@ INSERT INTO establishment.parliamentary_constituency (id, code, name) VALUES
 
 
 --
--- Data for Name: reason_establishment_closed; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: reason_provider_closed; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.reason_establishment_closed (reason_establishment_closed_id, code, name) VALUES
+INSERT INTO education_provider.reason_provider_closed (reason_provider_closed_id, code, name) VALUES
 	(1, '01', 'Result of Amalgamation/Merger'),
 	(2, '02', 'Closure'),
 	(3, '03', 'Change Religious Character'),
@@ -97407,10 +97407,10 @@ INSERT INTO establishment.reason_establishment_closed (reason_establishment_clos
 
 
 --
--- Data for Name: reason_establishment_opened; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: reason_provider_opened; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.reason_establishment_opened (reason_establishment_opened_id, code, name) VALUES
+INSERT INTO education_provider.reason_provider_opened (reason_provider_opened_id, code, name) VALUES
 	(1, '01', 'Result of Amalgamation'),
 	(2, '02', 'Result of Closure'),
 	(3, '03', 'Change Religious Character'),
@@ -97427,10 +97427,10 @@ INSERT INTO establishment.reason_establishment_opened (reason_establishment_open
 
 
 --
--- Data for Name: religious_character; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: religious_character; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.religious_character (religious_character_id, code, name) VALUES
+INSERT INTO education_provider.religious_character (religious_character_id, code, name) VALUES
 	(1, '02', 'Church of England'),
 	(2, '03', 'Roman Catholic'),
 	(3, '04', 'Methodist'),
@@ -97482,10 +97482,10 @@ INSERT INTO establishment.religious_character (religious_character_id, code, nam
 
 
 --
--- Data for Name: religious_ethos; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: religious_ethos; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.religious_ethos (religious_ethos_id, code, name) VALUES
+INSERT INTO education_provider.religious_ethos (religious_ethos_id, code, name) VALUES
 	(1, '02', 'Church of England'),
 	(2, '03', 'Roman Catholic'),
 	(3, '04', 'Methodist'),
@@ -97537,19 +97537,19 @@ INSERT INTO establishment.religious_ethos (religious_ethos_id, code, name) VALUE
 
 
 --
--- Data for Name: section_41_approval_status; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: section_41_approval_status; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.section_41_approval_status (section_41_approval_status_id, code, name) VALUES
+INSERT INTO education_provider.section_41_approval_status (section_41_approval_status_id, code, name) VALUES
 	(1, '1', 'Approved'),
 	(2, '2', 'Not approved');
 
 
 --
--- Data for Name: sen; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: sen; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.sen (sen_id, code, name) VALUES
+INSERT INTO education_provider.sen (sen_id, code, name) VALUES
 	(1, '01', 'VI - Visual Impairment'),
 	(2, '02', 'HI - Hearing Impairment'),
 	(3, '03', 'SLCN - Speech, language and Communication'),
@@ -97565,29 +97565,29 @@ INSERT INTO establishment.sen (sen_id, code, name) VALUES
 
 
 --
--- Data for Name: sixth_form_provision; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: sixth_form_provision; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.sixth_form_provision (sixth_form_provision_id, code, name) VALUES
+INSERT INTO education_provider.sixth_form_provision (sixth_form_provision_id, code, name) VALUES
 	(1, 1, 'Has a sixth form'),
 	(2, 2, 'Does not have a sixth form');
 
 
 --
--- Data for Name: specialist_provision_type; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: specialist_provision_type; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.specialist_provision_type (specialist_provision_type_id, code, name) VALUES
+INSERT INTO education_provider.specialist_provision_type (specialist_provision_type_id, code, name) VALUES
 	(1, 1, 'Resource Provision'),
 	(2, 2, 'SEN Unit'),
 	(3, 3, 'Resource Provision and SEN Unit');
 
 
 --
--- Data for Name: urban_rural; Type: TABLE DATA; Schema: establishment; Owner: -
+-- Data for Name: urban_rural; Type: TABLE DATA; Schema: education_provider; Owner: -
 --
 
-INSERT INTO establishment.urban_rural (id, code, name) VALUES
+INSERT INTO education_provider.urban_rural (id, code, name) VALUES
 	(1, '1', '(Scotland) Large Urban Area'),
 	(2, '2', '(Scotland) Other Urban Area'),
 	(3, '3', '(Scotland) Accessible Small Town'),
@@ -97618,136 +97618,136 @@ INSERT INTO establishment.urban_rural (id, code, name) VALUES
 
 
 --
--- Name: admissions_policy_admissions_policy_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: admissions_policy_admissions_policy_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.admissions_policy_admissions_policy_id_seq', 4, true);
-
-
---
--- Name: boarding_provision_boarding_provision_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.boarding_provision_boarding_provision_id_seq', 4, true);
+SELECT pg_catalog.setval('education_provider.admissions_policy_admissions_policy_id_seq', 4, true);
 
 
 --
--- Name: education_phase_education_phase_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: boarding_provision_boarding_provision_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.education_phase_education_phase_id_seq', 7, true);
-
-
---
--- Name: establishment_status_establishment_status_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.establishment_status_establishment_status_id_seq', 4, true);
+SELECT pg_catalog.setval('education_provider.boarding_provision_boarding_provision_id_seq', 4, true);
 
 
 --
--- Name: establishment_type_category_establishment_type_category_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: education_phase_education_phase_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.establishment_type_category_establishment_type_category_id_seq', 11, true);
-
-
---
--- Name: establishment_type_establishment_type_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.establishment_type_establishment_type_id_seq', 41, true);
+SELECT pg_catalog.setval('education_provider.education_phase_education_phase_id_seq', 7, true);
 
 
 --
--- Name: further_education_type_further_education_type_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: provider_status_provider_status_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.further_education_type_further_education_type_id_seq', 8, true);
-
-
---
--- Name: gender_of_entry_type_gender_of_entry_type_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.gender_of_entry_type_gender_of_entry_type_id_seq', 3, true);
+SELECT pg_catalog.setval('education_provider.provider_status_provider_status_id_seq', 4, true);
 
 
 --
--- Name: local_authority_jurisdiction_local_authority_jurisdiction_i_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: provider_type_category_provider_type_category_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.local_authority_jurisdiction_local_authority_jurisdiction_i_seq', 2, true);
-
-
---
--- Name: nursery_provision_nursery_provision_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.nursery_provision_nursery_provision_id_seq', 2, true);
+SELECT pg_catalog.setval('education_provider.provider_type_category_provider_type_category_id_seq', 11, true);
 
 
 --
--- Name: reason_establishment_closed_reason_establishment_closed_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: provider_type_provider_type_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.reason_establishment_closed_reason_establishment_closed_id_seq', 15, true);
-
-
---
--- Name: reason_establishment_opened_reason_establishment_opened_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.reason_establishment_opened_reason_establishment_opened_id_seq', 13, true);
+SELECT pg_catalog.setval('education_provider.provider_type_provider_type_id_seq', 41, true);
 
 
 --
--- Name: religious_character_religious_character_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: further_education_type_further_education_type_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.religious_character_religious_character_id_seq', 48, true);
-
-
---
--- Name: religious_ethos_religious_ethos_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.religious_ethos_religious_ethos_id_seq', 48, true);
+SELECT pg_catalog.setval('education_provider.further_education_type_further_education_type_id_seq', 8, true);
 
 
 --
--- Name: section_41_approval_status_section_41_approval_status_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: gender_of_entry_type_gender_of_entry_type_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.section_41_approval_status_section_41_approval_status_id_seq', 2, true);
-
-
---
--- Name: sen_sen_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.sen_sen_id_seq', 12, true);
+SELECT pg_catalog.setval('education_provider.gender_of_entry_type_gender_of_entry_type_id_seq', 3, true);
 
 
 --
--- Name: sixth_form_provision_sixth_form_provision_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: local_authority_jurisdiction_local_authority_jurisdiction_i_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.sixth_form_provision_sixth_form_provision_id_seq', 2, true);
-
-
---
--- Name: specialist_provision_type_specialist_provision_type_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
---
-
-SELECT pg_catalog.setval('establishment.specialist_provision_type_specialist_provision_type_id_seq', 3, true);
+SELECT pg_catalog.setval('education_provider.local_authority_jurisdiction_local_authority_jurisdiction_i_seq', 2, true);
 
 
 --
--- Name: urban_rural_id_seq; Type: SEQUENCE SET; Schema: establishment; Owner: -
+-- Name: nursery_provision_nursery_provision_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
 --
 
-SELECT pg_catalog.setval('establishment.urban_rural_id_seq', 27, true);
+SELECT pg_catalog.setval('education_provider.nursery_provision_nursery_provision_id_seq', 2, true);
+
+
+--
+-- Name: reason_provider_closed_reason_provider_closed_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.reason_provider_closed_reason_provider_closed_id_seq', 15, true);
+
+
+--
+-- Name: reason_provider_opened_reason_provider_opened_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.reason_provider_opened_reason_provider_opened_id_seq', 13, true);
+
+
+--
+-- Name: religious_character_religious_character_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.religious_character_religious_character_id_seq', 48, true);
+
+
+--
+-- Name: religious_ethos_religious_ethos_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.religious_ethos_religious_ethos_id_seq', 48, true);
+
+
+--
+-- Name: section_41_approval_status_section_41_approval_status_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.section_41_approval_status_section_41_approval_status_id_seq', 2, true);
+
+
+--
+-- Name: sen_sen_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.sen_sen_id_seq', 12, true);
+
+
+--
+-- Name: sixth_form_provision_sixth_form_provision_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.sixth_form_provision_sixth_form_provision_id_seq', 2, true);
+
+
+--
+-- Name: specialist_provision_type_specialist_provision_type_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.specialist_provision_type_specialist_provision_type_id_seq', 3, true);
+
+
+--
+-- Name: urban_rural_id_seq; Type: SEQUENCE SET; Schema: education_provider; Owner: -
+--
+
+SELECT pg_catalog.setval('education_provider.urban_rural_id_seq', 27, true);
 
 
 --

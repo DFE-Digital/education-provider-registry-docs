@@ -1,27 +1,27 @@
-# Establishment API demo
+# Education provider API demo
 
-A small .NET 10 program that serves the [Establishment API specification](../establishment-api-spec.md) and the [linked establishments API specification](../linked-establishments-api-spec.md) (contract 1.0.0), with the pagination extension described below. Its [OpenAPI 3 contract](openapi.json) describes the demo's routes and response shapes. It reads from the local read replica at `127.0.0.1:5432/read_projection`, which is populated by the [local schema automation](../../models/schema/local-schema-and-migration-guide.md).
+A small .NET 10 program that serves the [Education provider API specification](../education-provider-api-spec.md) and the [linked education providers API specification](../linked-education-providers-api-spec.md) (contract 1.0.0), with the pagination extension described below. Its [OpenAPI 3 contract](openapi.json) describes the demo's routes and response shapes. It reads from the local read replica at `127.0.0.1:5432/read_projection`, which is populated by the [local schema automation](../../models/schema/local-schema-and-migration-guide.md).
 
 ```http
-GET /v1/establishments/{URN}
-GET /v1/establishment-types
+GET /v1/education-providers/{URN}
+GET /v1/education-provider-types
 GET /openapi/v1.json
 GET /swagger
-GET /v1/establishments
-GET /v1/establishments?establishmenttype=01,02,03
-GET /v1/establishments?establishmenttype=01,02,03&status=open
-GET /v1/establishments?status=open
-GET /v1/establishments?status=closed
-GET /v1/establishments?page=2
-GET /v1/establishments?page=2&pageSize=100&status=open
-GET /v1/establishments?include=reorganisations
+GET /v1/education-providers
+GET /v1/education-providers?educationprovidertype=01,02,03
+GET /v1/education-providers?educationprovidertype=01,02,03&status=open
+GET /v1/education-providers?status=open
+GET /v1/education-providers?status=closed
+GET /v1/education-providers?page=2
+GET /v1/education-providers?page=2&pageSize=100&status=open
+GET /v1/education-providers?include=reorganisations
 ```
 
 It's a demo, not production code. It runs on `http://localhost:5080` and only listens on your own machine.
 
-## Establishment types and filtering
+## Education provider types and filtering
 
-`GET /v1/establishment-types` returns every row from `establishment.establishment_type`, ordered by code, as a bare JSON array. Each object contains only `code` and `name`. Codes retain leading zeroes. The endpoint accepts no query parameters.
+`GET /v1/education-provider-types` returns every row from `education_provider.provider_type`, ordered by code, as a bare JSON array. Each object contains only `code` and `name`. Codes retain leading zeroes. The endpoint accepts no query parameters.
 
 ```json
 [
@@ -32,21 +32,21 @@ It's a demo, not production code. It runs on `http://localhost:5080` and only li
 ]
 ```
 
-This is an abbreviated example; the endpoint returns the full loaded lookup, including types with no published establishments.
+This is an abbreviated example; the endpoint returns the full loaded lookup, including types with no published education providers.
 
-`establishmenttype=01,02,03` selects any of those type codes (**OR**). It combines with `status` using **AND**, before pagination. Supply the parameter once, using comma-separated two-digit strings without spaces. Empty entries, repeated parameters and malformed codes return `400 invalid-establishmenttype-filter`. Duplicate codes have no additional effect. Well-formed codes absent from the lookup match no establishments.
+`educationprovidertype=01,02,03` selects any of those type codes (**OR**). It combines with `status` using **AND**, before pagination. Supply the parameter once, using comma-separated two-digit strings without spaces. Empty entries, repeated parameters and malformed codes return `400 invalid-educationprovidertype-filter`. Duplicate codes have no additional effect. Well-formed codes absent from the lookup match no education providers.
 
-## Linked establishments
+## Linked education providers
 
-Every establishment payload can carry `linkedEstablishments`, as the [linked establishments API specification](../linked-establishments-api-spec.md) describes:
+Every education provider payload can carry `linkedEducationProviders`, as the [linked education providers API specification](../linked-education-providers-api-spec.md) describes:
 
 - The detail endpoint always returns all of it: `reorganisations`, `precededBy`, `succeededBy`, `receivedProvisionFrom`, `gaveProvisionTo` and `associations`.
 - The collection returns the direction lists and `associations`. Add `include=reorganisations` to get reorganisations as well. It isn't a filter, and it's kept in the next-page link.
 - Empty values, repeated parameters or anything other than `reorganisations` return `400 invalid-include-parameter`.
 
-The demo reads the reorganisation, succession, provision transfer and association tables. It lists an item only when every establishment in it is Open or Closed. If the database was built before those tables existed, the payload simply has no `linkedEstablishments`.
+The demo reads the reorganisation, succession, provision transfer and association tables. It lists an item only when every education provider in it is Open or Closed. If the database was built before those tables existed, the payload simply has no `linkedEducationProviders`.
 
-The default fixture has no links between its three schools, so you'll only see `linkedEstablishments` against a database with reorganisation data.
+The default fixture has no links between its three schools, so you'll only see `linkedEducationProviders` against a database with reorganisation data.
 
 ## OpenAPI resource
 
@@ -56,7 +56,7 @@ Open <http://localhost:5080/openapi/v1.json> or request:
 GET /openapi/v1.json
 ```
 
-This serves the maintained [demo OpenAPI 3 contract](openapi.json), bundled with the shared establishment and problem schemas so consumers need only one URL. It includes the establishment-types resource, OR/AND filter description and the demo's pagination envelope. It supports ETags and conditional requests and is available without a database connection. The relative server URL uses the origin serving the document, including when the demo runs on a different port.
+This serves the maintained [demo OpenAPI 3 contract](openapi.json), bundled with the shared education provider and problem schemas so consumers need only one URL. It includes the education-provider-types resource, OR/AND filter description and the demo's pagination envelope. It supports ETags and conditional requests and is available without a database connection. The relative server URL uses the origin serving the document, including when the demo runs on a different port.
 
 ```powershell
 Invoke-RestMethod http://localhost:5080/openapi/v1.json | ConvertTo-Json -Depth 30
@@ -66,15 +66,15 @@ Invoke-RestMethod http://localhost:5080/openapi/v1.json | ConvertTo-Json -Depth 
 
 Open <http://localhost:5080/swagger> to browse the API and send **Try it out** requests from your browser. Swagger UI loads the existing `/openapi/v1.json` resource, including its OR/AND filter descriptions and response schemas. The UI's HTML, JavaScript and CSS are served locally from the Swagger UI package; no CDN is required. It follows the demo's port when you override `--urls`.
 
-The OpenAPI JSON can also be imported into other API clients. Swagger UI and the specification resource are available without a database connection; establishment requests still need the local database.
+The OpenAPI JSON can also be imported into other API clients. Swagger UI and the specification resource are available without a database connection; education provider requests still need the local database.
 
 ## Pagination
 
-The collection defaults to `page=1` and `pageSize=1000`, ordered by URN. Both parameters must be positive integers supplied once; `pageSize` has a maximum of 10,000. The optional `status` and `establishmenttype` filters apply before pagination. They, and `include`, are preserved in the next-page link.
+The collection defaults to `page=1` and `pageSize=1000`, ordered by URN. Both parameters must be positive integers supplied once; `pageSize` has a maximum of 10,000. The optional `status` and `educationprovidertype` filters apply before pagination. They, and `include`, are preserved in the next-page link.
 
-The collection now returns an object containing `items`, `page`, `pageSize`, `hasNextPage` and `next`. This pagination envelope is a demo extension to contract 1.0.0's bare collection array; the individual-establishment endpoint is unchanged.
+The collection now returns an object containing `items`, `page`, `pageSize`, `hasNextPage` and `next`. This pagination envelope is a demo extension to contract 1.0.0's bare collection array; the individual-education-provider endpoint is unchanged.
 
-Follow the relative `next` URL, for example `/v1/establishments?page=2&pageSize=1000`, until `hasNextPage` is `false` and `next` is `null`. A page beyond the available data returns an empty `items` array and the same final-page indicators. An exactly full final page also returns `hasNextPage: false`.
+Follow the relative `next` URL, for example `/v1/education-providers?page=2&pageSize=1000`, until `hasNextPage` is `false` and `next` is `null`. A page beyond the available data returns an empty `items` array and the same final-page indicators. An exactly full final page also returns `hasNextPage: false`.
 
 Each request reads a consistent snapshot, but rebuilding or changing the dataset between page requests can shift records between pages.
 
@@ -84,20 +84,20 @@ You need:
 
 - the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - PostgreSQL running locally on port 5432
-- the `read_projection` database, populated from the transactional Establishment database by the local replication workflow
+- the `read_projection` database, populated from the transactional Education Provider database by the local replication workflow
 
 If the .NET 10 SDK is not installed, install it from <https://dotnet.microsoft.com/download/dotnet/10.0>.
 
 The checked-in SQL rebuild is for the small reorganisation test dataset. It
-recreates the transactional `establishment` database on port 5433 and refreshes
-`read_projection` through logical replication with 53 establishments. It
+recreates the transactional `education_provider` database on port 5433 and refreshes
+`read_projection` through logical replication with 53 education providers. It
 replaces the replicated dataset; do not run it if you need to preserve the
 current read-replica contents.
 
 Run it from the repository root only when that test dataset is wanted:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-establishment-from-checked-in-sql.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-provider-from-checked-in-sql.ps1"
 ```
 
 The demo uses `%APPDATA%\postgresql\pgpass.conf` for its PostgreSQL password.
@@ -123,16 +123,16 @@ dotnet run --configuration Release -- --urls http://localhost:5090
 ## Try it
 
 ```powershell
-Invoke-RestMethod http://localhost:5080/v1/establishments/137603 | ConvertTo-Json -Depth 10
-Invoke-RestMethod http://localhost:5080/v1/establishment-types | ConvertTo-Json
-Invoke-RestMethod "http://localhost:5080/v1/establishments?establishmenttype=01,02,03&status=open" | ConvertTo-Json -Depth 10
-Invoke-RestMethod "http://localhost:5080/v1/establishments?status=open" | ConvertTo-Json -Depth 10
-curl.exe -i http://localhost:5080/v1/establishments/ABC
+Invoke-RestMethod http://localhost:5080/v1/education-providers/137603 | ConvertTo-Json -Depth 10
+Invoke-RestMethod http://localhost:5080/v1/education-provider-types | ConvertTo-Json
+Invoke-RestMethod "http://localhost:5080/v1/education-providers?educationprovidertype=01,02,03&status=open" | ConvertTo-Json -Depth 10
+Invoke-RestMethod "http://localhost:5080/v1/education-providers?status=open" | ConvertTo-Json -Depth 10
+curl.exe -i http://localhost:5080/v1/education-providers/ABC
 ```
 
 
 
-A browser works too. Open <http://localhost:5080/v1/establishments/109613>.
+A browser works too. Open <http://localhost:5080/v1/education-providers/109613>.
 
 The checked-in test dataset includes these three original sanity-check schools:
 
@@ -144,7 +144,7 @@ The checked-in test dataset includes these three original sanity-check schools:
 
 Some checked-in fixture values are intentionally obfuscated; for example,
 addresses may say "obfuscated" and phone numbers may be "111111". The API's
-read-replica database can contain many more establishments than these examples.
+read-replica database can contain many more education providers than these examples.
 
 ## Settings
 
@@ -159,7 +159,7 @@ Settings live in `appsettings.json`. You can override any of them with an enviro
 For example, to point at a different database:
 
 ```powershell
-$env:ConnectionStrings__Registry = 'Host=127.0.0.1;Port=5432;Database=establishment_test;Username=postgres'
+$env:ConnectionStrings__Registry = 'Host=127.0.0.1;Port=5432;Database=provider_test;Username=postgres'
 dotnet run --configuration Release
 ```
 
@@ -175,9 +175,9 @@ Every connection is read-only. The connection string turns on `default_transacti
 - **Negotiation.** `Accept` and `Accept-Encoding` support quality values. You get gzip when you ask for it, and a 406 when nothing you accept is available.
 - **ETags.** SHA-256 of the exact bytes sent, after gzip, as Base64url. `If-None-Match` uses weak comparison and accepts `*`. A match returns 304.
 - **Headers.** `API-Version`, `API-Status`, `X-Request-ID` and `Data-Last-Refreshed-At` go on every response, including 429s.
-- **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `establishment_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp. If the database has no `establishment_subscription`, such as a plain copy without replication, the demo uses the latest `last_changed_date` in `establishment_lifecycle` instead.
+- **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `education_provider_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp. If the database has no `education_provider_subscription`, such as a plain copy without replication, the demo uses the latest `last_changed_date` in `provider_lifecycle` instead.
 - **One consistent view.** Each request reads in one repeatable-read transaction.
 - **Representation.** Nulls, empty strings, empty objects and empty arrays are left out. Zero and false are kept. Codes keep their leading zeroes.
-- **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. Linked establishment arrays follow the ordering rules in the linked establishments specification.
+- **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. Linked education provider arrays follow the ordering rules in the linked education providers specification.
 - **Rate limiting.** Over the limit, you get a 429 with `Retry-After`.
 - **Outages.** If the database is down, you get a 503 `publication-unavailable`. Unexpected failures return a 500 with no internal detail.

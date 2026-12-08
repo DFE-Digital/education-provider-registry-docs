@@ -11,8 +11,8 @@
   "responses": [
     {
       "method": "GET",
-      "path": "/v1/establishments/137603",
-      "url": "http://localhost:5080/v1/establishments/137603",
+      "path": "/v1/education-providers/137603",
+      "url": "http://localhost:5080/v1/education-providers/137603",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -22,13 +22,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments_137603.json",
+      "bodyFile": "GET_v1_education-providers_137603.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishment-types",
-      "url": "http://localhost:5080/v1/establishment-types",
+      "path": "/v1/education-provider-types",
+      "url": "http://localhost:5080/v1/education-provider-types",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -38,13 +38,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishment-types.json",
+      "bodyFile": "GET_v1_education-provider-types.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments",
-      "url": "http://localhost:5080/v1/establishments",
+      "path": "/v1/education-providers",
+      "url": "http://localhost:5080/v1/education-providers",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -54,13 +54,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments.json",
+      "bodyFile": "GET_v1_education-providers.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments?establishmenttype=01,02,03",
-      "url": "http://localhost:5080/v1/establishments?establishmenttype=01,02,03",
+      "path": "/v1/education-providers?educationprovidertype=01,02,03",
+      "url": "http://localhost:5080/v1/education-providers?educationprovidertype=01,02,03",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -70,13 +70,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments__establishmenttype=01,02,03.json",
+      "bodyFile": "GET_v1_education-providers__educationprovidertype=01,02,03.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments?establishmenttype=01,02,03\u0026status=open",
-      "url": "http://localhost:5080/v1/establishments?establishmenttype=01,02,03\u0026status=open",
+      "path": "/v1/education-providers?educationprovidertype=01,02,03\u0026status=open",
+      "url": "http://localhost:5080/v1/education-providers?educationprovidertype=01,02,03\u0026status=open",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -86,13 +86,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments__establishmenttype=01,02,03\u0026status=open.json",
+      "bodyFile": "GET_v1_education-providers__educationprovidertype=01,02,03\u0026status=open.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments?status=open",
-      "url": "http://localhost:5080/v1/establishments?status=open",
+      "path": "/v1/education-providers?status=open",
+      "url": "http://localhost:5080/v1/education-providers?status=open",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -102,13 +102,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments__status=open.json",
+      "bodyFile": "GET_v1_education-providers__status=open.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments?status=closed",
-      "url": "http://localhost:5080/v1/establishments?status=closed",
+      "path": "/v1/education-providers?status=closed",
+      "url": "http://localhost:5080/v1/education-providers?status=closed",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -118,13 +118,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments__status=closed.json",
+      "bodyFile": "GET_v1_education-providers__status=closed.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments?page=2",
-      "url": "http://localhost:5080/v1/establishments?page=2",
+      "path": "/v1/education-providers?page=2",
+      "url": "http://localhost:5080/v1/education-providers?page=2",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -134,13 +134,13 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments__page=2.json",
+      "bodyFile": "GET_v1_education-providers__page=2.json",
       "representation": "actual-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/establishments?page=2\u0026pageSize=100\u0026status=open",
-      "url": "http://localhost:5080/v1/establishments?page=2\u0026pageSize=100\u0026status=open",
+      "path": "/v1/education-providers?page=2\u0026pageSize=100\u0026status=open",
+      "url": "http://localhost:5080/v1/education-providers?page=2\u0026pageSize=100\u0026status=open",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -150,7 +150,7 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_establishments__page=2\u0026pageSize=100\u0026status=open.json",
+      "bodyFile": "GET_v1_education-providers__page=2\u0026pageSize=100\u0026status=open.json",
       "representation": "actual-json-response-body"
     }
   ]

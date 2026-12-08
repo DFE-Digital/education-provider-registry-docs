@@ -65,7 +65,7 @@ Expect(TimelineStore.LifecycleWarnings(
 Expect(TimelineStore.LifecycleWarnings(
     [oldSchool with {Status="Closed"},newSchool with {Status="Open"}],
     [new("succession",oldSchool.Urn,newSchool.Urn)]).Count.ToString(),"0");
-using var extract = File.OpenText(Path.Combine(AppContext.BaseDirectory, "data", "establishment-links.csv"));
+using var extract = File.OpenText(Path.Combine(AppContext.BaseDirectory, "data", "provider-links.csv"));
 var sourceLinks = new SourceLinks(extract);
 ItemParticipant[] sedbergh = [
     new(121739,"Sedbergh Junior School","Closed",[],"from",false),
@@ -130,9 +130,9 @@ if (groupArgument is not null)
     if (!group.Found || group.Group is null)
         throw new InvalidOperationException($"Group UID {uid} was not found in read_projection.");
     Expect(group.Group.Uid, uid);
-    if (group.Establishments.Count == 0)
+    if (group.Providers.Count == 0)
         throw new InvalidOperationException($"Group UID {uid} has no establishment members in read_projection.");
-    Console.WriteLine($"PASS: group UID {uid} returned {group.Establishments.Count} establishments.");
+    Console.WriteLine($"PASS: group UID {uid} returned {group.Providers.Count} establishments.");
 }
 
 Console.WriteLine($"PASS: {checkedCount} prototype language, lifecycle, source-link and group UID checks. Web app was not started.");

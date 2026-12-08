@@ -10,7 +10,7 @@ in order.
 
     Import-Module ./models/schema/automation/EprLocalAutomation/EprLocalAutomation.psm1
     $target = New-PostgresTarget
-    Invoke-EstablishmentTests -Target $target -Selection (Get-FixtureSelection)
+    Invoke-ProviderTests -Target $target -Selection (Get-FixtureSelection)
 
 Private/ holds internal helpers. Public/ holds the exported functions, one file
 per area. See ../README.md for the full list.
@@ -40,12 +40,12 @@ Export-ModuleMember -Function @(
     'Remove-RunWorkspace'
 
     # Database build
-    'Assert-EstablishmentBuildInputs'
-    'Reset-EstablishmentSchema'
+    'Assert-ProviderBuildInputs'
+    'Reset-ProviderSchema'
     'Import-ReferenceSeed'
-    'Initialize-EstablishmentDatabase'
-    'Resolve-LinkedEstablishmentSelection'
-    'Import-EstablishmentReorganisations'
+    'Initialize-ProviderDatabase'
+    'Resolve-LinkedProviderSelection'
+    'Import-ProviderReorganisations'
     'Import-ConfiguredReorganisations'
 
     # Loading from the local BAU copy
@@ -58,24 +58,24 @@ Export-ModuleMember -Function @(
     'Import-LocalAuthorityCouncilFixture'
     'Import-MaintenanceObservationFixture'
     'Import-ProprietorReviewQueue'
-    'Import-DevelopmentEstablishmentSeed'
+    'Import-DevelopmentProviderSeed'
     'Import-DevelopmentRelationships'
     'Start-DevelopmentSeedRun'
     'Complete-DevelopmentSeedRun'
 
     # Checked-in fixtures
-    'Import-CheckedInEstablishmentFixture'
+    'Import-CheckedInProviderFixture'
     'Import-CheckedInReorganisationExamples'
-    'Export-EstablishmentFixture'
-    'Export-SelectedEstablishmentFixture'
-    'Get-SelectedEstablishmentFixtureManifest'
-    'Import-SelectedEstablishmentFixture'
+    'Export-ProviderFixture'
+    'Export-SelectedProviderFixture'
+    'Get-SelectedProviderFixtureManifest'
+    'Import-SelectedProviderFixture'
 
     # Tests and reports
-    'Test-EstablishmentUrnValidation'
-    'Test-EstablishmentCoreValidation'
-    'Test-EstablishmentApproval'
-    'Test-EstablishmentScope'
-    'Invoke-EstablishmentTests'
-    'Invoke-EstablishmentToolingTests'
+    'Test-ProviderUrnValidation'
+    'Test-ProviderCoreValidation'
+    'Test-ProviderApproval'
+    'Test-ProviderScope'
+    'Invoke-ProviderTests'
+    'Invoke-ProviderToolingTests'
 )

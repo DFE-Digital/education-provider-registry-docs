@@ -26,7 +26,7 @@ It tests two things:
 
 ## Run it
 
-You need the .NET 10 SDK and a Read Projection with the establishment schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
+You need the .NET 10 SDK and a Read Projection with the education provider schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
 
 ```bash
 cd prototypes/model-validation-app

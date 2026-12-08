@@ -8,14 +8,14 @@ BEGIN;
 CREATE TEMP TABLE source_governance_appointment_fixture (
     governance_appointment_id uuid NOT NULL DEFAULT gen_random_uuid(),
     source_governance_appointment_id numeric(19, 0),
-    establishment_urn integer,
+    provider_urn integer,
     governance_role_type_id smallint,
     office_holder_role_type_id smallint,
     term_start_date date,
     term_end_date date
 ) ON COMMIT DROP;
 
-\copy source_governance_appointment_fixture (source_governance_appointment_id, establishment_urn, governance_role_type_id, office_holder_role_type_id, term_start_date, term_end_date) FROM '__FIXTURE_PATH__' WITH (FORMAT csv, HEADER true, DELIMITER '|', NULL 'NULL')
+\copy source_governance_appointment_fixture (source_governance_appointment_id, provider_urn, governance_role_type_id, office_holder_role_type_id, term_start_date, term_end_date) FROM '__FIXTURE_PATH__' WITH (FORMAT csv, HEADER true, DELIMITER '|', NULL 'NULL')
 
 DO $$
 BEGIN
@@ -31,10 +31,10 @@ BEGIN
         FROM source_governance_appointment_fixture
         WHERE source_governance_appointment_id IS NULL
            OR source_governance_appointment_id <= 0
-           OR establishment_urn IS NULL
-           OR establishment_urn NOT BETWEEN 1 AND 999999
+           OR provider_urn IS NULL
+           OR provider_urn NOT BETWEEN 1 AND 999999
     ) THEN
-        RAISE EXCEPTION 'Fixture contains a missing or invalid appointment identifier or establishment URN.';
+        RAISE EXCEPTION 'Fixture contains a missing or invalid appointment identifier or education provider URN.';
     END IF;
 
     IF EXISTS (
@@ -54,7 +54,7 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Fixture contains a missing or unmapped BAU appointment role.'
             USING DETAIL = (SELECT jsonb_agg(to_jsonb(rejected))::text FROM (
-                SELECT source_governance_appointment_id, establishment_urn, governance_role_type_id
+                SELECT source_governance_appointment_id, provider_urn, governance_role_type_id
                 FROM source_governance_appointment_fixture
                 WHERE governance_role_type_id IS NULL OR governance_role_type_id NOT IN (1, 2, 3, 4, 5, 6, 7)
                 ORDER BY source_governance_appointment_id LIMIT 20
@@ -84,12 +84,12 @@ END $$;
 
 INSERT INTO governance.governance_appointment (
     governance_appointment_id,
-    establishment_urn,
+    provider_urn,
     governance_role_type_id
 )
 SELECT
     governance_appointment_id,
-    establishment_urn,
+    provider_urn,
     governance_role_type_id
 FROM source_governance_appointment_fixture;
 

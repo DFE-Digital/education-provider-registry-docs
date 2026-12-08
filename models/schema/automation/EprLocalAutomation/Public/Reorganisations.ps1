@@ -1,13 +1,13 @@
 # A subset rebuild loads the entire linked set before any reorganisation rows.
-function Resolve-LinkedEstablishmentSelection {
+function Resolve-LinkedProviderSelection {
     param([Parameter(Mandatory)]$Source,[Parameter(Mandatory)][string]$WorkingDirectory,[int[]]$Urn=@())
     if ($Urn.Count -eq 0) { return }
     foreach ($selectedUrn in $Urn) {
         if ($selectedUrn -lt 1 -or $selectedUrn -gt 999999) { throw "Invalid selected URN: $selectedUrn" }
     }
-    $csv=Join-Path $WorkingDirectory 'resolved-establishment-selection.csv'
-    Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath 'establishment/transforms/linked-establishment-selection-from-bau.sql') `
-        -Variables @{URNS=($Urn -join ',')} -CsvPath $csv -RowCount AtLeastOne -Description 'linked establishment selection' | Out-Null
+    $csv=Join-Path $WorkingDirectory 'resolved-provider-selection.csv'
+    Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath 'education-provider/transforms/linked-provider-selection-from-bau.sql') `
+        -Variables @{URNS=($Urn -join ',')} -CsvPath $csv -RowCount AtLeastOne -Description 'linked education provider selection' | Out-Null
     $resolved=@(Import-Csv -LiteralPath $csv -Delimiter '|' | ForEach-Object {[int]$_.urn} | Sort-Object -Unique)
     Write-Host "Selected URNs: $($Urn -join ', '); resolved linked set: $($resolved -join ', ')."
     return $resolved
@@ -16,7 +16,7 @@ function Import-ConfiguredReorganisations {
     param([Parameter(Mandatory)]$Source,[Parameter(Mandatory)]$Target,
           [Parameter(Mandatory)][string]$WorkingDirectory,[int[]]$Urn=@(),
           [Parameter(Mandatory)][guid]$MigrationRunId,
-          [string]$CaseFile=(Get-SchemaPath 'establishment/cases/reorganisation-migration-cases.json'))
+          [string]$CaseFile=(Get-SchemaPath 'education-provider/cases/reorganisation-migration-cases.json'))
     $cases=(Get-Content -LiteralPath $CaseFile -Raw | ConvertFrom-Json).cases
     foreach ($case in $cases) {
         if (-not $case.migration_enabled) { continue }
@@ -32,7 +32,7 @@ function Import-ConfiguredReorganisations {
         $sourceRows=@{}
         foreach ($dataset in @('links','participants')) {
             $csv=Join-Path $WorkingDirectory ('reorganisation-'+$case.case_id+'-'+$dataset+'.csv')
-            Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath ("establishment/transforms/reorganisation-"+$dataset+"-from-bau.sql")) `
+            Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath ("education-provider/transforms/reorganisation-"+$dataset+"-from-bau.sql")) `
                 -Variables @{URNS=($caseUrns -join ',')} -CsvPath $csv -RowCount Any -Description ("reorganisation "+$case.case_id+" "+$dataset) | Out-Null
             $sourceRows[$dataset]=@(Import-Csv -LiteralPath $csv -Delimiter '|')
         }

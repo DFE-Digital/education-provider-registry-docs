@@ -6,7 +6,7 @@ using ReorganisationTimeline;
 //   GET /reorganisations.html  the reorganisation timeline
 //   GET /groups.html           the group lookup page
 //   GET /api/timeline?urn=...  reorganisations for that URN, optionally with connected ones
-//   GET /api/group?uid=...     group details and member establishments
+//   GET /api/group?uid=...     group details and member education providers
 
 // Read appsettings.json and wwwroot from next to the program, wherever it is started from.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -18,7 +18,7 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 
 var connectionString = builder.Configuration.GetConnectionString("Registry")
     ?? throw new InvalidOperationException("ConnectionStrings:Registry is not set.");
-using var sourceReader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "data", "establishment-links.csv"));
+using var sourceReader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "data", "provider-links.csv"));
 var dataSource = NpgsqlDataSource.Create(connectionString);
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton(new TimelineStore(dataSource, new SourceLinks(sourceReader)));

@@ -36,7 +36,7 @@ public static class Titles
             "Spin-out" when opened != "" => $"{opened} spun out",
             "Transfer between continuing establishments" => "Provision transferred between establishments",
             _ when closed != "" => $"{closed} reorganised",
-            _ => "Establishments reorganised",
+            _ => "Providers reorganised",
         };
     }
 

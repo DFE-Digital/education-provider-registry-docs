@@ -33,12 +33,12 @@ public sealed class HomeController(RegistryDatabase database) : Controller
     [HttpGet("/health")]
     public async Task<IActionResult> Health(CancellationToken ct)
     {
-        var establishments = await database.ReadAsync(async connection =>
+        var providers = await database.ReadAsync(async connection =>
         {
-            await using var command = new NpgsqlCommand("SELECT count(*) FROM establishment", connection);
+            await using var command = new NpgsqlCommand("SELECT count(*) FROM provider", connection);
             return Convert.ToInt64(await command.ExecuteScalarAsync(ct));
         }, ct);
-        return Json(new { establishments });
+        return Json(new { providers });
     }
 }
 
@@ -50,8 +50,8 @@ public sealed class ResultsController(RegistryDatabase database, ILogger<Results
         var request = SearchRequest.From(Request.Query);
         if (request.DownloadCsv)
         {
-            var (establishments, groups) = await SqlSearch.AllMatchesAsync(database, request, ct);
-            var rows = establishments.Select(SearchDocument.For).Concat(groups.Select(SearchDocument.For));
+            var (providers, groups) = await SqlSearch.AllMatchesAsync(database, request, ct);
+            var rows = providers.Select(SearchDocument.For).Concat(groups.Select(SearchDocument.For));
             return File(CsvExport.Write(rows), "text/csv", "education-provider-records.csv");
         }
 
@@ -70,9 +70,9 @@ public sealed class RecordsController(RecordService records, RegistryDatabase da
     /// UID that isn't also a URN redirects to the group page.
     /// </summary>
     [HttpGet("/establishment/{id:int}")]
-    public async Task<IActionResult> Establishment(int id, bool connected, string? from, CancellationToken ct)
+    public async Task<IActionResult> Provider(int id, bool connected, string? from, CancellationToken ct)
     {
-        var page = await records.LoadEstablishmentAsync(id, connected, ct);
+        var page = await records.LoadProviderAsync(id, connected, ct);
         if (page is not null)
         {
             ViewData["BackUrl"] = LocalOrNull(from);
@@ -98,9 +98,9 @@ public sealed class RecordsController(RecordService records, RegistryDatabase da
         if (id.Length > 20 || !id.All(char.IsDigit)) return NotFound();
         var document = await database.ReadAsync(async connection =>
         {
-            if (int.TryParse(id, out var urn) && (await RecordQueries.ReadEstablishmentsAsync(connection, urn, ct)).FirstOrDefault() is { } e)
+            if (int.TryParse(id, out var urn) && (await RecordQueries.ReadProvidersAsync(connection, urn, ct)).FirstOrDefault() is { } e)
                 return SearchDocument.For(e);
-            if (!await RegistryDatabase.HasRelationsAsync(connection, ct, "establishment.group_identifier", "establishment.organisation_group"))
+            if (!await RegistryDatabase.HasRelationsAsync(connection, ct, "education_provider.group_identifier", "education_provider.organisation_group"))
                 return null;
             return (await RecordQueries.ReadGroupsAsync(connection, id, ct)).Select(SearchDocument.For).FirstOrDefault();
         }, ct);
@@ -185,10 +185,10 @@ public sealed class DownloadController(RegistryDatabase database) : Controller
                     if (dataset.ProviderWhere is not null)
                     {
                         var where = dataset.ProviderWhere + (since is null ? "" : " AND lifecycle.last_changed_date >= @since");
-                        documents.AddRange((await RecordQueries.ReadEstablishmentsAsync(connection, where, parameters, ct)).Select(SearchDocument.For));
+                        documents.AddRange((await RecordQueries.ReadProvidersAsync(connection, where, parameters, ct)).Select(SearchDocument.For));
                     }
                     if (dataset.GroupWhere is not null
-                        && await RegistryDatabase.HasRelationsAsync(connection, ct, "establishment.group_identifier", "establishment.organisation_group"))
+                        && await RegistryDatabase.HasRelationsAsync(connection, ct, "education_provider.group_identifier", "education_provider.organisation_group"))
                     {
                         var where = dataset.GroupWhere + (since is null ? "" : " AND coalesce(organisation_group.open_date, entity.incorporation_date) >= @since");
                         documents.AddRange((await RecordQueries.ReadGroupsAsync(connection, where, parameters, ct)).Select(SearchDocument.For));

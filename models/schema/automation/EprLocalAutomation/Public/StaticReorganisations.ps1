@@ -11,7 +11,7 @@ function Import-CheckedInReorganisationExamples {
             '__LINKS_PATH__'=(Get-SchemaPath 'seed/fixtures/reorganisation-examples-links.csv').Replace('\','/').Replace("'","''")
             '__PARTICIPANTS_PATH__'=(Get-SchemaPath 'seed/fixtures/reorganisation-examples-participants.csv').Replace('\','/').Replace("'","''")
         }
-        $sql=Get-Content -Encoding UTF8 -Raw (Get-SchemaPath 'migration/discover-establishment-reorganisations.sql')
+        $sql=Get-Content -Encoding UTF8 -Raw (Get-SchemaPath 'migration/discover-provider-reorganisations.sql')
         foreach($key in $values.Keys){$sql=$sql.Replace($key,$values[$key])}
         $path=Join-Path $workspace 'discover-static-reorganisations.sql'
         [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))

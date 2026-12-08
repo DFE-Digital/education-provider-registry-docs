@@ -39,19 +39,19 @@ INSERT INTO governance.governance_role_type (governance_role_type_id, name) VALU
 
 CREATE TABLE governance.governance_appointment (
     governance_appointment_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    establishment_urn integer NOT NULL CHECK (establishment_urn BETWEEN 1 AND 999999),
+    provider_urn integer NOT NULL CHECK (provider_urn BETWEEN 1 AND 999999),
     governance_role_type_id smallint NOT NULL
         REFERENCES governance.governance_role_type (governance_role_type_id)
 );
 
 COMMENT ON TABLE governance.governance_appointment IS
-    'First, intentionally minimal Governance slice. It records an establishment-scoped appointment and its target-owned appointment role type. Participants, governance bodies, appointment basis and appointing bodies are not yet modelled. Source-system identifiers are held only in the transient migration fixture.';
+    'First, intentionally minimal Governance slice. It records an provider-scoped appointment and its target-owned appointment role type. Participants, governance bodies, appointment basis and appointing bodies are not yet modelled. Source-system identifiers are held only in the transient migration fixture.';
 
 COMMENT ON COLUMN governance.governance_appointment.governance_appointment_id IS
     'Target-generated UUID identifier for this governance appointment record.';
 
-COMMENT ON COLUMN governance.governance_appointment.establishment_urn IS
-    'URN of the establishment in scope. This first slice supports establishment-scoped appointments only.';
+COMMENT ON COLUMN governance.governance_appointment.provider_urn IS
+    'URN of the education provider in scope. This first slice supports provider-scoped appointments only.';
 
 COMMENT ON COLUMN governance.governance_appointment.governance_role_type_id IS
     'Target-owned appointment role type. It must reference governance.governance_role_type.';

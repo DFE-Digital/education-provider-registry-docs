@@ -21,14 +21,14 @@ Windows authentication. PostgreSQL also accepts `PGPASSWORD` or
 
 The command reuses the existing Governance transform and fixture loader:
 
-- Establishment-scoped BAU StaffRecord rows must be active, not deleted or
-  forced-archived, and have no past step-down date. Their BAU establishment must
-  have status 1, 2 or 3. Selection does not depend on which establishments the
-  separate Establishment seed successfully loaded.
+- Education-provider-scoped BAU StaffRecord rows must be active, not deleted or
+  forced-archived, and have no past step-down date. Their BAU education provider must
+  have status 1, 2 or 3. Selection does not depend on which education providers the
+  separate Education Provider seed successfully loaded.
 - BAU roles map to the eight target role types. Chair rows create an appointment
   and an additional office-holder assignment. Source dates create optional terms.
 - Person, contact and appointing-body data are not extracted.
-- An optional `-Urn 136102` restricts selection to one establishment. Omitting
+- An optional `-Urn 136102` restricts selection to one education provider. Omitting
   it extracts all eligible rows. An empty extract fails before resetting tables.
 - Invalid identifiers, duplicate source identifiers, unmapped roles or invalid
   date ranges reject the entire load. Rows are not silently skipped.
@@ -38,7 +38,7 @@ seed and fixture loading then commit together. A load failure restores the prior
 schema and data. Successful reruns replace the Governance schema and generate new
 UUIDs; this is a disposable development rebuild, not an incremental migration.
 PostgreSQL checks foreign keys and the runner verifies all four table counts
-before committing. The Establishment database is not modified.
+before committing. The Education Provider database is not modified.
 
 Use `-KeepFixture` to retain extracted CSV and generated SQL for diagnosis.
 
@@ -51,6 +51,6 @@ SELECT count(*) FROM governance.office_holder_assignment;
 
 ## Automatic local replication recovery
 
-When targeting the configured transactional databases on port 5433 (`establishment` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local databases are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
+When targeting the configured transactional databases on port 5433 (`education_provider` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local databases are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
 
 This uses the local recovery runbook. It does not start the timeline app.

@@ -1,5 +1,5 @@
 /*
-    Transform current, establishment-scoped BAU governance records into the
+    Transform current, provider-scoped BAU governance records into the
     first target GovernanceAppointment projection.
 
     Target engine: SQL Server
@@ -53,7 +53,7 @@ WITH role_mapping AS (
 )
 SELECT
     sr.uid AS source_governance_appointment_id,
-    CONVERT(integer, sr.establishment_URN) AS establishment_urn,
+    CONVERT(integer, sr.establishment_URN) AS provider_urn,
     mapping.governance_role_type_id,
     mapping.office_holder_role_type_id,
     CAST(sr.appointmentDate AS date) AS term_start_date,

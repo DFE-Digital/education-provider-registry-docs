@@ -13,7 +13,7 @@ public sealed record GroupProfile(
     string? Ukprn,
     DateOnly? OpenDate);
 
-public sealed record GroupEstablishment(
+public sealed record GroupProvider(
     int Urn,
     string Name,
     string? Address,
@@ -27,7 +27,7 @@ public sealed record GroupEstablishment(
 public sealed record GroupLookupResponse(
     bool Found,
     GroupProfile? Group,
-    IReadOnlyList<GroupEstablishment> Establishments);
+    IReadOnlyList<GroupProvider> Providers);
 
 public sealed class GroupStore(NpgsqlDataSource dataSource)
 {
@@ -44,15 +44,15 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-        await ExecuteAsync(connection, "SET TRANSACTION READ ONLY; SET LOCAL search_path = establishment;", ct);
+        await ExecuteAsync(connection, "SET TRANSACTION READ ONLY; SET LOCAL search_path = education_provider;", ct);
 
         await using (var check = new NpgsqlCommand("""
-            SELECT to_regclass('establishment.group_identifier') IS NOT NULL
-               AND to_regclass('establishment.organisation_group') IS NOT NULL
-               AND to_regclass('establishment.organisation_group_member') IS NOT NULL
-               AND to_regclass('establishment.establishment_responsibility') IS NOT NULL
-               AND to_regclass('establishment.legal_entity_address') IS NOT NULL
-               AND to_regclass('establishment.organisation_group_address') IS NOT NULL
+            SELECT to_regclass('education_provider.group_identifier') IS NOT NULL
+               AND to_regclass('education_provider.organisation_group') IS NOT NULL
+               AND to_regclass('education_provider.organisation_group_member') IS NOT NULL
+               AND to_regclass('education_provider.provider_responsibility') IS NOT NULL
+               AND to_regclass('education_provider.legal_entity_address') IS NOT NULL
+               AND to_regclass('education_provider.organisation_group_address') IS NOT NULL
             """, connection))
         {
             if (!(bool)(await check.ExecuteScalarAsync(ct))!)
@@ -69,19 +69,19 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
             return new GroupLookupResponse(false, null, []);
         }
 
-        IReadOnlyList<GroupEstablishment> establishments = [];
+        IReadOnlyList<GroupProvider> providers = [];
         if (owner.LegalEntityId is Guid legalEntityId
             && ResponsibilityTypeId(owner.RoleType) is int responsibilityTypeId)
         {
-            establishments = await ReadRoleEstablishmentsAsync(connection, legalEntityId, responsibilityTypeId, ct);
+            providers = await ReadRoleProvidersAsync(connection, legalEntityId, responsibilityTypeId, ct);
         }
         else if (owner.OrganisationGroupId is Guid organisationGroupId)
         {
-            establishments = await ReadOrganisationGroupEstablishmentsAsync(connection, organisationGroupId, ct);
+            providers = await ReadOrganisationGroupProvidersAsync(connection, organisationGroupId, ct);
         }
 
         await transaction.CommitAsync(ct);
-        return new GroupLookupResponse(true, owner.Profile, establishments);
+        return new GroupLookupResponse(true, owner.Profile, providers);
     }
 
     private static async Task<GroupOwner?> ReadGroupAsync(NpgsqlConnection connection, string uid, CancellationToken ct)
@@ -107,10 +107,10 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
             JOIN group_identifier_issuer issuer
               ON issuer.group_identifier_issuer_id = group_uid.group_identifier_issuer_id
              AND issuer.name = 'GIAS'
-            LEFT JOIN establishment_party_role role
-              ON role.establishment_party_role_id = group_uid.establishment_party_role_id
-            LEFT JOIN establishment_party_role_type role_type
-              ON role_type.establishment_party_role_type_id = role.establishment_party_role_type_id
+            LEFT JOIN provider_party_role role
+              ON role.provider_party_role_id = group_uid.provider_party_role_id
+            LEFT JOIN provider_party_role_type role_type
+              ON role_type.provider_party_role_type_id = role.provider_party_role_type_id
             LEFT JOIN legal_entity entity ON entity.legal_entity_id = role.legal_entity_id
             LEFT JOIN LATERAL (
                 SELECT trust.name
@@ -131,8 +131,8 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
                 WHERE candidate_type.name = 'Group ID'
                   AND candidate_issuer.name = 'GIAS'
                   AND candidate.is_current
-                  AND ((group_uid.establishment_party_role_id IS NOT NULL
-                        AND candidate.establishment_party_role_id = group_uid.establishment_party_role_id)
+                  AND ((group_uid.provider_party_role_id IS NOT NULL
+                        AND candidate.provider_party_role_id = group_uid.provider_party_role_id)
                     OR (group_uid.organisation_group_id IS NOT NULL
                         AND candidate.organisation_group_id = group_uid.organisation_group_id))
                 ORDER BY candidate.value
@@ -209,9 +209,9 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
         _ => null,
     };
 
-    private static Task<List<GroupEstablishment>> ReadRoleEstablishmentsAsync(
+    private static Task<List<GroupProvider>> ReadRoleProvidersAsync(
         NpgsqlConnection connection, Guid legalEntityId, int responsibilityTypeId, CancellationToken ct) =>
-        ReadEstablishmentsAsync(connection, """
+        ReadProvidersAsync(connection, """
             SELECT DISTINCT e.urn, e.name,
                    nullif(concat_ws(', ',
                        nullif(btrim(address.address_line_1), ''),
@@ -221,26 +221,26 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
                        nullif(btrim(address.county), ''),
                        nullif(btrim(address.postcode), '')), ''),
                    concat_ws(', ', phase.name,
-                       CASE WHEN route.name IS NULL THEN establishment_type.name
+                       CASE WHEN route.name IS NULL THEN provider_type.name
                             ELSE category.name || ' ' || route.name END),
                    e.ukprn::text,
-                   CASE WHEN local_authority.code IS NOT NULL AND e.establishment_number IS NOT NULL
-                        THEN local_authority.code::text || '/' || lpad(e.establishment_number::text, 4, '0') END,
+                   CASE WHEN local_authority.code IS NOT NULL AND e.provider_number IS NOT NULL
+                        THEN local_authority.code::text || '/' || lpad(e.provider_number::text, 4, '0') END,
                    status.name,
                    local_authority.name,
                    responsibility.start_date
-            FROM establishment_responsibility responsibility
-            JOIN establishment e USING (establishment_id)
-            JOIN establishment_type ON establishment_type.establishment_type_id = e.establishment_type_id
-            JOIN establishment_type_category category USING (establishment_type_category_id)
+            FROM provider_responsibility responsibility
+            JOIN provider e USING (provider_id)
+            JOIN provider_type ON provider_type.provider_type_id = e.provider_type_id
+            JOIN provider_type_category category USING (provider_type_category_id)
             LEFT JOIN academy_route route USING (academy_route_id)
             LEFT JOIN education_phase phase USING (education_phase_id)
-            LEFT JOIN establishment_lifecycle lifecycle USING (establishment_id)
-            LEFT JOIN establishment_status status USING (establishment_status_id)
-            LEFT JOIN establishment_geography geography USING (establishment_id)
+            LEFT JOIN provider_lifecycle lifecycle USING (provider_id)
+            LEFT JOIN provider_status status USING (provider_status_id)
+            LEFT JOIN provider_geography geography USING (provider_id)
             LEFT JOIN local_authority_area local_authority USING (local_authority_area_id)
-            LEFT JOIN establishment_to_site main_site
-              ON main_site.establishment_id = e.establishment_id AND main_site.is_main_site
+            LEFT JOIN provider_to_site main_site
+              ON main_site.provider_id = e.provider_id AND main_site.is_main_site
             LEFT JOIN site ON site.site_id = main_site.site_id
             LEFT JOIN address ON address.address_id = site.address_id
             WHERE responsibility.legal_entity_id = @owner_id
@@ -249,9 +249,9 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
             ORDER BY e.name, e.urn
             """, legalEntityId, responsibilityTypeId, ct);
 
-    private static Task<List<GroupEstablishment>> ReadOrganisationGroupEstablishmentsAsync(
+    private static Task<List<GroupProvider>> ReadOrganisationGroupProvidersAsync(
         NpgsqlConnection connection, Guid organisationGroupId, CancellationToken ct) =>
-        ReadEstablishmentsAsync(connection, """
+        ReadProvidersAsync(connection, """
             SELECT e.urn, e.name,
                    nullif(concat_ws(', ',
                        nullif(btrim(address.address_line_1), ''),
@@ -261,26 +261,26 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
                        nullif(btrim(address.county), ''),
                        nullif(btrim(address.postcode), '')), ''),
                    concat_ws(', ', phase.name,
-                       CASE WHEN route.name IS NULL THEN establishment_type.name
+                       CASE WHEN route.name IS NULL THEN provider_type.name
                             ELSE category.name || ' ' || route.name END),
                    e.ukprn::text,
-                   CASE WHEN local_authority.code IS NOT NULL AND e.establishment_number IS NOT NULL
-                        THEN local_authority.code::text || '/' || lpad(e.establishment_number::text, 4, '0') END,
+                   CASE WHEN local_authority.code IS NOT NULL AND e.provider_number IS NOT NULL
+                        THEN local_authority.code::text || '/' || lpad(e.provider_number::text, 4, '0') END,
                    status.name,
                    local_authority.name,
                    membership.joined_date
             FROM organisation_group_member membership
-            JOIN establishment e USING (establishment_id)
-            JOIN establishment_type ON establishment_type.establishment_type_id = e.establishment_type_id
-            JOIN establishment_type_category category USING (establishment_type_category_id)
+            JOIN provider e USING (provider_id)
+            JOIN provider_type ON provider_type.provider_type_id = e.provider_type_id
+            JOIN provider_type_category category USING (provider_type_category_id)
             LEFT JOIN academy_route route USING (academy_route_id)
             LEFT JOIN education_phase phase USING (education_phase_id)
-            LEFT JOIN establishment_lifecycle lifecycle USING (establishment_id)
-            LEFT JOIN establishment_status status USING (establishment_status_id)
-            LEFT JOIN establishment_geography geography USING (establishment_id)
+            LEFT JOIN provider_lifecycle lifecycle USING (provider_id)
+            LEFT JOIN provider_status status USING (provider_status_id)
+            LEFT JOIN provider_geography geography USING (provider_id)
             LEFT JOIN local_authority_area local_authority USING (local_authority_area_id)
-            LEFT JOIN establishment_to_site main_site
-              ON main_site.establishment_id = e.establishment_id AND main_site.is_main_site
+            LEFT JOIN provider_to_site main_site
+              ON main_site.provider_id = e.provider_id AND main_site.is_main_site
             LEFT JOIN site ON site.site_id = main_site.site_id
             LEFT JOIN address ON address.address_id = site.address_id
             WHERE membership.organisation_group_id = @owner_id
@@ -289,7 +289,7 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
             ORDER BY e.name, e.urn
             """, organisationGroupId, null, ct);
 
-    private static async Task<List<GroupEstablishment>> ReadEstablishmentsAsync(
+    private static async Task<List<GroupProvider>> ReadProvidersAsync(
         NpgsqlConnection connection, string sql, Guid ownerId, int? responsibilityTypeId, CancellationToken ct)
     {
         await using var command = new NpgsqlCommand(sql, connection);
@@ -299,10 +299,10 @@ public sealed class GroupStore(NpgsqlDataSource dataSource)
             command.Parameters.AddWithValue("responsibility_type_id", typeId);
         }
         await using var reader = await command.ExecuteReaderAsync(ct);
-        var result = new List<GroupEstablishment>();
+        var result = new List<GroupProvider>();
         while (await reader.ReadAsync(ct))
         {
-            result.Add(new GroupEstablishment(
+            result.Add(new GroupProvider(
                 reader.GetInt32(0),
                 reader.GetString(1),
                 StringOrNull(reader, 2),

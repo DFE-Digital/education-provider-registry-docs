@@ -6,12 +6,12 @@ namespace EprModelValidation.Search;
 /// <summary>One searchable record: an education provider or a provider group.</summary>
 public sealed class SearchDocument
 {
-    private SearchDocument(RecordKind kind, string id, string name, EstablishmentRecord? establishment, GroupRecord? group)
+    private SearchDocument(RecordKind kind, string id, string name, ProviderRecord? provider, GroupRecord? group)
     {
         Kind = kind;
         Id = id;
         Name = name;
-        Establishment = establishment;
+        Provider = provider;
         Group = group;
         NameText = Text.Normalise(name);
     }
@@ -19,21 +19,21 @@ public sealed class SearchDocument
     public RecordKind Kind { get; }
     public string Id { get; }
     public string Name { get; }
-    public EstablishmentRecord? Establishment { get; }
+    public ProviderRecord? Provider { get; }
     public GroupRecord? Group { get; }
     public string NameText { get; }
     public string PlaceText { get; private init; } = "";
     public string? PostcodeKey { get; private init; }
 
-    public string? Status => Establishment?.Status ?? Group?.Status;
-    public DateOnly? OpenDate => Establishment?.OpenDate ?? Group?.OpenDate;
-    public DateOnly? CloseDate => Establishment?.CloseDate ?? Group?.CloseDate;
-    public string? LocalAuthority => Establishment?.LocalAuthority ?? Group?.LocalAuthority;
-    public string? Region => Establishment?.Region ?? Group?.Region;
-    public Address Address => Establishment?.Address ?? Group!.Address;
+    public string? Status => Provider?.Status ?? Group?.Status;
+    public DateOnly? OpenDate => Provider?.OpenDate ?? Group?.OpenDate;
+    public DateOnly? CloseDate => Provider?.CloseDate ?? Group?.CloseDate;
+    public string? LocalAuthority => Provider?.LocalAuthority ?? Group?.LocalAuthority;
+    public string? Region => Provider?.Region ?? Group?.Region;
+    public Address Address => Provider?.Address ?? Group!.Address;
     public string Url => Kind == RecordKind.Provider ? $"/establishment/{Id}" : $"/group/{Id}";
 
-    public static SearchDocument For(EstablishmentRecord record) => new(RecordKind.Provider, record.Urn.ToString(), record.Name, record, null)
+    public static SearchDocument For(ProviderRecord record) => new(RecordKind.Provider, record.Urn.ToString(), record.Name, record, null)
     {
         PlaceText = Text.Normalise(string.Join(' ', record.Address.Line1, record.Address.Line2, record.Address.Line3,
             record.Address.Town, record.Address.County, record.LocalAuthority, record.District)),

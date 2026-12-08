@@ -78,33 +78,33 @@ public static partial class SqlSearch
 {
     // Aliases used by the facet expressions in Facets.cs.
     public const string ProviderFrom = """
-        FROM establishment e
-        JOIN establishment_type t ON t.establishment_type_id = e.establishment_type_id
-        JOIN establishment_type_category category ON category.establishment_type_category_id = t.establishment_type_category_id
+        FROM provider e
+        JOIN provider_type t ON t.provider_type_id = e.provider_type_id
+        JOIN provider_type_category category ON category.provider_type_category_id = t.provider_type_category_id
         LEFT JOIN education_phase phase ON phase.education_phase_id = e.education_phase_id
         LEFT JOIN further_education_type fe ON fe.further_education_type_id = e.further_education_type_id
         LEFT JOIN section_41_approval_status s41 ON s41.section_41_approval_status_id = e.section_41_approval_status_id
         LEFT JOIN religious_character rc ON rc.religious_character_id = e.religious_character_id
         LEFT JOIN religious_ethos ethos ON ethos.religious_ethos_id = e.religious_ethos_id
         LEFT JOIN diocese ON diocese.diocese_id = e.diocese_id
-        LEFT JOIN establishment_lifecycle lifecycle ON lifecycle.establishment_id = e.establishment_id
-        LEFT JOIN establishment_status status ON status.establishment_status_id = lifecycle.establishment_status_id
-        LEFT JOIN establishment_geography geo ON geo.establishment_id = e.establishment_id
+        LEFT JOIN provider_lifecycle lifecycle ON lifecycle.provider_id = e.provider_id
+        LEFT JOIN provider_status status ON status.provider_status_id = lifecycle.provider_status_id
+        LEFT JOIN provider_geography geo ON geo.provider_id = e.provider_id
         LEFT JOIN local_authority_area la ON la.local_authority_area_id = geo.local_authority_area_id
         LEFT JOIN government_office_region region ON region.government_office_region_id = geo.government_office_region_id
         LEFT JOIN local_authority_area_government_office_region la_region_link ON la_region_link.local_authority_area_id = la.local_authority_area_id
         LEFT JOIN government_office_region la_region ON la_region.government_office_region_id = la_region_link.government_office_region_id
-        LEFT JOIN establishment_to_site main_site ON main_site.establishment_id = e.establishment_id AND main_site.is_main_site
+        LEFT JOIN provider_to_site main_site ON main_site.provider_id = e.provider_id AND main_site.is_main_site
         LEFT JOIN site ON site.site_id = main_site.site_id
         LEFT JOIN address ON address.address_id = site.address_id
-        LEFT JOIN education_admissions_and_provision provision ON provision.establishment_id = e.establishment_id
+        LEFT JOIN education_admissions_and_provision provision ON provision.provider_id = e.provider_id
         LEFT JOIN gender_of_entry_type gender ON gender.gender_of_entry_type_id = provision.gender_of_entry_type_id
         LEFT JOIN admissions_policy admissions ON admissions.admissions_policy_id = provision.admissions_policy_id
         LEFT JOIN boarding_provision boarding ON boarding.boarding_provision_id = provision.boarding_provision_id
         LEFT JOIN nursery_provision nursery ON nursery.nursery_provision_id = provision.nursery_provision_id
         LEFT JOIN sixth_form_provision sixth ON sixth.sixth_form_provision_id = provision.sixth_form_provision_id
         LEFT JOIN statutory_age_range age ON age.education_admissions_and_provision_id = provision.education_admissions_and_provision_id
-        LEFT JOIN specialist_provision specialist ON specialist.establishment_id = e.establishment_id
+        LEFT JOIN specialist_provision specialist ON specialist.provider_id = e.provider_id
         LEFT JOIN specialist_provision_type specialist_type ON specialist_type.specialist_provision_type_id = specialist.specialist_provision_type_id
         """;
 
@@ -125,8 +125,8 @@ public static partial class SqlSearch
             FROM group_identifier uid
             JOIN group_identifier_type uid_type ON uid_type.group_identifier_type_id = uid.group_identifier_type_id AND uid_type.name = 'Group UID'
             JOIN group_identifier_issuer issuer ON issuer.group_identifier_issuer_id = uid.group_identifier_issuer_id AND issuer.name = 'GIAS'
-            LEFT JOIN establishment_party_role role ON role.establishment_party_role_id = uid.establishment_party_role_id
-            LEFT JOIN establishment_party_role_type role_type ON role_type.establishment_party_role_type_id = role.establishment_party_role_type_id
+            LEFT JOIN provider_party_role role ON role.provider_party_role_id = uid.provider_party_role_id
+            LEFT JOIN provider_party_role_type role_type ON role_type.provider_party_role_type_id = role.provider_party_role_type_id
             LEFT JOIN legal_entity entity ON entity.legal_entity_id = role.legal_entity_id
             LEFT JOIN LATERAL (
                 SELECT trust.name FROM academy_trust_classification classification
@@ -143,7 +143,7 @@ public static partial class SqlSearch
                 SELECT candidate.value FROM group_identifier candidate
                 JOIN group_identifier_type candidate_type ON candidate_type.group_identifier_type_id = candidate.group_identifier_type_id
                 WHERE candidate_type.name = 'Group ID' AND candidate.is_current
-                  AND ((uid.establishment_party_role_id IS NOT NULL AND candidate.establishment_party_role_id = uid.establishment_party_role_id)
+                  AND ((uid.provider_party_role_id IS NOT NULL AND candidate.provider_party_role_id = uid.provider_party_role_id)
                     OR (uid.organisation_group_id IS NOT NULL AND candidate.organisation_group_id = uid.organisation_group_id))
                 ORDER BY candidate.value LIMIT 1
             ) group_id ON true
@@ -189,7 +189,7 @@ public static partial class SqlSearch
         {
             var timer = new QueryTimer();
             var groupsAvailable = await RegistryDatabase.HasRelationsAsync(connection, ct,
-                "establishment.group_identifier", "establishment.organisation_group", "establishment.establishment_party_role");
+                "education_provider.group_identifier", "education_provider.organisation_group", "education_provider.provider_party_role");
             var parameters = new Parameters();
             var providerWhere = Where(request, "provider", parameters, except: null);
             var groupWhere = groupsAvailable ? Where(request, "group", parameters, except: null) : "false";
@@ -220,6 +220,11 @@ public static partial class SqlSearch
             var facetCounts = new Dictionary<string, Dictionary<string, int>>();
             foreach (var facet in Facets.All)
             {
+                if (!Facets.ShownFor(facet, request.Kind))
+                {
+                    facetCounts[facet.Key] = [];
+                    continue;
+                }
                 var facetParameters = new Parameters();
                 var statements = new List<string>();
                 if (facet.ProviderSql is not null && KindAllows("provider"))
@@ -227,8 +232,8 @@ public static partial class SqlSearch
                     var where = Where(request, "provider", facetParameters, except: facet.Key);
                     statements.Add(facet.MultiValued
                         ? $"""
-                          SELECT {facet.ProviderSql} AS value, count(DISTINCT e.establishment_id) AS n {ProviderFrom}
-                          LEFT JOIN establishment_sen sen_link ON sen_link.establishment_id = e.establishment_id
+                          SELECT {facet.ProviderSql} AS value, count(DISTINCT e.provider_id) AS n {ProviderFrom}
+                          LEFT JOIN provider_sen sen_link ON sen_link.provider_id = e.provider_id
                           LEFT JOIN sen ON sen.sen_id = sen_link.sen_id
                           WHERE {where} GROUP BY 1
                           """
@@ -248,19 +253,19 @@ public static partial class SqlSearch
             // 4. The records on this page, read through the shared record queries.
             var urns = page.Where(p => p.Kind == "P").Select(p => int.Parse(p.Id)).ToArray();
             var uids = page.Where(p => p.Kind == "G").Select(p => p.Id).ToArray();
-            var establishments = urns.Length == 0 ? [] : await timer.TimeAsync("Records on this page: providers",
-                () => RecordQueries.ReadEstablishmentsAsync(connection, "e.urn = ANY(@urns)", [new NpgsqlParameter("urns", urns)], ct), r => r.Count);
+            var providerRecords = urns.Length == 0 ? [] : await timer.TimeAsync("Records on this page: providers",
+                () => RecordQueries.ReadProvidersAsync(connection, "e.urn = ANY(@urns)", [new NpgsqlParameter("urns", urns)], ct), r => r.Count);
             var groupRecords = uids.Length == 0 ? [] : await timer.TimeAsync("Records on this page: groups",
                 () => RecordQueries.ReadGroupsAsync(connection, "uid.value = ANY(@uids)", [new NpgsqlParameter("uids", uids)], ct), r => r.Count);
             var documents = page.Select(p => p.Kind == "P"
-                    ? establishments.Where(e => e.Urn.ToString() == p.Id).Select(SearchDocument.For).FirstOrDefault()
+                    ? providerRecords.Where(e => e.Urn.ToString() == p.Id).Select(SearchDocument.For).FirstOrDefault()
                     : groupRecords.Where(g => g.Uid == p.Id).Select(SearchDocument.For).FirstOrDefault())
                 .Where(d => d is not null).Select(d => d!).ToList();
 
             // 5. Code lists for the filter options.
             var lookups = await ReadLookupsAsync(connection, timer, ct);
 
-            var facetViews = Facets.All.Select(f => new FacetView(f, Options(f, lookups, facetCounts[f.Key], request))).ToList();
+            var facetViews = Facets.All.Where(f => Facets.ShownFor(f, request.Kind)).Select(f => new FacetView(f, Options(f, lookups, facetCounts[f.Key], request))).ToList();
             var typeCounts = facetCounts["type"];
             var typeGroups = lookups.TypeGroups
                 .Select(g => new TypeGroupView(g.Category, g.Types
@@ -282,28 +287,28 @@ public static partial class SqlSearch
             };
         }, ct);
 
-    /// <summary>Every establishment URN and group UID that matches, for the CSV download.</summary>
-    public static Task<(List<EstablishmentRecord> Establishments, List<GroupRecord> Groups)> AllMatchesAsync(
+    /// <summary>Every education provider URN and group UID that matches, for the CSV download.</summary>
+    public static Task<(List<ProviderRecord> Providers, List<GroupRecord> Groups)> AllMatchesAsync(
         RegistryDatabase database, SearchRequest request, CancellationToken ct) =>
         database.ReadAsync(async connection =>
         {
             var parameters = new Parameters();
-            var establishments = new List<EstablishmentRecord>();
+            var providers = new List<ProviderRecord>();
             var groups = new List<GroupRecord>();
             if (request.Kind is null or "provider")
             {
                 var where = Where(request, "provider", parameters, except: null);
-                establishments = await RecordQueries.ReadEstablishmentsAsync(connection,
-                    $"e.establishment_id IN (SELECT e.establishment_id {ProviderFrom} WHERE {where})", parameters.List, ct);
+                providers = await RecordQueries.ReadProvidersAsync(connection,
+                    $"e.provider_id IN (SELECT e.provider_id {ProviderFrom} WHERE {where})", parameters.List, ct);
             }
             if (request.Kind is null or "group"
-                && await RegistryDatabase.HasRelationsAsync(connection, ct, "establishment.group_identifier", "establishment.organisation_group"))
+                && await RegistryDatabase.HasRelationsAsync(connection, ct, "education_provider.group_identifier", "education_provider.organisation_group"))
             {
                 var where = Where(request, "group", parameters, except: null);
                 groups = await RecordQueries.ReadGroupsAsync(connection,
                     $"uid.value IN (SELECT g.uid {GroupFrom} WHERE {where})", parameters.List, ct);
             }
-            return (establishments.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            return (providers.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList(),
                     groups.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList());
         }, ct);
 
@@ -329,9 +334,9 @@ public static partial class SqlSearch
             if (facet.MultiValued)
             {
                 if (values.Length > 0)
-                    options.Add($"EXISTS (SELECT 1 FROM establishment_sen x JOIN sen y ON y.sen_id = x.sen_id WHERE x.establishment_id = e.establishment_id AND y.name = ANY({parameters.Add(values)}))");
+                    options.Add($"EXISTS (SELECT 1 FROM provider_sen x JOIN sen y ON y.sen_id = x.sen_id WHERE x.provider_id = e.provider_id AND y.name = ANY({parameters.Add(values)}))");
                 if (notRecorded)
-                    options.Add("NOT EXISTS (SELECT 1 FROM establishment_sen x WHERE x.establishment_id = e.establishment_id)");
+                    options.Add("NOT EXISTS (SELECT 1 FROM provider_sen x WHERE x.provider_id = e.provider_id)");
             }
             else
             {
@@ -375,7 +380,7 @@ public static partial class SqlSearch
                 var number = int.Parse(digits);
                 options.Add($"e.urn = {parameters.Add(number)}");
                 options.Add($"e.ukprn = {parameters.Add((decimal)number)}");
-                if (digits.Length == 7) options.Add($"(la.code * 10000 + e.establishment_number) = {parameters.Add(number)}");
+                if (digits.Length == 7) options.Add($"(la.code * 10000 + e.provider_number) = {parameters.Add(number)}");
             }
             conditions.Add(options.Count == 0 ? "false" : "(" + string.Join(" OR ", options) + ")");
         }
@@ -454,7 +459,7 @@ public static partial class SqlSearch
     private static async Task<Lookups> ReadLookupsAsync(NpgsqlConnection connection, QueryTimer timer, CancellationToken ct)
     {
         const string sql = """
-            SELECT 'status', name, code::text FROM establishment_status
+            SELECT 'status', name, code::text FROM provider_status
             UNION ALL SELECT 'region', name, code FROM government_office_region
             UNION ALL SELECT DISTINCT 'local_authority', name, name FROM local_authority_area
             UNION ALL SELECT 'phase', name, lpad(code::text, 4, '0') FROM education_phase
@@ -474,8 +479,8 @@ public static partial class SqlSearch
             UNION ALL SELECT 'group_type', 'Foundation trust', '2'
             UNION ALL SELECT 'group_type', name, '3' || name FROM organisation_group_type
             UNION ALL SELECT 'type:' || category.name, t.name, t.name
-                FROM establishment_type t JOIN establishment_type_category category
-                  ON category.establishment_type_category_id = t.establishment_type_category_id
+                FROM provider_type t JOIN provider_type_category category
+                  ON category.provider_type_category_id = t.provider_type_category_id
             ORDER BY 1, 3
             """;
         var rows = await timer.ReadAsync(connection, "Filter code lists", sql, [], r => (Key: r.GetString(0), Name: r.GetString(1)), ct);

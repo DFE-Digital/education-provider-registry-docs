@@ -9,9 +9,9 @@ DO $$ BEGIN
       OR o.link_type IS DISTINCT FROM x.code OR o.source_label IS DISTINCT FROM x.label OR o.link_date IS DISTINCT FROM x.link_date)
  THEN RAISE EXCEPTION 'Static fixture does not preserve all 17 documented examples exactly'; END IF;
  IF EXISTS(SELECT 1 FROM jsonb_to_recordset('__EXAMPLES__'::jsonb) AS x(urn integer,linked_urn integer)
-    LEFT JOIN establishment.establishment a ON a.urn=x.urn LEFT JOIN establishment.establishment b ON b.urn=x.linked_urn
-    WHERE a.establishment_id IS NULL OR b.establishment_id IS NULL)
- THEN RAISE EXCEPTION 'A documented establishment is missing'; END IF;
+    LEFT JOIN education_provider.provider a ON a.urn=x.urn LEFT JOIN education_provider.provider b ON b.urn=x.linked_urn
+    WHERE a.provider_id IS NULL OR b.provider_id IS NULL)
+ THEN RAISE EXCEPTION 'A documented education provider is missing'; END IF;
  IF EXISTS(
     (SELECT source_link_id FROM migration.reorganisation_link_observation WHERE migration_run_id='__RUN_ID__' AND disposition='unresolved'
      EXCEPT SELECT value::integer FROM jsonb_array_elements_text('__EXPECTED_UNRESOLVED__'::jsonb))
@@ -19,28 +19,28 @@ DO $$ BEGIN
     (SELECT value::integer FROM jsonb_array_elements_text('__EXPECTED_UNRESOLVED__'::jsonb)
      EXCEPT SELECT source_link_id FROM migration.reorganisation_link_observation WHERE migration_run_id='__RUN_ID__' AND disposition='unresolved'))
  THEN RAISE EXCEPTION 'Unexpected unresolved source observations; review the static fixture expectations'; END IF;
- IF (SELECT count(DISTINCT o.establishment_reorganisation_id) FROM migration.reorganisation_link_observation o
-    JOIN establishment.establishment_reorganisation r USING(establishment_reorganisation_id)
+ IF (SELECT count(DISTINCT o.provider_reorganisation_id) FROM migration.reorganisation_link_observation o
+    JOIN education_provider.provider_reorganisation r USING(provider_reorganisation_id)
     WHERE o.migration_run_id='__RUN_ID__' AND o.source_link_id IN(29926,29927,29928,29929) AND r.reorganisation_pattern_id=4)<>1
  THEN RAISE EXCEPTION 'NCEA must be one automatically classified Split'; END IF;
- IF NOT EXISTS(SELECT 1 FROM establishment.reorganisation_participant p JOIN establishment.establishment e USING(establishment_id)
-    JOIN establishment.establishment_reorganisation r USING(establishment_reorganisation_id)
+ IF NOT EXISTS(SELECT 1 FROM education_provider.reorganisation_participant p JOIN education_provider.provider e USING(provider_id)
+    JOIN education_provider.provider_reorganisation r USING(provider_reorganisation_id)
     WHERE e.urn=135886 AND p.reorganisation_outcome_id=3 AND r.reorganisation_pattern_id=4)
- THEN RAISE EXCEPTION 'NCEA original establishment must remain Continued'; END IF;
- IF (SELECT count(DISTINCT o.establishment_reorganisation_id) FROM migration.reorganisation_link_observation o
-    JOIN establishment.establishment_reorganisation r USING(establishment_reorganisation_id)
+ THEN RAISE EXCEPTION 'NCEA original education provider must remain Continued'; END IF;
+ IF (SELECT count(DISTINCT o.provider_reorganisation_id) FROM migration.reorganisation_link_observation o
+    JOIN education_provider.provider_reorganisation r USING(provider_reorganisation_id)
     WHERE o.migration_run_id='__RUN_ID__' AND o.source_link_id IN(17515,17516,17518,17520) AND r.reorganisation_pattern_id=2)<>1
  THEN RAISE EXCEPTION 'Sedbergh must be one Merge'; END IF;
- IF (SELECT count(*) FROM establishment.reorganisation_effect f JOIN establishment.reorganisation_participant p USING(reorganisation_participant_id)
-    JOIN establishment.establishment e USING(establishment_id)
+ IF (SELECT count(*) FROM education_provider.reorganisation_effect f JOIN education_provider.reorganisation_participant p USING(reorganisation_participant_id)
+    JOIN education_provider.provider e USING(provider_id)
     WHERE (e.urn=112445 AND f.reorganisation_effect_type_id=1) OR (e.urn=112451 AND f.reorganisation_effect_type_id=2))<>2
  THEN RAISE EXCEPTION 'Sedbergh age-range and capacity effects are missing'; END IF;
- IF (SELECT count(*) FROM establishment.establishment_association a JOIN establishment.establishment e ON e.establishment_id=a.first_establishment_id
-    WHERE e.urn=132951 AND a.establishment_association_type_id=1)<>3
+ IF (SELECT count(*) FROM education_provider.provider_association a JOIN education_provider.provider e ON e.provider_id=a.first_provider_id
+    WHERE e.urn=132951 AND a.provider_association_type_id=1)<>3
  THEN RAISE EXCEPTION 'Sixth-form reciprocal observations must produce three associations'; END IF;
- IF EXISTS(SELECT 1 FROM establishment.establishment_provision_transfer t
-    JOIN establishment.establishment a ON a.establishment_id=t.origin_establishment_id
-    JOIN establishment.establishment b ON b.establishment_id=t.recipient_establishment_id
+ IF EXISTS(SELECT 1 FROM education_provider.provider_provision_transfer t
+    JOIN education_provider.provider a ON a.provider_id=t.origin_provider_id
+    JOIN education_provider.provider b ON b.provider_id=t.recipient_provider_id
     WHERE a.urn=112451 AND b.urn=112445)
  THEN RAISE EXCEPTION 'Unsupported Sedbergh transfer was invented'; END IF;
 END $$;

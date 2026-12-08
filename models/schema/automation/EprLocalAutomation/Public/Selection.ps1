@@ -16,15 +16,15 @@ function Get-FixtureSelection {
 
     if ($PSCmdlet.ParameterSetName -eq 'Urns') {
         $Path = $null
-        $selection = [pscustomobject]@{ organisationType = 'establishment-fixture-set'; urns = $Urn }
+        $selection = [pscustomobject]@{ organisationType = 'provider-fixture-set'; urns = $Urn }
     }
     else {
         Assert-FileExists -Path $Path
         $selection = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
     }
 
-    if ($selection.organisationType -ne 'establishment-fixture-set') {
-        throw "The selection must have organisationType 'establishment-fixture-set': $Path"
+    if ($selection.organisationType -ne 'provider-fixture-set') {
+        throw "The selection must have organisationType 'provider-fixture-set': $Path"
     }
 
     $urns = @($selection.urns | ForEach-Object {

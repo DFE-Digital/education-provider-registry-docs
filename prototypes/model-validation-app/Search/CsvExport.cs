@@ -31,7 +31,7 @@ public static class CsvExport
 
     private static IEnumerable<string?> Row(SearchDocument d)
     {
-        if (d.Establishment is { } e)
+        if (d.Provider is { } e)
         {
             return
             [

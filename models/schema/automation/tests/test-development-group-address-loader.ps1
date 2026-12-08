@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [int]$Port = 5433,
-    [string]$Database = 'establishment'
+    [string]$Database = 'education_provider'
 )
 $ErrorActionPreference = 'Stop'
 $schema = Split-Path (Split-Path $PSScriptRoot)
@@ -30,7 +30,7 @@ group_uid|scope_urn|source_address_block|address_purpose_code|address_line_1|add
 
     $loaderTemplate = Get-Content -LiteralPath (Join-Path $schema 'migration/load-development-group-addresses.sql') -Raw
     $loaderTemplate = [regex]::Replace($loaderTemplate, '(?m)^BEGIN;\s*$|^COMMIT;\s*$', '')
-    $loaderTemplate = $loaderTemplate.Replace('establishment.', ($domain + '.')).Replace('migration.', ($evidence + '.'))
+    $loaderTemplate = $loaderTemplate.Replace('education_provider.', ($domain + '.')).Replace('migration.', ($evidence + '.'))
     $buildLoader = {
         param([string]$Fixture)
         $path = $Fixture.Replace('\', '/').Replace("'", "''")
@@ -41,8 +41,8 @@ group_uid|scope_urn|source_address_block|address_purpose_code|address_line_1|add
 BEGIN;
 CREATE SCHEMA $domain;
 CREATE SCHEMA $evidence;
-CREATE TABLE $domain.establishment (urn integer PRIMARY KEY);
-INSERT INTO $domain.establishment VALUES (136481);
+CREATE TABLE $domain.provider (urn integer PRIMARY KEY);
+INSERT INTO $domain.provider VALUES (136481);
 CREATE TABLE $domain.address_purpose (address_purpose_id integer PRIMARY KEY, code text UNIQUE);
 INSERT INTO $domain.address_purpose VALUES (2, 'contact'), (3, 'administrative');
 CREATE TABLE $domain.group_identifier_type (group_identifier_type_id integer PRIMARY KEY, name text UNIQUE);
@@ -50,15 +50,15 @@ INSERT INTO $domain.group_identifier_type VALUES (1, 'Group UID');
 CREATE TABLE $domain.group_identifier_issuer (group_identifier_issuer_id integer PRIMARY KEY, name text UNIQUE);
 INSERT INTO $domain.group_identifier_issuer VALUES (1, 'GIAS');
 CREATE TABLE $domain.legal_entity (legal_entity_id uuid PRIMARY KEY);
-CREATE TABLE $domain.establishment_party_role (establishment_party_role_id uuid PRIMARY KEY, legal_entity_id uuid);
+CREATE TABLE $domain.provider_party_role (provider_party_role_id uuid PRIMARY KEY, legal_entity_id uuid);
 CREATE TABLE $domain.organisation_group (organisation_group_id uuid PRIMARY KEY);
 CREATE TABLE $domain.group_identifier (
-    establishment_party_role_id uuid, organisation_group_id uuid,
+    provider_party_role_id uuid, organisation_group_id uuid,
     group_identifier_type_id integer, group_identifier_issuer_id integer,
     value text UNIQUE, is_current boolean
 );
 INSERT INTO $domain.legal_entity VALUES ('00000000-0000-0000-0000-000000000001');
-INSERT INTO $domain.establishment_party_role VALUES
+INSERT INTO $domain.provider_party_role VALUES
     ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000001');
 INSERT INTO $domain.organisation_group VALUES ('00000000-0000-0000-0000-000000000002');
 INSERT INTO $domain.group_identifier VALUES
@@ -86,7 +86,7 @@ CREATE TABLE $evidence.migration_run (
     status text, source_database text, notes text
 );
 INSERT INTO $evidence.migration_run
-VALUES ('$runId', 'development-establishment-seed', 'GIAS BAU', 'running', 'gias_bau_test_local', NULL);
+VALUES ('$runId', 'development-provider-seed', 'GIAS BAU', 'running', 'gias_bau_test_local', NULL);
 CREATE TABLE $evidence.source_snapshot (
     source_snapshot_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     migration_run_id uuid, source_system text, source_database text,

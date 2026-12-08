@@ -1,5 +1,5 @@
 # Full and selected runs share bulk discovery; the test catalogue is never read.
-function Import-EstablishmentReorganisations {
+function Import-ProviderReorganisations {
     param([Parameter(Mandatory)]$Source,[Parameter(Mandatory)]$Target,
           [Parameter(Mandatory)][string]$WorkingDirectory,[int[]]$Urn=@(),
           [Parameter(Mandatory)][guid]$MigrationRunId)
@@ -7,7 +7,7 @@ function Import-EstablishmentReorganisations {
     $paths=@{}
     foreach($dataset in @('links','participants')){
         $paths[$dataset]=Join-Path $WorkingDirectory ('all-reorganisation-'+$dataset+'.csv')
-        Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath ('establishment/transforms/all-reorganisation-'+$dataset+'-from-bau.sql')) `
+        Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath ('education-provider/transforms/all-reorganisation-'+$dataset+'-from-bau.sql')) `
             -CsvPath $paths[$dataset] -RowCount Any -Description ('all reorganisation '+$dataset) | Out-Null
     }
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/reorganisation-discovery-schema.sql') -FailureMessage 'Discovery evidence schema failed' -Quiet
@@ -16,7 +16,7 @@ function Import-EstablishmentReorganisations {
         '__LINKS_PATH__'=$paths.links.Replace('\','/').Replace("'","''")
         '__PARTICIPANTS_PATH__'=$paths.participants.Replace('\','/').Replace("'","''")
     }
-    $sql=Get-Content -LiteralPath (Get-SchemaPath 'migration/discover-establishment-reorganisations.sql') -Raw
+    $sql=Get-Content -LiteralPath (Get-SchemaPath 'migration/discover-provider-reorganisations.sql') -Raw
     foreach($key in $values.Keys){$sql=$sql.Replace($key,$values[$key])}
     $file=Join-Path $WorkingDirectory 'discover-reorganisations.sql'
     [IO.File]::WriteAllText($file,$sql,[Text.UTF8Encoding]::new($false))

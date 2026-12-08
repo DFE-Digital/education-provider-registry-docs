@@ -23,7 +23,7 @@ public static class Format
     };
 
     /// <summary>The prototype's "Academy (Academy converter)" style.</summary>
-    public static string ProviderType(EstablishmentRecord record) => $"{Singular(record.TypeCategory)} ({record.TypeName})";
+    public static string ProviderType(ProviderRecord record) => $"{Singular(record.TypeCategory)} ({record.TypeName})";
 
     public static string ProviderType(string? category, string typeName) =>
         category is null ? typeName : $"{Singular(category)} ({typeName})";

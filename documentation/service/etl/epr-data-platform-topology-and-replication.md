@@ -91,7 +91,7 @@ UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="2")
 
 
 * DevOps owns the DB server instance and database infrastructure, together with network provisioning and controls agreed through the infrastructure work.
-* Development teams create and maintain the [Establishment](../models/schema/establishment) and [Governance](../models/schema/governance) schemas and their contents through application database migrations. They also own logical replication configuration and the required schemas and tables in the Read Projection database.
+* Development teams create and maintain the [Education Provider](../models/schema/education-provider) and [Governance](../models/schema/governance) schemas and their contents through application database migrations. They also own logical replication configuration and the required schemas and tables in the Read Projection database.
 ## Git repo structure
 
 Each component repository contains its database Terraform in a top-level `terraform` folder. 

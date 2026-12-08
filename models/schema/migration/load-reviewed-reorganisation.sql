@@ -4,7 +4,7 @@ BEGIN;
 SELECT pg_advisory_xact_lock(189,27112026);
 CREATE TEMP TABLE reorganisation_case_participant (
     urn integer PRIMARY KEY CHECK(urn BETWEEN 1 AND 999999), outcome text NOT NULL,
-    establishment_id uuid, outcome_id integer, status_code text, open_date date, close_date date
+    provider_id uuid, outcome_id integer, status_code text, open_date date, close_date date
 ) ON COMMIT DROP;
 CREATE TEMP TABLE reorganisation_case_pair (
     pair_kind text NOT NULL CHECK(pair_kind IN ('succession','transfer')),
@@ -21,18 +21,18 @@ DECLARE
     missing_urns text; boundary_start date; boundary_end date; result jsonb;
     continued_source_split boolean := false; replaced_events uuid[];
 BEGIN
-    SELECT reorganisation_pattern_id INTO pattern_id FROM establishment.reorganisation_pattern WHERE name=payload->>'pattern';
+    SELECT reorganisation_pattern_id INTO pattern_id FROM education_provider.reorganisation_pattern WHERE name=payload->>'pattern';
     IF pattern_id IS NULL OR pattern_id NOT BETWEEN 1 AND 7 THEN
         RAISE EXCEPTION 'Unsupported reorganisation pattern for case %',case_key;
     END IF;
     IF payload->>'cause' IS NOT NULL THEN
-        SELECT reorganisation_cause_id INTO cause_id FROM establishment.reorganisation_cause WHERE name=payload->>'cause';
+        SELECT reorganisation_cause_id INTO cause_id FROM education_provider.reorganisation_cause WHERE name=payload->>'cause';
         IF cause_id IS NULL THEN RAISE EXCEPTION 'Unknown cause for case %',case_key; END IF;
     END IF;
     INSERT INTO reorganisation_case_participant(urn,outcome)
     SELECT urn,outcome FROM jsonb_to_recordset(payload->'participants') AS p(urn integer,outcome text);
     UPDATE reorganisation_case_participant p SET outcome_id=o.reorganisation_outcome_id
-    FROM establishment.reorganisation_outcome o WHERE o.name=p.outcome;
+    FROM education_provider.reorganisation_outcome o WHERE o.name=p.outcome;
     IF (SELECT count(*) FROM reorganisation_case_participant)<2
        OR EXISTS(SELECT 1 FROM reorganisation_case_participant WHERE outcome_id IS NULL) THEN
         RAISE EXCEPTION 'Invalid participants or outcomes for case %',case_key;
@@ -138,9 +138,9 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Source-classified Split requires a continuing origin, new receivers and matching dated Split evidence for case %',case_key;
     END IF;
-    UPDATE reorganisation_case_participant p SET establishment_id=e.establishment_id
-    FROM establishment.establishment e WHERE e.urn=p.urn;
-    SELECT string_agg(urn::text,', ' ORDER BY urn) INTO missing_urns FROM reorganisation_case_participant WHERE establishment_id IS NULL;
+    UPDATE reorganisation_case_participant p SET provider_id=e.provider_id
+    FROM education_provider.provider e WHERE e.urn=p.urn;
+    SELECT string_agg(urn::text,', ' ORDER BY urn) INTO missing_urns FROM reorganisation_case_participant WHERE provider_id IS NULL;
     IF missing_urns IS NOT NULL THEN
         INSERT INTO migration.relationship_load_error(migration_run_id,urn,relationship_kind,error_message,source_row)
         VALUES('__RUN_ID__',__SELECTED_URN__,'reorganisation-dependency',
@@ -149,124 +149,124 @@ BEGIN
         result:=jsonb_build_object('status','pending','missing_urns',missing_urns,'evidence',payload);
     ELSE
         IF EXISTS(SELECT 1 FROM reorganisation_case_participant p
-            LEFT JOIN establishment.establishment_lifecycle l USING(establishment_id)
-            LEFT JOIN establishment.establishment_status s USING(establishment_status_id)
+            LEFT JOIN education_provider.provider_lifecycle l USING(provider_id)
+            LEFT JOIN education_provider.provider_status s USING(provider_status_id)
             WHERE s.code::text IS DISTINCT FROM p.status_code OR l.open_date IS DISTINCT FROM p.open_date
                 OR l.close_date IS DISTINCT FROM p.close_date) THEN
-            RAISE EXCEPTION 'Target lifecycle differs from BAU for case %; reload its establishments',case_key;
+            RAISE EXCEPTION 'Target lifecycle differs from BAU for case %; reload its education providers',case_key;
         END IF;
         -- A source-classified Split may replace earlier inferred spin-out events.
         -- Validate their entire membership before consolidating; never take unrelated pairs.
         IF continued_source_split THEN
-            SELECT array_agg(DISTINCT t.establishment_reorganisation_id) FILTER(WHERE t.establishment_reorganisation_id IS NOT NULL)
-            INTO replaced_events FROM establishment.establishment_provision_transfer t
-            JOIN reorganisation_case_participant a ON a.establishment_id=t.origin_establishment_id
-            JOIN reorganisation_case_participant b ON b.establishment_id=t.recipient_establishment_id
+            SELECT array_agg(DISTINCT t.provider_reorganisation_id) FILTER(WHERE t.provider_reorganisation_id IS NOT NULL)
+            INTO replaced_events FROM education_provider.provider_provision_transfer t
+            JOIN reorganisation_case_participant a ON a.provider_id=t.origin_provider_id
+            JOIN reorganisation_case_participant b ON b.provider_id=t.recipient_provider_id
             JOIN reorganisation_case_pair x ON x.predecessor_urn=a.urn AND x.successor_urn=b.urn;
             IF cardinality(replaced_events)>0 THEN
-                IF EXISTS (SELECT 1 FROM establishment.establishment_reorganisation r
-                    WHERE r.establishment_reorganisation_id=ANY(replaced_events)
+                IF EXISTS (SELECT 1 FROM education_provider.provider_reorganisation r
+                    WHERE r.provider_reorganisation_id=ANY(replaced_events)
                     AND (r.reorganisation_pattern_id<>5 OR r.effective_date IS NOT NULL OR r.reorganisation_cause_id IS NOT NULL))
-                  OR EXISTS (SELECT 1 FROM establishment.reorganisation_participant p
-                    WHERE p.establishment_reorganisation_id=ANY(replaced_events) AND NOT EXISTS
-                      (SELECT 1 FROM reorganisation_case_participant c WHERE c.establishment_id=p.establishment_id AND c.outcome_id=p.reorganisation_outcome_id))
-                  OR EXISTS (SELECT 1 FROM establishment.establishment_succession WHERE establishment_reorganisation_id=ANY(replaced_events))
-                  OR EXISTS (SELECT 1 FROM establishment.reorganisation_effect f JOIN establishment.reorganisation_participant p USING(reorganisation_participant_id)
-                    WHERE p.establishment_reorganisation_id=ANY(replaced_events))
-                  OR EXISTS (SELECT 1 FROM establishment.establishment_provision_transfer t
-                    WHERE t.establishment_reorganisation_id=ANY(replaced_events) AND (t.effective_date IS NOT NULL OR NOT EXISTS
+                  OR EXISTS (SELECT 1 FROM education_provider.reorganisation_participant p
+                    WHERE p.provider_reorganisation_id=ANY(replaced_events) AND NOT EXISTS
+                      (SELECT 1 FROM reorganisation_case_participant c WHERE c.provider_id=p.provider_id AND c.outcome_id=p.reorganisation_outcome_id))
+                  OR EXISTS (SELECT 1 FROM education_provider.provider_succession WHERE provider_reorganisation_id=ANY(replaced_events))
+                  OR EXISTS (SELECT 1 FROM education_provider.reorganisation_effect f JOIN education_provider.reorganisation_participant p USING(reorganisation_participant_id)
+                    WHERE p.provider_reorganisation_id=ANY(replaced_events))
+                  OR EXISTS (SELECT 1 FROM education_provider.provider_provision_transfer t
+                    WHERE t.provider_reorganisation_id=ANY(replaced_events) AND (t.effective_date IS NOT NULL OR NOT EXISTS
                       (SELECT 1 FROM reorganisation_case_pair x JOIN reorganisation_case_participant a ON a.urn=x.predecessor_urn
                        JOIN reorganisation_case_participant b ON b.urn=x.successor_urn
-                       WHERE a.establishment_id=t.origin_establishment_id AND b.establishment_id=t.recipient_establishment_id)))
+                       WHERE a.provider_id=t.origin_provider_id AND b.provider_id=t.recipient_provider_id)))
                 THEN RAISE EXCEPTION 'Source Split replacement conflicts with existing event data for case %',case_key; END IF;
                 event_id:=md5('gias-reviewed-reorganisation:'||case_key)::uuid;
-                INSERT INTO establishment.establishment_reorganisation(establishment_reorganisation_id,reorganisation_pattern_id,description)
+                INSERT INTO education_provider.provider_reorganisation(provider_reorganisation_id,reorganisation_pattern_id,description)
                 VALUES(event_id,4,payload->>'description') ON CONFLICT DO NOTHING;
-                UPDATE migration.reorganisation_link_observation SET establishment_reorganisation_id=event_id,
+                UPDATE migration.reorganisation_link_observation SET provider_reorganisation_id=event_id,
                     reason='General source Split rule replaces inferred spin-out; see migration run evidence'
-                    WHERE establishment_reorganisation_id=ANY(replaced_events);
-                UPDATE migration.reorganisation_discovery_event SET establishment_reorganisation_id=event_id,
+                    WHERE provider_reorganisation_id=ANY(replaced_events);
+                UPDATE migration.reorganisation_discovery_event SET provider_reorganisation_id=event_id,
                     disposition='superseded',reason='General source Split rule replaces inferred spin-out'
-                    WHERE establishment_reorganisation_id=ANY(replaced_events);
-                UPDATE migration.reorganisation_dq_warning SET establishment_reorganisation_id=event_id
-                    WHERE establishment_reorganisation_id=ANY(replaced_events);
-                DELETE FROM establishment.establishment_provision_transfer WHERE establishment_reorganisation_id=ANY(replaced_events);
-                DELETE FROM establishment.reorganisation_participant WHERE establishment_reorganisation_id=ANY(replaced_events);
-                DELETE FROM establishment.establishment_reorganisation WHERE establishment_reorganisation_id=ANY(replaced_events);
+                    WHERE provider_reorganisation_id=ANY(replaced_events);
+                UPDATE migration.reorganisation_dq_warning SET provider_reorganisation_id=event_id
+                    WHERE provider_reorganisation_id=ANY(replaced_events);
+                DELETE FROM education_provider.provider_provision_transfer WHERE provider_reorganisation_id=ANY(replaced_events);
+                DELETE FROM education_provider.reorganisation_participant WHERE provider_reorganisation_id=ANY(replaced_events);
+                DELETE FROM education_provider.provider_reorganisation WHERE provider_reorganisation_id=ANY(replaced_events);
             END IF;
         END IF;
-        SELECT array_agg(DISTINCT s.establishment_reorganisation_id) FILTER(WHERE s.establishment_reorganisation_id IS NOT NULL)
+        SELECT array_agg(DISTINCT s.provider_reorganisation_id) FILTER(WHERE s.provider_reorganisation_id IS NOT NULL)
         INTO existing_events FROM (
-            SELECT 'succession' AS pair_kind,predecessor_establishment_id,successor_establishment_id,establishment_reorganisation_id
-            FROM establishment.establishment_succession
+            SELECT 'succession' AS pair_kind,predecessor_provider_id,successor_provider_id,provider_reorganisation_id
+            FROM education_provider.provider_succession
             UNION ALL
-            SELECT 'transfer',origin_establishment_id,recipient_establishment_id,establishment_reorganisation_id
-            FROM establishment.establishment_provision_transfer
+            SELECT 'transfer',origin_provider_id,recipient_provider_id,provider_reorganisation_id
+            FROM education_provider.provider_provision_transfer
         ) s
-        JOIN reorganisation_case_participant a ON a.establishment_id=s.predecessor_establishment_id
-        JOIN reorganisation_case_participant b ON b.establishment_id=s.successor_establishment_id
+        JOIN reorganisation_case_participant a ON a.provider_id=s.predecessor_provider_id
+        JOIN reorganisation_case_participant b ON b.provider_id=s.successor_provider_id
         JOIN reorganisation_case_pair p ON p.predecessor_urn=a.urn AND p.successor_urn=b.urn AND p.pair_kind=s.pair_kind;
         IF cardinality(existing_events)>1 THEN RAISE EXCEPTION 'Case % pairs already belong to different events',case_key; END IF;
         event_id:=coalesce(existing_events[1],md5('gias-reviewed-reorganisation:'||case_key)::uuid);
-        IF EXISTS(SELECT 1 FROM establishment.establishment_reorganisation e WHERE e.establishment_reorganisation_id=event_id
+        IF EXISTS(SELECT 1 FROM education_provider.provider_reorganisation e WHERE e.provider_reorganisation_id=event_id
             AND (e.reorganisation_pattern_id<>pattern_id OR e.reorganisation_cause_id IS DISTINCT FROM cause_id
                  OR e.effective_date IS DISTINCT FROM nullif(payload->>'effective_date','')::date)) THEN
             RAISE EXCEPTION 'Existing event conflicts with case % classification or date',case_key;
         END IF;
-        IF EXISTS(SELECT 1 FROM establishment.reorganisation_participant p
-            WHERE p.establishment_reorganisation_id=event_id AND NOT EXISTS
-                (SELECT 1 FROM reorganisation_case_participant c WHERE c.establishment_id=p.establishment_id AND c.outcome_id=p.reorganisation_outcome_id)) THEN
+        IF EXISTS(SELECT 1 FROM education_provider.reorganisation_participant p
+            WHERE p.provider_reorganisation_id=event_id AND NOT EXISTS
+                (SELECT 1 FROM reorganisation_case_participant c WHERE c.provider_id=p.provider_id AND c.outcome_id=p.reorganisation_outcome_id)) THEN
             RAISE EXCEPTION 'Existing event has participants conflicting with case %',case_key;
         END IF;
         -- Never silently erase a standalone pair's known date.
         IF EXISTS(SELECT 1 FROM (
-            SELECT 'succession' AS pair_kind,predecessor_establishment_id,successor_establishment_id,effective_date
-            FROM establishment.establishment_succession
-            UNION ALL SELECT 'transfer',origin_establishment_id,recipient_establishment_id,effective_date
-            FROM establishment.establishment_provision_transfer
+            SELECT 'succession' AS pair_kind,predecessor_provider_id,successor_provider_id,effective_date
+            FROM education_provider.provider_succession
+            UNION ALL SELECT 'transfer',origin_provider_id,recipient_provider_id,effective_date
+            FROM education_provider.provider_provision_transfer
         ) s
-            JOIN reorganisation_case_participant a ON a.establishment_id=s.predecessor_establishment_id
-            JOIN reorganisation_case_participant b ON b.establishment_id=s.successor_establishment_id
+            JOIN reorganisation_case_participant a ON a.provider_id=s.predecessor_provider_id
+            JOIN reorganisation_case_participant b ON b.provider_id=s.successor_provider_id
             JOIN reorganisation_case_pair p ON p.predecessor_urn=a.urn AND p.successor_urn=b.urn AND p.pair_kind=s.pair_kind WHERE s.effective_date IS NOT NULL) THEN
             RAISE EXCEPTION 'Dated standalone succession requires a date decision before grouping case %',case_key;
         END IF;
-        INSERT INTO establishment.establishment_reorganisation
-            (establishment_reorganisation_id,reorganisation_pattern_id,reorganisation_cause_id,effective_date,description)
+        INSERT INTO education_provider.provider_reorganisation
+            (provider_reorganisation_id,reorganisation_pattern_id,reorganisation_cause_id,effective_date,description)
         VALUES(event_id,pattern_id,cause_id,nullif(payload->>'effective_date','')::date,payload->>'description') ON CONFLICT DO NOTHING;
-        INSERT INTO establishment.reorganisation_participant(establishment_reorganisation_id,establishment_id,reorganisation_outcome_id)
-        SELECT event_id,establishment_id,outcome_id FROM reorganisation_case_participant
-        ON CONFLICT(establishment_reorganisation_id,establishment_id) DO NOTHING;
-        INSERT INTO establishment.establishment_succession(predecessor_establishment_id,successor_establishment_id,establishment_reorganisation_id)
-        SELECT a.establishment_id,b.establishment_id,event_id FROM reorganisation_case_pair p
+        INSERT INTO education_provider.reorganisation_participant(provider_reorganisation_id,provider_id,reorganisation_outcome_id)
+        SELECT event_id,provider_id,outcome_id FROM reorganisation_case_participant
+        ON CONFLICT(provider_reorganisation_id,provider_id) DO NOTHING;
+        INSERT INTO education_provider.provider_succession(predecessor_provider_id,successor_provider_id,provider_reorganisation_id)
+        SELECT a.provider_id,b.provider_id,event_id FROM reorganisation_case_pair p
         JOIN reorganisation_case_participant a ON a.urn=p.predecessor_urn JOIN reorganisation_case_participant b ON b.urn=p.successor_urn
         WHERE p.pair_kind='succession'
-        ON CONFLICT(predecessor_establishment_id,successor_establishment_id) DO UPDATE
-        SET establishment_reorganisation_id=excluded.establishment_reorganisation_id,effective_date=NULL;
+        ON CONFLICT(predecessor_provider_id,successor_provider_id) DO UPDATE
+        SET provider_reorganisation_id=excluded.provider_reorganisation_id,effective_date=NULL;
         IF EXISTS(SELECT 1 FROM reorganisation_case_pair p
             JOIN reorganisation_case_participant a ON a.urn=p.predecessor_urn
             JOIN reorganisation_case_participant b ON b.urn=p.successor_urn
-            JOIN establishment.establishment_provision_transfer t ON t.origin_establishment_id=a.establishment_id AND t.recipient_establishment_id=b.establishment_id
-            WHERE p.pair_kind='transfer' AND t.establishment_reorganisation_id IS NOT NULL AND t.establishment_reorganisation_id<>event_id) THEN
+            JOIN education_provider.provider_provision_transfer t ON t.origin_provider_id=a.provider_id AND t.recipient_provider_id=b.provider_id
+            WHERE p.pair_kind='transfer' AND t.provider_reorganisation_id IS NOT NULL AND t.provider_reorganisation_id<>event_id) THEN
             RAISE EXCEPTION 'Transfer already belongs to another event for case %',case_key;
         END IF;
-        INSERT INTO establishment.establishment_provision_transfer(origin_establishment_id,recipient_establishment_id,establishment_reorganisation_id)
-        SELECT a.establishment_id,b.establishment_id,event_id FROM reorganisation_case_pair p
+        INSERT INTO education_provider.provider_provision_transfer(origin_provider_id,recipient_provider_id,provider_reorganisation_id)
+        SELECT a.provider_id,b.provider_id,event_id FROM reorganisation_case_pair p
         JOIN reorganisation_case_participant a ON a.urn=p.predecessor_urn JOIN reorganisation_case_participant b ON b.urn=p.successor_urn
         WHERE p.pair_kind='transfer'
-        ON CONFLICT(origin_establishment_id,recipient_establishment_id) DO UPDATE
-        SET establishment_reorganisation_id=excluded.establishment_reorganisation_id,effective_date=NULL;
+        ON CONFLICT(origin_provider_id,recipient_provider_id) DO UPDATE
+        SET provider_reorganisation_id=excluded.provider_reorganisation_id,effective_date=NULL;
         IF EXISTS(SELECT 1 FROM jsonb_to_recordset(coalesce(payload->'effects','[]')) x(urn integer,effect text)
             LEFT JOIN reorganisation_case_participant p USING(urn)
-            LEFT JOIN establishment.reorganisation_effect_type t ON t.name=x.effect
+            LEFT JOIN education_provider.reorganisation_effect_type t ON t.name=x.effect
             WHERE p.urn IS NULL OR t.reorganisation_effect_type_id IS NULL) THEN
             RAISE EXCEPTION 'Invalid effect for case %',case_key;
         END IF;
-        INSERT INTO establishment.reorganisation_effect(reorganisation_participant_id,reorganisation_effect_type_id)
+        INSERT INTO education_provider.reorganisation_effect(reorganisation_participant_id,reorganisation_effect_type_id)
         SELECT r.reorganisation_participant_id,t.reorganisation_effect_type_id
         FROM jsonb_to_recordset(coalesce(payload->'effects','[]')) x(urn integer,effect text)
         JOIN reorganisation_case_participant p USING(urn)
-        JOIN establishment.reorganisation_participant r ON r.establishment_id=p.establishment_id AND r.establishment_reorganisation_id=event_id
-        JOIN establishment.reorganisation_effect_type t ON t.name=x.effect
+        JOIN education_provider.reorganisation_participant r ON r.provider_id=p.provider_id AND r.provider_reorganisation_id=event_id
+        JOIN education_provider.reorganisation_effect_type t ON t.name=x.effect
         ON CONFLICT(reorganisation_participant_id,reorganisation_effect_type_id) DO NOTHING;
         SET CONSTRAINTS ALL IMMEDIATE;
         result:=jsonb_build_object('status','loaded','event_id',event_id,

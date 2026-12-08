@@ -3,7 +3,7 @@
 # file loads the fixture into PostgreSQL.
 
 # Geographic reference datasets, loaded in this order. Each dataset has a
-# transform in establishment/transforms and a load in establishment/load.
+# transform in education-provider/transforms and a load in education-provider/load.
 $script:GeographicDatasets = @(
     [pscustomobject]@{ Name = 'local-authority';             Transform = 'local-authority-areas-from-bau.sql';             Load = 'load-local-authority-area-fixture.sql' }
     [pscustomobject]@{ Name = 'government-office-region';    Transform = 'government-office-regions-from-bau.sql';     Load = 'load-government-office-region-fixture.sql' }
@@ -18,19 +18,19 @@ $script:GeographicDatasets = @(
     [pscustomobject]@{ Name = 'local-authority-gor-mapping'; Transform = 'local-authority-area-gor-mappings-from-bau.sql';  Load = 'load-local-authority-area-gor-mapping-fixture.sql' }
 )
 
-# The establishment transform returns more columns than the load uses. These
+# The education provider transform returns more columns than the load uses. These
 # are the transform's column names, in the column order of the load SQL's
-# source_establishment_fixture table. Reference values are resolved in PostgreSQL
+# source_provider_fixture table. Reference values are resolved in PostgreSQL
 # from the imported dictionaries and original source business codes.
-$script:EstablishmentFixtureColumns = @(
+$script:ProviderFixtureColumns = @(
     'urn', 'ukprn', 'local_authority_code', 'government_office_region_code',
     'district_administrative_code', 'administrative_ward_code',
     'parliamentary_constituency_code', 'lsoa_code', 'msoa_code', 'urban_rural_code',
-    'establishment_number', 'name', 'website', 'telephone_number',
-    'source_establishment_status_code', 'open_date', 'close_date',
-    'source_reason_establishment_opened_code', 'reason_establishment_opened',
-    'source_reason_establishment_closed_code', 'reason_establishment_closed',
-    'last_changed_date', 'source_establishment_type_code', 'source_education_phase_code',
+    'provider_number', 'name', 'website', 'telephone_number',
+    'source_provider_status_code', 'open_date', 'close_date',
+    'source_reason_provider_opened_code', 'reason_provider_opened',
+    'source_reason_provider_closed_code', 'reason_provider_closed',
+    'last_changed_date', 'source_provider_type_code', 'source_education_phase_code',
     'school_capacity', 'pupil_count', 'free_school_meal_measure', 'census_date',
     'resourced_provision_capacity', 'resourced_provision_pupil_count',
     'sen_unit_capacity', 'sen_unit_pupil_count',
@@ -46,7 +46,7 @@ $script:EstablishmentFixtureColumns = @(
     'source_religious_ethos_code', 'religious_ethos_id',
     'source_diocese_code', 'source_diocese_id', 'source_education_phase', 'ofsted_link',
     'source_specialist_provision_type_code', 'source_special_classes_code', 'has_special_classes', 'source_observed_date',
-    'source_establishment_type_category_code',
+    'source_provider_type_category_code',
     'source_admissions_policy_code','source_boarding_provision_code',
     'source_nursery_provision_code','source_sixth_form_provision_code'
 )
@@ -68,9 +68,9 @@ function Import-GeographicReferenceData {
         Write-Step "Loading geographic reference data: $($dataset.Name)"
         $csvPath = Join-Path $WorkingDirectory "$($dataset.Name).csv"
         $rows = Export-BauQueryToCsv -Source $Source `
-            -SqlFile (Get-SchemaPath "establishment/transforms/$($dataset.Transform)") `
+            -SqlFile (Get-SchemaPath "education-provider/transforms/$($dataset.Transform)") `
             -CsvPath $csvPath -RowCount 'AtLeastOne' -Description "geographic dataset $($dataset.Name)"
-        Invoke-FixtureLoad -Target $Target -LoadSqlFile (Get-SchemaPath "establishment/load/$($dataset.Load)") `
+        Invoke-FixtureLoad -Target $Target -LoadSqlFile (Get-SchemaPath "education-provider/load/$($dataset.Load)") `
             -CsvPath $csvPath -WorkingDirectory $WorkingDirectory -Description "geographic dataset $($dataset.Name)"
         Write-Host "    $rows rows loaded."
     }

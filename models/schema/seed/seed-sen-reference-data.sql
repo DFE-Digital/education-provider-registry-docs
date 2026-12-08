@@ -1,5 +1,5 @@
 -- Stable target IDs. Source text codes preserve their leading zeroes.
-INSERT INTO establishment.sen (sen_id, code, name) VALUES
+INSERT INTO education_provider.sen (sen_id, code, name) VALUES
     (1, '01', 'VI - Visual Impairment'),
     (2, '02', 'HI - Hearing Impairment'),
     (3, '03', 'SLCN - Speech, language and Communication'),

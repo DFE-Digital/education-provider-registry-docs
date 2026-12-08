@@ -1,13 +1,13 @@
 function Start-DevelopmentSeedRun {
     param([Parameter(Mandatory)]$Source,[Parameter(Mandatory)]$Target)
     $database=$Source.Database.Replace("'","''")
-    return [guid](Invoke-Psql -Target $Target -Output Scalar -FailureMessage 'Development run creation failed' -Command "INSERT INTO migration.migration_run(run_type,source_system,source_database,status,transform_version) VALUES('development-establishment-seed','GIAS BAU','$database','running','dev-seed-v3') RETURNING migration_run_id;")
+    return [guid](Invoke-Psql -Target $Target -Output Scalar -FailureMessage 'Development run creation failed' -Command "INSERT INTO migration.migration_run(run_type,source_system,source_database,status,transform_version) VALUES('development-provider-seed','GIAS BAU','$database','running','dev-seed-v3') RETURNING migration_run_id;")
 }
 
 function Complete-DevelopmentSeedRun {
     param([Parameter(Mandatory)]$Target,[Parameter(Mandatory)][guid]$MigrationRunId,[switch]$Failed)
     $status=if ($Failed) {"'failed'"} else {@"
-CASE WHEN EXISTS(SELECT 1 FROM migration.establishment_load_error WHERE migration_run_id='$MigrationRunId')
+CASE WHEN EXISTS(SELECT 1 FROM migration.provider_load_error WHERE migration_run_id='$MigrationRunId')
        OR EXISTS(SELECT 1 FROM migration.relationship_load_error WHERE migration_run_id='$MigrationRunId')
      THEN 'completed_with_errors' ELSE 'completed' END
 "@}

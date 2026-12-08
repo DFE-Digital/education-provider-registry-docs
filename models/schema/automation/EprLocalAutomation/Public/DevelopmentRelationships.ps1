@@ -29,13 +29,13 @@ function Import-DevelopmentRelationships {
     param([Parameter(Mandatory)]$Source,[Parameter(Mandatory)]$Target,
           [Parameter(Mandatory)][string]$WorkingDirectory,[Parameter(Mandatory)][guid]$MigrationRunId)
     $scope=ConvertFrom-Json (Invoke-Psql -Target $Target -Output Scalar -FailureMessage 'Relationship scope query failed' `
-        -Command "SELECT json_build_object('count',count(*),'first',min(urn)) FROM establishment.establishment;")
-    if ($scope.count -eq 0) {Write-Host 'No loaded establishments; relationship phases have no owners.';return}
+        -Command "SELECT json_build_object('count',count(*),'first',min(urn)) FROM education_provider.provider;")
+    if ($scope.count -eq 0) {Write-Host 'No loaded education providers; relationship phases have no owners.';return}
     $datasets=@(
         @{Name='party';Transform='development-party-relationships-from-bau.sql';Load='load-development-party-relationships.sql';Variables=@{}},
         @{Name='organisation-group';Transform='development-organisation-groups-from-bau.sql';Load='load-development-organisation-groups.sql';Variables=@{}},
         @{Name='group-address';Transform='development-group-addresses-from-bau.sql';Load='load-development-group-addresses.sql';Variables=@{}},
-        @{Name='sen';Transform='establishment-sen-from-bau.sql';Load='load-development-establishment-sen.sql';Variables=@{URN='NULL'}},
+        @{Name='sen';Transform='provider-sen-from-bau.sql';Load='load-development-provider-sen.sql';Variables=@{URN='NULL'}},
         @{Name='maintenance';Transform='maintenance-responsibility-from-bau.sql';Variables=@{URNS='0';ALL_SOURCE=1}}
     )
     foreach ($dataset in $datasets) {
@@ -43,7 +43,7 @@ function Import-DevelopmentRelationships {
         try {
             if ($dataset.Name -eq 'sen') {Import-SenReferenceData -Source $Source -Target $Target -WorkingDirectory $WorkingDirectory}
             $csv=Join-Path $WorkingDirectory ("development-"+$dataset.Name+".csv")
-            $count=Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath ("establishment/transforms/"+$dataset.Transform)) `
+            $count=Export-BauQueryToCsv -Source $Source -SqlFile (Get-SchemaPath ("education-provider/transforms/"+$dataset.Transform)) `
                 -Variables $dataset.Variables -CsvPath $csv -RowCount Any -Description ("development "+$dataset.Name)
             if ($dataset.Name -eq 'maintenance') {
                 Import-MaintenanceObservationFixture -Target $Target -CsvPath $csv -SourceDatabase $Source.Database `
@@ -53,12 +53,12 @@ function Import-DevelopmentRelationships {
                     -CsvPath $csv -WorkingDirectory $WorkingDirectory -Description ("development "+$dataset.Name) `
                     -MigrationRunId $MigrationRunId -Quiet
             }
-            Write-Host "    $count source rows staged; only loaded establishment owners processed."
+            Write-Host "    $count source rows staged; only loaded education provider owners processed."
         } catch {
             $failure=$_.Exception
             Write-DevelopmentRelationshipError -Target $Target -MigrationRunId $MigrationRunId -Urn ([int]$scope.first) `
                 -Kind ($dataset.Name+'-phase') -Message $failure.Message `
-                -SourceRow ([pscustomobject]@{scope='all seeded establishments';establishments=$scope.count;phase_failed=$true})
+                -SourceRow ([pscustomobject]@{scope='all seeded education providers';providers=$scope.count;phase_failed=$true})
             if (-not (Test-DevelopmentDataRejection -Exception $failure)) {throw}
             Write-Warning "$($dataset.Name) phase skipped: $($failure.Message)"
         }

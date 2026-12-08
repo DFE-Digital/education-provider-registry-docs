@@ -12,7 +12,7 @@ Stage 5 applies an accepted event atomically, retaining council and maintenance 
 | `successors` | Explicit new `periodId`, `areaId` and `councilId`. One current successor per area. |
 | `newCouncils` | Where required, reviewed `legalEntityId`, `name` and any known `incorporationDate` or `dissolutionDate`. An existing council is reused; the event cannot rename it or change its legal form. |
 | `newAreas` | For new DfE codes, explicit `areaId`, `code`, `name` and `jurisdictionId`. Unknown additional geography stays unknown. Every supplied council and area must participate in a successor mapping. |
-| `schoolMappings` | For splits or mergers, one `urn` and new `areaId` for every establishment in the affected source areas. Missing, duplicated or unrelated allocations fail. Retained-code events use the unique same-area successor. |
+| `schoolMappings` | For splits or mergers, one `urn` and new `areaId` for every education provider in the affected source areas. Missing, duplicated or unrelated allocations fail. Retained-code events use the unique same-area successor. |
 
 Example payload structure, using placeholder UUIDs that must be replaced with the reviewed target identities:
 
@@ -41,11 +41,11 @@ Example payload structure, using placeholder UUIDs that must be replaced with th
 }
 ```
 
-The operation serializes with maintenance derivation using the same transaction lock, then locks affected areas, council identities and establishments in consistent order. It ends current old council periods, creates successor periods, applies reviewed geography and transfers active English maintenance on vesting day. Old maintenance receives an evidenced end; observation dates and source evidence are retained. Academies, independent schools, Welsh-coded schools and schools already closed on that date receive no new maintenance. A backdated change intersecting later or unresolved historical assertions is staged for explicit correction. Cross-jurisdiction changes require separate policy review.
+The operation serializes with maintenance derivation using the same transaction lock, then locks affected areas, council identities and education providers in consistent order. It ends current old council periods, creates successor periods, applies reviewed geography and transfers active English maintenance on vesting day. Old maintenance receives an evidenced end; observation dates and source evidence are retained. Academies, independent schools, Welsh-coded schools and schools already closed on that date receive no new maintenance. A backdated change intersecting later or unresolved historical assertions is staged for explicit correction. Cross-jurisdiction changes require separate policy review.
 
 `council_reorganisation` stores the canonical payload hash, evidence, dates and application status. `council_reorganisation_lineage` records the old and resulting rows, including generated responsibility identities. A failed operation rolls back both ledger and business changes. Pending and review events have no resulting business lineage.
 
-Ordinary establishment and maintenance loads consult the ledger. Older or equally dated observations cannot move geography back or reopen old maintenance. Conflicting newer observations remain in `council_replay_observation` for review. Matching newer maintenance observations can supply an earlier supporting observation without duplicating the reviewed transition. Council-seed replay accepts only changes explained by applied event lineage and leaves those periods intact. Population validators include areas, councils and periods introduced by those events.
+Ordinary education provider and maintenance loads consult the ledger. Older or equally dated observations cannot move geography back or reopen old maintenance. Conflicting newer observations remain in `council_replay_observation` for review. Matching newer maintenance observations can supply an earlier supporting observation without duplicating the reviewed transition. Council-seed replay accepts only changes explained by applied event lineage and leaves those periods intact. Population validators include areas, councils and periods introduced by those events.
 
 The destructive rebuild preflight rejects a nonempty event ledger. Preserve/export the ledger and use additive replay rather than resetting reviewed history. A fresh initial build with no event ledger remains supported. This work supplies no automatic scheduler or invented live reorganisation event.
 

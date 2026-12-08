@@ -16,7 +16,7 @@ public sealed class RegistryDatabase(NpgsqlDataSource dataSource)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-        await using (var setup = new NpgsqlCommand("SET TRANSACTION READ ONLY; SET LOCAL search_path = establishment, public;", connection))
+        await using (var setup = new NpgsqlCommand("SET TRANSACTION READ ONLY; SET LOCAL search_path = education_provider, public;", connection))
         {
             await setup.ExecuteNonQueryAsync(ct);
         }
@@ -25,7 +25,7 @@ public sealed class RegistryDatabase(NpgsqlDataSource dataSource)
         return result;
     }
 
-    /// <summary>True when every named relation exists, for example <c>establishment.establishment_reorganisation</c>.</summary>
+    /// <summary>True when every named relation exists, for example <c>education_provider.provider_reorganisation</c>.</summary>
     public static async Task<bool> HasRelationsAsync(NpgsqlConnection connection, CancellationToken ct, params string[] relations)
     {
         await using var command = new NpgsqlCommand(

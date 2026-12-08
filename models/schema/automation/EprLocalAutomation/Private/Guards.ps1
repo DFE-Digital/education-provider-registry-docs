@@ -4,7 +4,7 @@
 
 $script:AllowedBauServers = @('localhost', '127.0.0.1', '.', '(local)', [System.Environment]::MachineName)
 $script:AllowedPostgresHosts = @('localhost', '127.0.0.1')
-$script:AllowedPostgresDatabases = @('establishment_local', 'governance_local', 'epr_establishment', 'epr_governance', 'establishment', 'governance')
+$script:AllowedPostgresDatabases = @('education_provider_local', 'governance_local', 'epr_education_provider', 'epr_governance', 'education_provider', 'governance')
 
 function Assert-LocalBauSource {
     param(
