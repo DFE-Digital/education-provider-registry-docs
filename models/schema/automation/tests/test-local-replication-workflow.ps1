@@ -15,11 +15,15 @@ foreach($case in @(@('rebuild-provider-from-local-bau.ps1','education_provider')
 & $module {
     $script:ReplicationTestCalls=[Collections.Generic.List[string]]::new()
     $script:ReplicationTestFailure=$false
+    $script:ReplicationTestIncludeLegacy=$false
     function script:Invoke-Psql {
         param($Target,$Output,$Command,$FailureMessage,[switch]$Quiet)
         [void]$script:ReplicationTestCalls.Add($Command)
         if($script:ReplicationTestFailure){throw 'Simulated unavailable read server'}
-        if($Output -eq 'Scalar'){return "education_provider_subscription`ngovernance_subscription"}
+        if($Output -eq 'Scalar'){
+            if($script:ReplicationTestIncludeLegacy){return "education_provider_subscription`nestablishment_subscription`ngovernance_subscription"}
+            return "education_provider_subscription`ngovernance_subscription"
+        }
     }
     function script:Invoke-LocalReplicationRecoveryScript {
         param($Path)
@@ -31,6 +35,13 @@ $context=Start-LocalReplicationRefresh -Target $target
 Complete-LocalReplicationRefresh -Context $context
 $calls=& $module {$script:ReplicationTestCalls.ToArray()}
 if($calls.Count -ne 4 -or $calls[1] -notlike '*education_provider_subscription DISABLE*' -or $calls[2] -notlike '*governance_subscription DISABLE*' -or $calls[3] -ne 'recover-all-tables'){throw 'Incorrect pause/recovery sequence'}
+& $module {$script:ReplicationTestCalls.Clear();$script:ReplicationTestIncludeLegacy=$true}
+Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target $target)
+$legacyCalls=& $module {$script:ReplicationTestCalls.ToArray()}
+if($legacyCalls.Count -ne 5 -or $legacyCalls[2] -notlike '*establishment_subscription DISABLE*'){
+    throw 'The legacy subscription must also be paused during the provider rename'
+}
+& $module {$script:ReplicationTestIncludeLegacy=$false}
 & $module {$script:ReplicationTestCalls.Clear()}
 Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target $target -SkipReplication)
 Complete-LocalReplicationRefresh -Context (Start-LocalReplicationRefresh -Target (New-PostgresTarget -Port 5432 -Database education_provider_local))
@@ -55,16 +66,17 @@ function Complete-LocalReplicationRefresh {param($Context) Add-Content $env:EPR_
 Export-ModuleMember -Function *
 '@
     [IO.File]::WriteAllText((Join-Path $sandbox 'EprLocalAutomation/EprLocalAutomation.psm1'),$stub)
-    foreach($domain in @('education_provider','governance')){
+    foreach($domain in @('provider','governance')){
+        $database=if($domain -eq 'provider'){'education_provider'}else{'governance'}
         $child=@'
 param($SqlServer,$SourceDatabase,$SqlUser,$SqlPassword,$UseWindowsAuthentication,$PostgresHost,$PostgresUser,$FixtureDirectory,$KeepFixture,$PostgresPort,$PostgresDatabase,$PostgresPassword,$ExportFixtureDirectory,[switch]$SkipReplication,[switch]$RetryExcluded)
 if(-not $SkipReplication){throw 'Child must defer recovery to the combined wrapper'}
-if($PostgresPort -ne 5433 -or $PostgresDatabase -ne '__DOMAIN__'){throw 'Child must receive configured transactional defaults'}
+if($PostgresPort -ne 5433 -or $PostgresDatabase -ne '__DATABASE__'){throw 'Child must receive configured transactional defaults'}
 Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG '__DOMAIN__'
 if($ExportFixtureDirectory){Add-Content $env:EPR_REPLICATION_WORKFLOW_LOG ('export:'+ $ExportFixtureDirectory)}
 if($env:EPR_REPLICATION_WORKFLOW_FAILURE -eq '__DOMAIN__'){throw 'Simulated migration failure'}
 '@
-        [IO.File]::WriteAllText((Join-Path $sandbox ('rebuild-'+$domain+'-from-local-bau.ps1')),$child.Replace('__DOMAIN__',$domain))
+        [IO.File]::WriteAllText((Join-Path $sandbox ('rebuild-'+$domain+'-from-local-bau.ps1')),$child.Replace('__DOMAIN__',$domain).Replace('__DATABASE__',$database))
     }
     $env:EPR_REPLICATION_WORKFLOW_LOG=Join-Path $sandbox 'sequence.txt'
     $env:EPR_REPLICATION_WORKFLOW_FAILURE=''

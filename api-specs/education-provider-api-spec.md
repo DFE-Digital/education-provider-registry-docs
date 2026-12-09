@@ -160,14 +160,30 @@ Vary: Accept, Accept-Encoding
 - Dates: `YYYY-MM-DD`. Timestamps: RFC 3339 UTC with a `Z` suffix. Preserve date-only precision.
 - **Required:** present in every education provider object in a `200` response. Missing required publication facts: `503 publication-incomplete`.
 - **Conditional:** present when applicable, known and published.
-- Omit nulls, empty strings, empty objects, empty nested arrays and placeholder values. An empty collection response is `[]`.
-- Preserve `0`, `false` and meaningful classifications such as `None` or `No sixth form`.
+- Omit nulls, empty strings/containers, `false` provider flags, negative classifications and placeholders such as `None`, `Unknown`, `Not recorded` and `Not applicable`. Remove parent objects and nested arrays left empty by these omissions. An empty collection response is `[]`.
+- Preserve meaningful numeric `0`, including ages, pupil counts and capacities. A code is not negative solely because it is `0`, `1` or `2`; use the field's published meaning. Absence does not distinguish a negative answer from missing or inapplicable data, so clients must not infer `false` from omission.
 - Publish matching code/name pairs. Preserve code spelling and leading zeroes. Exclude internal surrogate identifiers.
 - Clients must tolerate additional properties and future published code values.
 - Published closed education providers return `200` with their published status and available facts.
 - Apply optional-field rules per fact and detailed type. SEN and alternative-provision fields are not restricted solely by the category name.
 - Return available published facts from one consistent public projection.
 - No standalone current `providerNumber`, `laestab`, academy-route, vocabulary-concept or generic responsibility property.
+
+### Values omitted from provider facts
+
+These rules apply to detail records, collection items and embedded provider facts in linked-provider responses. API controls such as the demo's `hasNextPage: false`, `next: null` and empty `items` array remain present; OpenAPI schema and parameter metadata are unaffected.
+
+| Field or value | Omission rule |
+| --- | --- |
+| `boardingProvision` | Omit code `1`, `No boarders`. Keep positive boarding classifications. |
+| `nurseryProvision` | Omit code `2`, `No Nursery Classes`. |
+| `sixthFormProvision` | Omit code `2`, `Does not have a sixth form`. |
+| `section41Approval` | Omit code `2`, `Not approved`. |
+| Faith and SEN classifications | Omit `None`, unknown and inapplicable values; omit an empty `faithContext` or `senAndResourcedProvision`. |
+| Opening/closure reasons and other classifications | Omit placeholder or negative answers, including `Not recorded`, `Not applicable`, `No ...` and `Does not ...`. Preserve genuine classifications such as `Non-selective`. |
+| Provider boolean facts | Publish only `true`, including `specialClassProvision`, alternative-provision flags and `isMainSite`. Omit `false` and unknown values. |
+
+Required publication facts remain required. An omission rule does not permit a successful record that lacks required identity or status facts.
 
 ### Payload fields
 
@@ -256,7 +272,7 @@ British National Grid, EPSG:27700. Publish only for the site to which the coordi
 | Property | Presence | Type | Constraint |
 | --- | --- | --- | --- |
 | `siteId` | Required | `string (uuid)` | Stable published site UUID. |
-| `isMainSite` | Required | `boolean` | At most one site per education provider has this value set to true. |
+| `isMainSite` | Conditional | `boolean` | Publish only `true`; omit false or unknown. At most one site per education provider is marked as main. |
 | `siteName` | Conditional | `string` | Non-empty. |
 | `uniquePropertyReferenceNumber` | Conditional | `string` | Published UPRN as a non-empty decimal string. |
 | `address` | Conditional | `Address` | — |
@@ -319,11 +335,11 @@ statutoryLowAge must be less than or equal to statutoryHighAge.
 | `statutoryAgeRange` | Conditional | `StatutoryAgeRange` | — |
 | `genderOfEntry` | Conditional | `CodedValue` | — |
 | `admissionsPolicy` | Conditional | `CodedValue` | — |
-| `boardingProvision` | Conditional | `CodedValue` | — |
-| `nurseryProvision` | Conditional | `CodedValue` | — |
-| `sixthFormProvision` | Conditional | `CodedValue` | — |
-| `specialClassProvision` | Conditional | `boolean` | — |
-| `section41Approval` | Conditional | `CodedValue` | Include only when applicable and published. |
+| `boardingProvision` | Conditional | `CodedValue` | Omit `No boarders` (code `1`). |
+| `nurseryProvision` | Conditional | `CodedValue` | Omit `No Nursery Classes` (code `2`). |
+| `sixthFormProvision` | Conditional | `CodedValue` | Omit `Does not have a sixth form` (code `2`). |
+| `specialClassProvision` | Conditional | `boolean` | Publish only `true`. |
+| `section41Approval` | Conditional | `CodedValue` | Include approved status only; omit `Not approved` (code `2`). |
 
 #### CapacityAndPupilMeasures
 
@@ -374,12 +390,12 @@ Include applicable published facts; these fields are not restricted to the pupil
 
 | Property | Presence | Type | Constraint |
 | --- | --- | --- | --- |
-| `teenMothersProvision` | Conditional | `boolean` | — |
-| `childcareFacilitiesProvision` | Conditional | `boolean` | — |
-| `senPupilReferralUnit` | Conditional | `boolean` | — |
-| `emotionalBehaviouralDifficultiesProvision` | Conditional | `boolean` | — |
-| `fullTimeProvision` | Conditional | `boolean` | — |
-| `pupilsEducatedByOtherProviders` | Conditional | `boolean` | — |
+| `teenMothersProvision` | Conditional | `boolean` | Publish only `true`. |
+| `childcareFacilitiesProvision` | Conditional | `boolean` | Publish only `true`. |
+| `senPupilReferralUnit` | Conditional | `boolean` | Publish only `true`. |
+| `emotionalBehaviouralDifficultiesProvision` | Conditional | `boolean` | Publish only `true`. |
+| `fullTimeProvision` | Conditional | `boolean` | Publish only `true`. |
+| `pupilsEducatedByOtherProviders` | Conditional | `boolean` | Publish only `true`. |
 | `teenMothersCapacity` | Conditional | `integer` | Minimum: 0. |
 | `pupilReferralUnitCapacity` | Conditional | `integer` | Minimum: 0. |
 
@@ -533,12 +549,27 @@ Vary: Accept, Accept-Encoding
   "educationProviderName": "Ridgewood School",
   "dfeNumber": "371/4033",
   "ukprn": "10035482",
-  "providerType": {"code": "34", "name": "Academy converter"},
-  "educationProviderTypeCategory": {"code": "10", "name": "Academies"},
-  "educationPhase": {"code": "4", "name": "Secondary"},
-  "educationProviderStatus": {"code": "1", "name": "Open"},
+  "providerType": {
+    "code": "34",
+    "name": "Academy converter"
+  },
+  "educationProviderTypeCategory": {
+    "code": "10",
+    "name": "Academies"
+  },
+  "educationPhase": {
+    "code": "4",
+    "name": "Secondary"
+  },
+  "educationProviderStatus": {
+    "code": "1",
+    "name": "Open"
+  },
   "openDate": "2011-11-01",
-  "reasonProviderOpened": {"code": "10", "name": "Academy Converter"},
+  "reasonProviderOpened": {
+    "code": "10",
+    "name": "Academy Converter"
+  },
   "dateLastChangedOrConfirmed": "2026-05-14",
   "educationProviderLocationAndContact": {
     "website": "http://www.ridgewoodschool.co.uk",
@@ -555,19 +586,46 @@ Vary: Accept, Accept-Encoding
           "county": "South Yorkshire",
           "postcode": "DN5 7UB"
         },
-        "osGridReference": {"easting": 454286, "northing": 404965}
+        "osGridReference": {
+          "easting": 454286,
+          "northing": 404965
+        }
       }
     ]
   },
   "administrativeGeography": {
-    "localAuthorityArea": {"code": "371", "name": "Doncaster"},
-    "governmentOfficeRegion": {"code": "D", "name": "Yorkshire and the Humber"},
-    "districtAdministrative": {"code": "E08000017", "name": "Doncaster"},
-    "administrativeWard": {"code": "E05010741", "name": "Roman Ridge"},
-    "parliamentaryConstituency": {"code": "E14001200", "name": "Doncaster North"},
-    "urbanRuralClassification": {"code": "UN1", "name": "Urban: Nearer to a major town or city"},
-    "lowerSuperOutputArea": {"code": "E01007588", "name": "Doncaster 016C"},
-    "middleSuperOutputArea": {"code": "E02001554", "name": "Doncaster 016"},
+    "localAuthorityArea": {
+      "code": "371",
+      "name": "Doncaster"
+    },
+    "governmentOfficeRegion": {
+      "code": "D",
+      "name": "Yorkshire and the Humber"
+    },
+    "districtAdministrative": {
+      "code": "E08000017",
+      "name": "Doncaster"
+    },
+    "administrativeWard": {
+      "code": "E05010741",
+      "name": "Roman Ridge"
+    },
+    "parliamentaryConstituency": {
+      "code": "E14001200",
+      "name": "Doncaster North"
+    },
+    "urbanRuralClassification": {
+      "code": "UN1",
+      "name": "Urban: Nearer to a major town or city"
+    },
+    "lowerSuperOutputArea": {
+      "code": "E01007588",
+      "name": "Doncaster 016C"
+    },
+    "middleSuperOutputArea": {
+      "code": "E02001554",
+      "name": "Doncaster 016"
+    },
     "governmentStatisticalServiceLocalAuthorityCode": "E08000017"
   },
   "educationProviderLeadership": {
@@ -579,11 +637,22 @@ Vary: Accept, Accept-Encoding
     }
   },
   "educationAdmissionsAndProvision": {
-    "statutoryAgeRange": {"statutoryLowAge": 11, "statutoryHighAge": 19},
-    "genderOfEntry": {"code": "3", "name": "Mixed"},
-    "admissionsPolicy": {"code": "4", "name": "Non-selective"},
-    "boardingProvision": {"code": "1", "name": "No boarders"},
-    "sixthFormProvision": {"code": "1", "name": "Has a sixth form"},
+    "statutoryAgeRange": {
+      "statutoryLowAge": 11,
+      "statutoryHighAge": 19
+    },
+    "genderOfEntry": {
+      "code": "3",
+      "name": "Mixed"
+    },
+    "admissionsPolicy": {
+      "code": "4",
+      "name": "Non-selective"
+    },
+    "sixthFormProvision": {
+      "code": "1",
+      "name": "Has a sixth form"
+    },
     "specialClassProvision": true
   },
   "capacityAndPupilMeasures": {
@@ -613,36 +682,69 @@ Vary: Accept, Accept-Encoding
     "reorganisations": [
       {
         "reorganisationId": "eade51ec-18a6-3e3d-78aa-8be28b41ffe1",
-        "pattern": {"code": "1", "name": "Succession"},
-        "cause": {"code": "1", "name": "Academy conversion"},
+        "pattern": {
+          "code": "1",
+          "name": "Succession"
+        },
+        "cause": {
+          "code": "1",
+          "name": "Academy conversion"
+        },
         "participants": [
           {
             "educationProvider": {
               "urn": "106789",
               "educationProviderName": "Ridgewood School",
               "url": "/v1/education-providers/106789",
-              "educationProviderStatus": {"code": "2", "name": "Closed"},
+              "educationProviderStatus": {
+                "code": "2",
+                "name": "Closed"
+              },
               "closedDate": "2011-10-31",
-              "reasonProviderClosed": {"code": "10", "name": "Academy Converter"}
+              "reasonProviderClosed": {
+                "code": "10",
+                "name": "Academy Converter"
+              }
             },
-            "outcome": {"code": "1", "name": "Closed"}
+            "outcome": {
+              "code": "1",
+              "name": "Closed"
+            }
           },
           {
             "educationProvider": {
               "urn": "137603",
               "educationProviderName": "Ridgewood School",
               "url": "/v1/education-providers/137603",
-              "educationProviderStatus": {"code": "1", "name": "Open"},
+              "educationProviderStatus": {
+                "code": "1",
+                "name": "Open"
+              },
               "openDate": "2011-11-01",
-              "reasonProviderOpened": {"code": "10", "name": "Academy Converter"}
+              "reasonProviderOpened": {
+                "code": "10",
+                "name": "Academy Converter"
+              }
             },
-            "outcome": {"code": "2", "name": "Opened"}
+            "outcome": {
+              "code": "2",
+              "name": "Opened"
+            }
           }
         ],
-        "successionPairs": [{"predecessorUrn": "106789", "successorUrn": "137603"}]
+        "successionPairs": [
+          {
+            "predecessorUrn": "106789",
+            "successorUrn": "137603"
+          }
+        ]
       }
     ],
-    "precededBy": [{"url": "/v1/education-providers/106789"}]
+    "precededBy": [
+      {
+        "url": "/v1/education-providers/106789"
+      }
+    ]
   }
 }
 ```
@@ -675,12 +777,27 @@ Vary: Accept, Accept-Encoding
   "educationProviderName": "Westlands School",
   "dfeNumber": "886/5434",
   "ukprn": "10031371",
-  "providerType": {"code": "34", "name": "Academy converter"},
-  "educationProviderTypeCategory": {"code": "10", "name": "Academies"},
-  "educationPhase": {"code": "4", "name": "Secondary"},
-  "educationProviderStatus": {"code": "1", "name": "Open"},
+  "providerType": {
+    "code": "34",
+    "name": "Academy converter"
+  },
+  "educationProviderTypeCategory": {
+    "code": "10",
+    "name": "Academies"
+  },
+  "educationPhase": {
+    "code": "4",
+    "name": "Secondary"
+  },
+  "educationProviderStatus": {
+    "code": "1",
+    "name": "Open"
+  },
   "openDate": "2010-09-01",
-  "reasonProviderOpened": {"code": "10", "name": "Academy Converter"},
+  "reasonProviderOpened": {
+    "code": "10",
+    "name": "Academy Converter"
+  },
   "dateLastChangedOrConfirmed": "2026-05-19",
   "educationProviderLocationAndContact": {
     "website": "http://www.westlands.org.uk/",
@@ -696,19 +813,46 @@ Vary: Accept, Accept-Encoding
           "county": "Kent",
           "postcode": "ME10 1PF"
         },
-        "osGridReference": {"easting": 588904, "northing": 163864}
+        "osGridReference": {
+          "easting": 588904,
+          "northing": 163864
+        }
       }
     ]
   },
   "administrativeGeography": {
-    "localAuthorityArea": {"code": "886", "name": "Kent"},
-    "governmentOfficeRegion": {"code": "J", "name": "South East"},
-    "districtAdministrative": {"code": "E07000113", "name": "Swale"},
-    "administrativeWard": {"code": "E05009546", "name": "Borden and Grove Park"},
-    "parliamentaryConstituency": {"code": "E14001474", "name": "Sittingbourne and Sheppey"},
-    "urbanRuralClassification": {"code": "UN1", "name": "Urban: Nearer to a major town or city"},
-    "lowerSuperOutputArea": {"code": "E01024569", "name": "Swale 012C"},
-    "middleSuperOutputArea": {"code": "E02005126", "name": "Swale 012"},
+    "localAuthorityArea": {
+      "code": "886",
+      "name": "Kent"
+    },
+    "governmentOfficeRegion": {
+      "code": "J",
+      "name": "South East"
+    },
+    "districtAdministrative": {
+      "code": "E07000113",
+      "name": "Swale"
+    },
+    "administrativeWard": {
+      "code": "E05009546",
+      "name": "Borden and Grove Park"
+    },
+    "parliamentaryConstituency": {
+      "code": "E14001474",
+      "name": "Sittingbourne and Sheppey"
+    },
+    "urbanRuralClassification": {
+      "code": "UN1",
+      "name": "Urban: Nearer to a major town or city"
+    },
+    "lowerSuperOutputArea": {
+      "code": "E01024569",
+      "name": "Swale 012C"
+    },
+    "middleSuperOutputArea": {
+      "code": "E02005126",
+      "name": "Swale 012"
+    },
     "governmentStatisticalServiceLocalAuthorityCode": "E10000016"
   },
   "educationProviderLeadership": {
@@ -720,11 +864,22 @@ Vary: Accept, Accept-Encoding
     }
   },
   "educationAdmissionsAndProvision": {
-    "statutoryAgeRange": {"statutoryLowAge": 11, "statutoryHighAge": 18},
-    "genderOfEntry": {"code": "3", "name": "Mixed"},
-    "admissionsPolicy": {"code": "4", "name": "Non-selective"},
-    "boardingProvision": {"code": "1", "name": "No boarders"},
-    "sixthFormProvision": {"code": "1", "name": "Has a sixth form"},
+    "statutoryAgeRange": {
+      "statutoryLowAge": 11,
+      "statutoryHighAge": 18
+    },
+    "genderOfEntry": {
+      "code": "3",
+      "name": "Mixed"
+    },
+    "admissionsPolicy": {
+      "code": "4",
+      "name": "Non-selective"
+    },
+    "sixthFormProvision": {
+      "code": "1",
+      "name": "Has a sixth form"
+    },
     "specialClassProvision": true
   },
   "capacityAndPupilMeasures": {
@@ -736,12 +891,26 @@ Vary: Accept, Accept-Encoding
     "numberOfMales": 911,
     "numberOfFemales": 835
   },
-  "faithContext": {"religiousCharacter": {"code": "06", "name": "None"}},
   "senAndResourcedProvision": {
-    "typeOfSenProvision": [{"name": "PD - Physical Disability"}, {"name": "SpLD - Specific Learning Difficulty"}],
-    "typeOfResourcedProvision": {"name": "Resourced provision and SEN unit"},
-    "resourcedProvisionMeasure": {"resourcedProvisionPupilCount": 10, "resourcedProvisionCapacity": 10},
-    "senUnitMeasure": {"senUnitPupilCount": 28, "senUnitCapacity": 32}
+    "typeOfSenProvision": [
+      {
+        "name": "PD - Physical Disability"
+      },
+      {
+        "name": "SpLD - Specific Learning Difficulty"
+      }
+    ],
+    "typeOfResourcedProvision": {
+      "name": "Resourced provision and SEN unit"
+    },
+    "resourcedProvisionMeasure": {
+      "resourcedProvisionPupilCount": 10,
+      "resourcedProvisionCapacity": 10
+    },
+    "senUnitMeasure": {
+      "senUnitPupilCount": 28,
+      "senUnitCapacity": 32
+    }
   },
   "academyTrust": {
     "name": "SWALE ACADEMIES TRUST",
@@ -786,10 +955,22 @@ Vary: Accept, Accept-Encoding
   "educationProviderName": "Milton Ernest CofE Primary School",
   "dfeNumber": "822/3023",
   "ukprn": "10075753",
-  "providerType": {"code": "03", "name": "Voluntary controlled school"},
-  "educationProviderTypeCategory": {"code": "4", "name": "Local authority maintained schools"},
-  "educationPhase": {"code": "2", "name": "Primary"},
-  "educationProviderStatus": {"code": "1", "name": "Open"},
+  "providerType": {
+    "code": "03",
+    "name": "Voluntary controlled school"
+  },
+  "educationProviderTypeCategory": {
+    "code": "4",
+    "name": "Local authority maintained schools"
+  },
+  "educationPhase": {
+    "code": "2",
+    "name": "Primary"
+  },
+  "educationProviderStatus": {
+    "code": "1",
+    "name": "Open"
+  },
   "dateLastChangedOrConfirmed": "2026-06-03",
   "educationProviderLocationAndContact": {
     "website": "www.ewmeschools.org.uk",
@@ -806,19 +987,46 @@ Vary: Accept, Accept-Encoding
           "county": "Bedfordshire",
           "postcode": "MK44 1RF"
         },
-        "osGridReference": {"easting": 501906, "northing": 256038}
+        "osGridReference": {
+          "easting": 501906,
+          "northing": 256038
+        }
       }
     ]
   },
   "administrativeGeography": {
-    "localAuthorityArea": {"code": "822", "name": "Bedford"},
-    "governmentOfficeRegion": {"code": "G", "name": "East of England"},
-    "districtAdministrative": {"code": "E06000055", "name": "Bedford"},
-    "administrativeWard": {"code": "E05014512", "name": "Riseley"},
-    "parliamentaryConstituency": {"code": "E14001384", "name": "North Bedfordshire"},
-    "urbanRuralClassification": {"code": "RSN1", "name": "Smaller rural: Nearer to a major town or city"},
-    "lowerSuperOutputArea": {"code": "E01017478", "name": "Bedford 003A"},
-    "middleSuperOutputArea": {"code": "E02003618", "name": "Bedford 003"},
+    "localAuthorityArea": {
+      "code": "822",
+      "name": "Bedford"
+    },
+    "governmentOfficeRegion": {
+      "code": "G",
+      "name": "East of England"
+    },
+    "districtAdministrative": {
+      "code": "E06000055",
+      "name": "Bedford"
+    },
+    "administrativeWard": {
+      "code": "E05014512",
+      "name": "Riseley"
+    },
+    "parliamentaryConstituency": {
+      "code": "E14001384",
+      "name": "North Bedfordshire"
+    },
+    "urbanRuralClassification": {
+      "code": "RSN1",
+      "name": "Smaller rural: Nearer to a major town or city"
+    },
+    "lowerSuperOutputArea": {
+      "code": "E01017478",
+      "name": "Bedford 003A"
+    },
+    "middleSuperOutputArea": {
+      "code": "E02003618",
+      "name": "Bedford 003"
+    },
     "governmentStatisticalServiceLocalAuthorityCode": "E06000055"
   },
   "educationProviderLeadership": {
@@ -830,12 +1038,14 @@ Vary: Accept, Accept-Encoding
     }
   },
   "educationAdmissionsAndProvision": {
-    "statutoryAgeRange": {"statutoryLowAge": 4, "statutoryHighAge": 11},
-    "genderOfEntry": {"code": "3", "name": "Mixed"},
-    "boardingProvision": {"code": "1", "name": "No boarders"},
-    "nurseryProvision": {"code": "2", "name": "No Nursery Classes"},
-    "sixthFormProvision": {"code": "2", "name": "Does not have a sixth form"},
-    "specialClassProvision": false
+    "statutoryAgeRange": {
+      "statutoryLowAge": 4,
+      "statutoryHighAge": 11
+    },
+    "genderOfEntry": {
+      "code": "3",
+      "name": "Mixed"
+    }
   },
   "capacityAndPupilMeasures": {
     "providerCapacity": 84,
@@ -847,10 +1057,20 @@ Vary: Accept, Accept-Encoding
     "numberOfFemales": 28
   },
   "faithContext": {
-    "religiousCharacter": {"code": "02", "name": "Church of England"},
-    "diocese": {"code": "CE32", "name": "Diocese of St Albans"}
+    "religiousCharacter": {
+      "code": "02",
+      "name": "Church of England"
+    },
+    "diocese": {
+      "code": "CE32",
+      "name": "Diocese of St Albans"
+    }
   },
-  "maintainingLocalAuthority": {"code": "822", "name": "Bedford Borough Council", "startDate": "2009-04-01"},
+  "maintainingLocalAuthority": {
+    "code": "822",
+    "name": "Bedford Borough Council",
+    "startDate": "2009-04-01"
+  },
   "federation": {
     "name": "Federation of Eileen Wade and Milton Ernest CoE Primary Schools",
     "groupUid": "1809",

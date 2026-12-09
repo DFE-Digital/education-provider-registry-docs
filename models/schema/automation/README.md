@@ -23,6 +23,14 @@ This rebuilds both transactional domains from `localhost/gias_bau_test_local` an
 
 The defaults match the configured transactional instance: `127.0.0.1:5433/education_provider` and `127.0.0.1:5433/governance`. Database and port arguments are needed only to select a different target. Static and BAU loaders use these same transactional targets and replication workflow.
 
+After the provider rename, the PostgreSQL database and password-file entry must also use `education_provider`; changing repository files does not rename an existing `establishment` database. On an older local setup, create the new database once through an existing authenticated connection:
+
+```powershell
+& "$env:ProgramFiles\PostgreSQL\18\bin\psql.exe" -X -w -h 127.0.0.1 -p 5433 -U postgres -d governance -v ON_ERROR_STOP=1 -c "CREATE DATABASE education_provider;"
+```
+
+Add `*:5433:education_provider:postgres:<transactional-password>` to `%APPDATA%\postgresql\pgpass.conf`, then run the combined rebuild above. Keep the Governance entry too. The old database is preserved. Both domains need rebuilding because Governance now uses `provider_urn`. Replication recovery retires the old `establishment_subscription` after source checks pass and creates the renamed provider subscription; it does not remove the old source database or read schema.
+
 The Education Provider source selection includes status codes `1`, `2` and `3`. Reference and geographic data load first. Core education providers are extracted once and loaded in batches. A failed batch rolls back and splits until individual failed education providers can be skipped and logged. Current party, group, maintenance and SEN relationships then load only for successful education providers; invalid relationship rows are logged and skipped. The full command runs Governance after Education Provider, then recovers replication once. Model constraints remain intact.
 
 The development loader caches reference maps for the connection and reuses resolved geography and parent IDs within each batch. For a rollback-only check against a retained development-source CSV, run:

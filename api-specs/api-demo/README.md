@@ -177,7 +177,17 @@ Every connection is read-only. The connection string turns on `default_transacti
 - **Headers.** `API-Version`, `API-Status`, `X-Request-ID` and `Data-Last-Refreshed-At` go on every response, including 429s.
 - **Refresh timestamp.** For the local read replica, `Data-Last-Refreshed-At` uses `pg_stat_subscription.latest_end_time` for `education_provider_subscription`. This is the latest publisher transaction end-time reported by logical replication, not an ETL run timestamp. If the database has no `education_provider_subscription`, such as a plain copy without replication, the demo uses the latest `last_changed_date` in `provider_lifecycle` instead.
 - **One consistent view.** Each request reads in one repeatable-read transaction.
-- **Representation.** Nulls, empty strings, empty objects and empty arrays are left out. Zero and false are kept. Codes keep their leading zeroes.
+- **Representation.** Provider facts omit nulls, false flags, empty containers and negative/placeholder classifications, including No boarders, No Nursery Classes, Does not have a sixth form, Not approved, None and Not applicable. Parent objects left empty are also omitted. Meaningful numeric zeroes and leading zeroes in codes are retained. Pagination metadata (`hasNextPage: false`, `next: null`, `items: []`) is unchanged. See the [omission rules](../education-provider-api-spec.md#values-omitted-from-provider-facts).
 - **Ordering.** Collections are sorted by URN, and sites put the main site first. SEN names are sorted. Linked education provider arrays follow the ordering rules in the linked education providers specification.
 - **Rate limiting.** Over the limit, you get a 429 with `Retry-After`.
 - **Outages.** If the database is down, you get a 503 `publication-unavailable`. Unexpected failures return a 500 with no internal detail.
+
+## Representation checks
+
+From the repository root, run:
+
+```powershell
+dotnet run --project .\api-specs\api-demo-checks -- .\api-specs
+```
+
+These checks cover omission rules, meaningful zeroes, true-only flags, empty parents, contract examples and stored response bodies without database access. Stored provider responses were normalised to the new rules; their [manifest](precanned-responses/manifest.json) retains the original capture dates and identifies transformed bodies.

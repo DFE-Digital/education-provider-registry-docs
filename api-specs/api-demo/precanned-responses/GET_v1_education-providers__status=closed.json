@@ -55191,10 +55191,6 @@
         "genderOfEntry": {
           "code": "2",
           "name": "Girls"
-        },
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "capacityAndPupilMeasures": {
@@ -55288,38 +55284,15 @@
           "code": "1",
           "name": "Boys"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 44676,
         "numberOfPupilsStudents": 1040,
         "censusDate": "2024-01-18"
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100003"
@@ -55406,10 +55379,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -55500,16 +55469,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100016"
@@ -55599,15 +55559,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100017"
@@ -55698,19 +55653,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 190
@@ -55810,19 +55756,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 42070,
@@ -55919,19 +55856,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210,
@@ -56038,19 +55966,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 4060,
@@ -56163,19 +56082,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 82039,
@@ -56280,17 +56190,6 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -56379,10 +56278,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -56478,23 +56373,6 @@
         "genderOfEntry": {
           "code": "1",
           "name": "Boys"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "capacityAndPupilMeasures": {
@@ -56596,22 +56474,9 @@
         "admissionsPolicy": {
           "code": "2",
           "name": "Selective (grammar)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
         "religiousEthos": {
           "code": "03",
           "name": "Roman Catholic"
@@ -56711,15 +56576,6 @@
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "capacityAndPupilMeasures": {
@@ -56824,18 +56680,9 @@
         "boardingProvision": {
           "code": "2",
           "name": "Children's home (Boarding school)"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
         "religiousEthos": {
           "code": "02",
           "name": "Church of England"
@@ -56924,25 +56771,6 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -57030,10 +56858,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "nurseryProvision": {
           "code": "1",
@@ -57141,10 +56965,6 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "specialClassProvision": true
       },
       "capacityAndPupilMeasures": {
@@ -57245,10 +57065,6 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
@@ -57343,10 +57159,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -57447,10 +57259,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -57541,10 +57349,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -57627,10 +57431,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -57712,10 +57512,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -57797,10 +57593,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -57882,10 +57674,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -57968,10 +57756,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -58058,16 +57842,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100109"
@@ -58154,16 +57929,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100110"
@@ -58255,17 +58021,9 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
         },
         "specialClassProvision": true
       },
@@ -58372,19 +58130,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 250,
@@ -58485,16 +58234,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100116"
@@ -58580,15 +58320,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100117"
@@ -58674,16 +58409,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100118"
@@ -58770,15 +58496,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100119"
@@ -58864,16 +58585,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100121"
@@ -58961,15 +58673,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100122"
@@ -59054,16 +58761,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100123"
@@ -59155,17 +58853,9 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
         },
         "specialClassProvision": true
       },
@@ -59272,20 +58962,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 420,
@@ -59381,19 +59058,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 420,
@@ -59490,15 +59158,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100133"
@@ -59584,16 +59247,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100135"
@@ -59680,16 +59334,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100138"
@@ -59776,15 +59421,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100139"
@@ -59871,16 +59511,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100143"
@@ -59968,15 +59599,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100144"
@@ -60066,19 +59692,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 630,
@@ -60174,15 +59791,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100147"
@@ -60273,19 +59885,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210,
@@ -60379,19 +59982,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210,
@@ -60482,10 +60076,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "nurseryProvision": {
           "code": "1",
@@ -60582,19 +60172,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 630,
@@ -60690,19 +60271,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 630,
@@ -60799,19 +60371,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 200,
@@ -60907,19 +60470,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210,
@@ -61015,15 +60569,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100161"
@@ -61114,19 +60663,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 420,
@@ -61236,20 +60776,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 544
@@ -61347,15 +60874,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1479
@@ -61462,16 +60984,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1225
@@ -61569,19 +61082,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1349
@@ -61678,29 +61182,10 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1200
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100188"
@@ -61801,19 +61286,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1963
@@ -61915,12 +61391,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100191"
@@ -62014,16 +61485,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 471
@@ -62131,19 +61593,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 943
@@ -62250,20 +61703,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 613
@@ -62369,30 +61809,15 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 41817,
         "numberOfPupilsStudents": 685,
         "pupilsEligibleForFreeSchoolMeals": 94
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100197"
@@ -62474,10 +61899,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -62572,10 +61993,6 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "specialClassProvision": true
       },
       "senAndResourcedProvision": {
@@ -62665,10 +62082,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -62760,10 +62173,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -62860,10 +62269,6 @@
           "code": "1",
           "name": "Boys"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "specialClassProvision": true
       },
       "senAndResourcedProvision": {
@@ -62954,10 +62359,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -63056,10 +62457,6 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "specialClassProvision": true
       },
       "senAndResourcedProvision": {
@@ -63155,10 +62552,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -63245,10 +62638,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -63340,19 +62729,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 525
@@ -63445,15 +62825,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 180
@@ -63541,16 +62916,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100219"
@@ -63636,15 +63002,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100220"
@@ -63734,19 +63095,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 207
@@ -63834,16 +63186,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100226"
@@ -63929,15 +63272,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100227"
@@ -64029,15 +63367,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 249
@@ -64131,19 +63464,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 470
@@ -64232,16 +63556,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100237"
@@ -64328,15 +63643,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100238"
@@ -64421,16 +63731,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100246"
@@ -64516,15 +63817,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100247"
@@ -64617,15 +63913,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100249"
@@ -64716,15 +64007,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "faithContext": {
         "religiousCharacter": {
@@ -64823,16 +64109,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "faithContext": {
         "religiousCharacter": {
@@ -64932,19 +64209,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210
@@ -65048,15 +64316,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "faithContext": {
         "religiousCharacter": {
@@ -65156,12 +64419,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100276"
@@ -65256,15 +64514,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1026
@@ -65361,16 +64614,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1056
@@ -65466,16 +64710,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100281"
@@ -65569,24 +64804,13 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1209
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100283"
@@ -65676,16 +64900,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 110
@@ -65784,25 +64999,6 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -65888,25 +65084,6 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -65992,25 +65169,6 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -66097,25 +65255,6 @@
         "admissionsPolicy": {
           "code": "2",
           "name": "Selective (grammar)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -66202,22 +65341,9 @@
         "admissionsPolicy": {
           "code": "2",
           "name": "Selective (grammar)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
         "religiousEthos": {
           "code": "05",
           "name": "Jewish"
@@ -66307,25 +65433,6 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -66413,25 +65520,6 @@
         "admissionsPolicy": {
           "code": "2",
           "name": "Selective (grammar)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
-        }
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
         }
       },
       "inspectionRecord": {
@@ -66523,29 +65611,10 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 12
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100306"
@@ -66631,10 +65700,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "nurseryProvision": {
           "code": "1",
@@ -66723,10 +65788,6 @@
           "code": "1",
           "name": "Boys"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "specialClassProvision": true
       },
       "inspectionRecord": {
@@ -66812,10 +65873,6 @@
         "genderOfEntry": {
           "code": "1",
           "name": "Boys"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -66917,10 +65974,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -67006,10 +66059,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -67092,10 +66141,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -67183,10 +66228,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -67279,19 +66320,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 172
@@ -67385,19 +66417,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 413
@@ -67486,15 +66509,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100327"
@@ -67584,19 +66602,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 390,
@@ -67692,19 +66701,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 233
@@ -67799,19 +66799,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 343
@@ -67905,19 +66896,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 189
@@ -68011,15 +66993,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210
@@ -68113,17 +67090,9 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
         },
         "specialClassProvision": true
       },
@@ -68230,19 +67199,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 315,
@@ -68336,16 +67296,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210
@@ -68440,19 +67391,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 210
@@ -68545,16 +67487,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "faithContext": {
         "religiousCharacter": {
@@ -68657,19 +67590,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 46424,
@@ -68775,15 +67699,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "faithContext": {
         "religiousCharacter": {
@@ -68889,19 +67808,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 765
@@ -68999,29 +67909,14 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1160,
         "censusDate": "2016-01-21"
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100359"
@@ -69115,20 +68010,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 634
@@ -69226,20 +68108,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 984
@@ -69335,16 +68204,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 881
@@ -69453,16 +68313,7 @@
         "admissionsPolicy": {
           "code": "1",
           "name": "Comprehensive (secondary)"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "sixthFormProvision": {
-          "code": "2",
-          "name": "Does not have a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 793
@@ -69570,19 +68421,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 538
@@ -69690,15 +68532,10 @@
           "code": "1",
           "name": "Comprehensive (secondary)"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 1101
@@ -69801,36 +68638,13 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
         "sixthFormProvision": {
           "code": "1",
           "name": "Has a sixth form"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 96
-      },
-      "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
-        "religiousEthos": {
-          "code": "06",
-          "name": "None"
-        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100367"
@@ -69916,22 +68730,9 @@
         "admissionsPolicy": {
           "code": "4",
           "name": "Non-selective"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "specialClassProvision": false,
-        "section41Approval": {
-          "code": "2",
-          "name": "Not approved"
         }
       },
       "faithContext": {
-        "religiousCharacter": {
-          "code": "06",
-          "name": "None"
-        },
         "religiousEthos": {
           "code": "02",
           "name": "Church of England"
@@ -70020,10 +68821,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         },
         "specialClassProvision": true
       },
@@ -70120,10 +68917,6 @@
           "code": "1",
           "name": "Boys"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "specialClassProvision": true
       },
       "senAndResourcedProvision": {
@@ -70217,10 +69010,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "capacityAndPupilMeasures": {
@@ -70306,10 +69095,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -70393,10 +69178,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -70480,10 +69261,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -70567,10 +69344,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -70654,10 +69427,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -70740,10 +69509,6 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
         }
       },
       "inspectionRecord": {
@@ -70831,15 +69596,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100396"
@@ -70925,16 +69685,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100398"
@@ -71021,15 +69772,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100399"
@@ -71119,15 +69865,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 306
@@ -71221,15 +69962,10 @@
           "code": "3",
           "name": "Mixed"
         },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
         "nurseryProvision": {
           "code": "1",
           "name": "Has Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "capacityAndPupilMeasures": {
         "providerCapacity": 330
@@ -71318,16 +70054,7 @@
         "genderOfEntry": {
           "code": "3",
           "name": "Mixed"
-        },
-        "boardingProvision": {
-          "code": "1",
-          "name": "No boarders"
-        },
-        "nurseryProvision": {
-          "code": "2",
-          "name": "No Nursery Classes"
-        },
-        "specialClassProvision": false
+        }
       },
       "inspectionRecord": {
         "inspectorateReport": "https://reports.ofsted.gov.uk/search?q=100409"

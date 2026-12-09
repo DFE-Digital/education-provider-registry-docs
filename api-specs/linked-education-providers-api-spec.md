@@ -175,7 +175,7 @@ These codes are the registry's lookup IDs. The [education provider schema](../mo
 
 **Published education providers only.** We list an item only when every education provider in it is published. Otherwise we leave the whole item out. This keeps unpublished records invisible, as the `404` rule does. When we leave out a reorganisation, we leave out its links from the direction lists too, in every response.
 
-**Empty values.** Leave out `linkedEducationProviders` when there's nothing to list. Leave out empty arrays.
+**Empty values.** Leave out `linkedEducationProviders` when there's nothing to list. Leave out empty arrays. Embedded provider facts follow the [provider omission rules](education-provider-api-spec.md#values-omitted-from-provider-facts): omit nulls, false flags, negative classifications and placeholders, including unknown or inapplicable opening/closure reasons. Remove any resulting empty containers. Missing dates remain omitted; no replacement date is inferred.
 
 **What clients can rely on:**
 

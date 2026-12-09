@@ -392,7 +392,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
         var providerType = Coded(e.TypeCode, e.TypeName);
         var category = Coded(e.CategoryCode, e.CategoryName);
         var status = Coded(e.StatusCode, e.StatusName);
-        if (string.IsNullOrWhiteSpace(e.Name) || providerType is null || category is null
+        if (PublicationValues.IsPlaceholder(e.Name) || providerType is null || category is null
             || status is null || e.LastChanged is null)
         {
             return null;
@@ -496,7 +496,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
         .Build();
 
     private static JsonObject? AcademyTrustJson(Responsibility r) =>
-        r.PartyName is null || r.AcademyTrustType is null ? null : new Obj()
+        PublicationValues.IsPlaceholder(r.PartyName) || PublicationValues.IsPlaceholder(r.AcademyTrustType) ? null : new Obj()
             .Add("name", r.PartyName)
             .Add("groupUid", r.GroupUid)
             .Add("groupId", r.GroupId)
@@ -509,7 +509,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
     // An individual sponsor has no published name in this schema yet, so we
     // cannot meet the required "name" and leave the sponsor out.
     private static JsonObject? SponsorJson(Responsibility r) =>
-        r.PartyName is null ? null : new Obj()
+        PublicationValues.IsPlaceholder(r.PartyName) ? null : new Obj()
             .Add("name", r.PartyName)
             .Add("groupUid", r.GroupUid)
             .Add("groupId", r.GroupId)
@@ -520,7 +520,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
             .Build();
 
     private static JsonObject? CouncilJson(Responsibility r) =>
-        r.PartyName is null ? null : new Obj()
+        PublicationValues.IsPlaceholder(r.PartyName) ? null : new Obj()
             .Add("code", r.LaCode)
             .Add("name", r.PartyName)
             .Add("startDate", r.StartDate)
@@ -528,7 +528,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
             .Build();
 
     private static JsonObject? FoundationTrustJson(Responsibility r) =>
-        r.PartyName is null ? null : new Obj()
+        PublicationValues.IsPlaceholder(r.PartyName) ? null : new Obj()
             .Add("name", r.PartyName)
             .Add("groupUid", r.GroupUid)
             .Add("groupId", r.GroupId)
@@ -537,7 +537,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
             .Add("endDate", r.EndDate)
             .Build();
 
-    private static JsonObject? FederationJson(Federation f) => new Obj()
+    private static JsonObject? FederationJson(Federation f) => PublicationValues.IsPlaceholder(f.Name) ? null : new Obj()
         .Add("name", f.Name)
         .Add("groupUid", f.GroupUid)
         .Add("groupId", f.GroupId)
@@ -574,9 +574,7 @@ public sealed class ProviderStore(NpgsqlDataSource dataSource)
     }
 
     private static JsonObject? Coded(string? code, string? name) =>
-        string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name)
-            ? null
-            : new JsonObject { ["code"] = code, ["name"] = name };
+        PublicationValues.Coded(code, name);
 
     private static JsonObject? AgeRange(int? low, int? high) =>
         low is >= 0 and <= 19 && high is >= 0 and <= 25 && low <= high
@@ -739,33 +737,4 @@ internal sealed class Row(NpgsqlDataReader reader)
         var i = Ordinal(name);
         return reader.IsDBNull(i) ? null : reader.GetGuid(i);
     }
-}
-
-/// <summary>
-/// Builds a JSON object that follows the representation rules: it leaves out
-/// nulls, empty strings, empty objects and empty arrays, and keeps 0 and false.
-/// </summary>
-internal sealed class Obj
-{
-    private readonly JsonObject _object = new();
-
-    public Obj Add(string name, JsonNode? value)
-    {
-        if (value is not null && value is not JsonObject { Count: 0 } && value is not JsonArray { Count: 0 })
-        {
-            _object[name] = value;
-        }
-        return this;
-    }
-
-    public Obj Add(string name, string? value) =>
-        string.IsNullOrWhiteSpace(value) ? this : Add(name, JsonValue.Create(value));
-
-    public Obj Add(string name, int? value) =>
-        value is null ? this : Add(name, JsonValue.Create(value.Value));
-
-    public Obj Add(string name, bool? value) =>
-        value is null ? this : Add(name, JsonValue.Create(value.Value));
-
-    public JsonObject? Build() => _object.Count > 0 ? _object : null;
 }

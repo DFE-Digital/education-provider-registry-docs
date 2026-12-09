@@ -373,9 +373,7 @@ internal static class LinkedProviders
         code is null ? null : Coded(code.Value.ToString(CultureInfo.InvariantCulture), name);
 
     private static JsonObject? Coded(string? code, string? name) =>
-        string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name)
-            ? null
-            : new JsonObject { ["code"] = code, ["name"] = name };
+        PublicationValues.Coded(code, name);
 
     // ---------------------------------------------------------------- shapes
 

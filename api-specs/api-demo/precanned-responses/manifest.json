@@ -2,11 +2,12 @@
   "baseUrl": "http://localhost:5080",
   "capturedAtUtc": "2026-12-01T12:07:39.1418512Z",
   "urnExample": "137603",
-  "filenameConvention": "GET_\u003cpath segments separated by underscores\u003e__\u003cliteral query string\u003e.json. The double underscore represents ?. The manifest path is the exact URL path and query.",
+  "filenameConvention": "GET_<path segments separated by underscores>__<literal query string>.json. The double underscore represents ?. The manifest path is the exact URL path and query.",
   "notes": [
     "JSON body files contain responses fetched from the running API, not invented sample data.",
     "Match parsed query parameters when routing requests; clients may send them in a different order or URL-encode commas.",
-    "These are fixed snapshots: page counts, timestamps and request IDs do not refresh."
+    "These are fixed snapshots: page counts, timestamps and request IDs do not refresh.",
+    "Provider bodies were normalised on 2026-12-09 to omit negative and placeholder facts. Original capture timestamps and pagination metadata are retained; these are transformed captures, not new HTTP responses."
   ],
   "responses": [
     {
@@ -23,7 +24,7 @@
         "Cache-Control": "public, no-cache"
       },
       "bodyFile": "GET_v1_education-providers_137603.json",
-      "representation": "actual-json-response-body"
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
@@ -55,7 +56,7 @@
         "Cache-Control": "public, no-cache"
       },
       "bodyFile": "GET_v1_education-providers.json",
-      "representation": "actual-json-response-body"
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
@@ -71,12 +72,12 @@
         "Cache-Control": "public, no-cache"
       },
       "bodyFile": "GET_v1_education-providers__educationprovidertype=01,02,03.json",
-      "representation": "actual-json-response-body"
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/education-providers?educationprovidertype=01,02,03\u0026status=open",
-      "url": "http://localhost:5080/v1/education-providers?educationprovidertype=01,02,03\u0026status=open",
+      "path": "/v1/education-providers?educationprovidertype=01,02,03&status=open",
+      "url": "http://localhost:5080/v1/education-providers?educationprovidertype=01,02,03&status=open",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -86,8 +87,8 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_education-providers__educationprovidertype=01,02,03\u0026status=open.json",
-      "representation": "actual-json-response-body"
+      "bodyFile": "GET_v1_education-providers__educationprovidertype=01,02,03&status=open.json",
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
@@ -103,7 +104,7 @@
         "Cache-Control": "public, no-cache"
       },
       "bodyFile": "GET_v1_education-providers__status=open.json",
-      "representation": "actual-json-response-body"
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
@@ -119,7 +120,7 @@
         "Cache-Control": "public, no-cache"
       },
       "bodyFile": "GET_v1_education-providers__status=closed.json",
-      "representation": "actual-json-response-body"
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
@@ -135,12 +136,12 @@
         "Cache-Control": "public, no-cache"
       },
       "bodyFile": "GET_v1_education-providers__page=2.json",
-      "representation": "actual-json-response-body"
+      "representation": "normalised-json-response-body"
     },
     {
       "method": "GET",
-      "path": "/v1/education-providers?page=2\u0026pageSize=100\u0026status=open",
-      "url": "http://localhost:5080/v1/education-providers?page=2\u0026pageSize=100\u0026status=open",
+      "path": "/v1/education-providers?page=2&pageSize=100&status=open",
+      "url": "http://localhost:5080/v1/education-providers?page=2&pageSize=100&status=open",
       "statusCode": 200,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
@@ -150,7 +151,7 @@
         "Data-Last-Refreshed-At": "2026-11-16T10:35:51Z",
         "Cache-Control": "public, no-cache"
       },
-      "bodyFile": "GET_v1_education-providers__page=2\u0026pageSize=100\u0026status=open.json",
+      "bodyFile": "GET_v1_education-providers__page=2&pageSize=100&status=open.json",
       "representation": "actual-json-response-body"
     }
   ]
