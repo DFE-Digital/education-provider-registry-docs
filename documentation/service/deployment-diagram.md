@@ -229,9 +229,19 @@ Control IDs are local to this document and numbered independently within each se
 | AKS-03 | Drop all Linux capabilities and set `allowPrivilegeEscalation: false` and a `RuntimeDefault` seccomp profile, if the application module can set them | Pods | 16.7: Application infrastructure hardening | A02/1: Repeatable environment hardening<br>A02/2: Minimal runtime platform |
 | AKS-04 | HTTP Strict Transport Security (HSTS) for one year, CSP, `nosniff`, referrer and permissions policies. No CORS unless agreed. | Pods | 16.7: Application infrastructure hardening | A01/2: Shared access controls and CORS<br>A02/6: Security headers<br>A04/7: Encryption in transit |
 | AKS-05 | Safe errors with a correlation ID. Health endpoints say only up or down. | Pods | 4.1: Secure application configuration | A02/8: Central error configuration<br>A10/1: Local error handling<br>A10/2: Global exception handling<br>A10/5: Validation and central error handling |
-| AKS-06 | Parameterised queries, allowlisted sort fields, encoded output, CSV formula cells neutralised | Pods | 16.1: Secure development process | A05/1: Parameterised queries; A05/2: Server-side input validation<br>A05/3: Dynamic query escaping; A06/5: Validation at each tier<br>A10/5: Validation and central error handling |
-| AKS-07 | Public pods can't reach the transactional server | Namespace network policy, or subnet rules | 3.12: Data segmentation<br>12.2: Secure network architecture | A02/5: Component and tenant segmentation<br>A06/7: System and network tier separation |
-| AKS-08 | Default-deny network policy in our namespace, allowing only ingress from the controller, egress to the read server, DNS, and anything the key check needs | Namespace | 12.2: Secure network architecture | A02/5: Component and tenant segmentation<br>A06/7: System and network tier separation<br>A06/8: Tenant isolation |
+| AKS-06 | Public pods can't reach the transactional server | Namespace network policy, or subnet rules | 3.12: Data segmentation<br>12.2: Secure network architecture | A02/5: Component and tenant segmentation<br>A06/7: System and network tier separation |
+| AKS-07 | Default-deny network policy in our namespace, allowing only ingress from the controller, egress to the read server, DNS, and anything the key check needs | Namespace | 12.2: Secure network architecture | A02/5: Component and tenant segmentation<br>A06/7: System and network tier separation<br>A06/8: Tenant isolation |
+
+### Application controls
+
+These controls are implemented in application code.
+
+| ID | Control | Where | Baseline security support | OWASP support |
+| --- | --- | --- | --- | --- |
+| APP-01 | Use parameterised database queries | Website and API data-access code | 16.1: Secure development process | A05/1: Parameterised queries |
+| APP-02 | Accept only allowlisted sort fields | Website and API request validation | 16.1: Secure development process | A05/2: Server-side input validation<br>A10/5: Input validation |
+| APP-03 | Encode output for its rendering context | Website and API response generation | 16.1: Secure development process | A10/5: Output escaping |
+| APP-04 | Neutralise CSV cells that could be interpreted as formulas | Download generation | 16.1: Secure development process | A05: Injection |
 
 ### Data
 
