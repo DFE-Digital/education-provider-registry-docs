@@ -113,15 +113,15 @@ C4Deployment
 
 | Component | EPR target configuration | Ownership | Baseline security support | OWASP support |
 | --- | --- | --- | --- | --- |
-| Website and public API | Expose Prometheus-format metrics at `/metrics`; expose lightweight `/ping` and dependency-aware `/healthcheck`. Implement these in the .NET applications. | EPR | 3.8: application metric flows | A09: operational monitoring input only |
-| kube-state-metrics | Exposes Kubernetes resource state, including desired/running replicas, pod status and container restarts. Prometheus scrapes its endpoint. | Teacher Services Cloud | 3.8: cluster-state metric flow | A09: deployment-state monitoring input only |
-| Kubelet / cAdvisor | Exposes container CPU, memory and other resource-usage metrics, including those for EPR containers. Prometheus collects them through the Kubernetes API proxy. | Teacher Services Cloud | 3.8: container metric flow | A09: resource-usage monitoring input only |
-| Node exporter | Exposes AKS node metrics, including host CPU, memory, disk and network activity. Prometheus scrapes its endpoint. | Teacher Services Cloud | 3.8: host metric flow | A09: resource-usage monitoring input only |
-| Shared ingress controller metrics | Exposes ingress traffic and controller metrics through the configured controller endpoint. Available measurements depend on the deployed controller configuration. | Teacher Services Cloud | 3.8: ingress metric flow | A09: traffic monitoring input only |
-| Prometheus | Scrape the EPR application endpoints using shared module annotations; evaluate existing deployment-alert rules. | Teacher Services Cloud manages collection; EPR implements and maintains the application's `/metrics` endpoint | 3.8: collection and alert flows | A09: operational collection and deployment alerts only |
-| Thanos | Existing current/retained metrics query and storage layer. | Teacher Services Cloud | 3.8: metric storage/query flow | A09: shared metric queries; security-log retention not established |
-| Grafana | Use shared namespace/pod dashboards filtered to EPR | Teacher Services Cloud hosts; EPR owns service panels | 3.8: metric query/display flow | A09: dashboards support investigation; review process not established |
-| Alertmanager and Teams receiver | Register each EPR deployment under `alertable_apps` and route to an EPR service receiver | Teacher Services Cloud configuration; EPR response ownership | 3.8: notification flow; 13.1: routing contribution only; security escalation not established | A09: notification routing; security use cases and response playbooks not established |
+| Website and public API | Expose Prometheus-format metrics at `/metrics`; expose lightweight `/ping` and dependency-aware `/healthcheck`. Implement these in the .NET applications. | EPR | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| kube-state-metrics | Exposes Kubernetes resource state, including desired/running replicas, pod status and container restarts. Prometheus scrapes its endpoint. | Teacher Services Cloud | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Kubelet / cAdvisor | Exposes container CPU, memory and other resource-usage metrics, including those for EPR containers. Prometheus collects them through the Kubernetes API proxy. | Teacher Services Cloud | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Node exporter | Exposes AKS node metrics, including host CPU, memory, disk and network activity. Prometheus scrapes its endpoint. | Teacher Services Cloud | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Shared ingress controller metrics | Exposes ingress traffic and controller metrics through the configured controller endpoint. Available measurements depend on the deployed controller configuration. | Teacher Services Cloud | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Prometheus | Scrape the EPR application endpoints using shared module annotations; evaluate existing deployment-alert rules. | Teacher Services Cloud manages collection; EPR implements and maintains the application's `/metrics` endpoint | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Thanos | Existing current/retained metrics query and storage layer. | Teacher Services Cloud | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Grafana | Use shared namespace/pod dashboards filtered to EPR | Teacher Services Cloud hosts; EPR owns service panels | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Alertmanager and Teams receiver | Register each EPR deployment under `alertable_apps` and route to an EPR service receiver | Teacher Services Cloud configuration; EPR response ownership | 3.8: Data flows<br>13.1: Security alerting and escalation | A09/7: Suspicious behaviour alerting |
 
 ## EPR configuration for Prometheus monitoring
 
@@ -129,11 +129,11 @@ EPR must configure each application whose request metrics are to be collected. T
 
 | EPR responsibility | Where to configure it | Required configuration | Baseline security support | OWASP support |
 | --- | --- | --- | --- | --- |
-| Expose application metrics | Website and public API .NET applications | Add a Prometheus-compatible exporter and serve its output at `/metrics`.  | 3.8: metric source and path | A09: operational monitoring input only |
-| Instrument requests | Application code and exporter configuration | Record the request counts, durations, failures and response sizes defined under [Application metrics](#application-metrics). Use stable operation/route labels, with consistent names, units and meanings. | | A09: request monitoring context; no security-event audit trail |
-| Enable discovery | Each application's Terraform variables, environment values and shared application module call | Pass `enable_prometheus_monitoring = true`. | 3.8: collection configuration | A09: enables operational metric collection only |
-| Select the correct Prometheus scrape port | The application's Terraform settings: `is_web`, `web_port` and `worker_port`. | Ensure `/metrics` is served on the annotated port.  | 3.8: collection endpoint | A09: enables operational metric collection only |
-| Keep metrics internal | Ingress and platform configuration | Retain the platform's metrics-path blocking configuration so Prometheus can scrape the workload internally while the public website/API does not expose `/metrics`. | | A01: restrict public access to the metrics endpoint |
+| Expose application metrics | Website and public API .NET applications | Add a Prometheus-compatible exporter and serve its output at `/metrics`.  | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Instrument requests | Application code and exporter configuration | Record the request counts, durations, failures and response sizes defined under [Application metrics](#application-metrics). Use stable operation/route labels, with consistent names, units and meanings. |  | A09/7: Suspicious behaviour alerting |
+| Enable discovery | Each application's Terraform variables, environment values and shared application module call | Pass `enable_prometheus_monitoring = true`. | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Select the correct Prometheus scrape port | The application's Terraform settings: `is_web`, `web_port` and `worker_port`. | Ensure `/metrics` is served on the annotated port.  | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Keep metrics internal | Ingress and platform configuration | Retain the platform's metrics-path blocking configuration so Prometheus can scrape the workload internally while the public website/API does not expose `/metrics`. |  | A01/1: Deny by default |
 
 
 The existing kube-state-metrics, kubelet/cAdvisor and node-exporter collectors already supply infrastructure measurements such as pod state, CPU and memory. EPR does not implement those collectors or need an application exporter to obtain those infrastructure metrics.
@@ -147,9 +147,9 @@ Application metrics export, discovery, scrape-port selection and internal access
 
 | Area | EPR configuration to implement | Detail | Baseline security support | OWASP support |
 | --- | --- | --- | --- | --- |
-| Production monitoring | Set `enable_monitoring = true` for the applicable EPR production HTTP workloads. | Keep this distinct from Prometheus application scraping and platform alert registration. | | A09: operational monitoring contribution only |
-| Deployment alerts | EPR should coordinate this with the TSC platform team. | | 13.1: routing contribution only; security alerts and 24/7 escalation not established | A09: operational alerts only; security use cases and response playbooks not established |
-| Shared dashboards | EPR should coordinate this with the TSC platform team. | | | A09: visibility for investigation; scheduled security review not established |
+| Production monitoring | Set `enable_monitoring = true` for the applicable EPR production HTTP workloads. | Keep this distinct from Prometheus application scraping and platform alert registration. |  | A09/7: Suspicious behaviour alerting |
+| Deployment alerts | EPR should coordinate this with the TSC platform team. | | 13.1: Security alerting and escalation | A09/7: Suspicious behaviour alerting |
+| Shared dashboards | EPR should coordinate this with the TSC platform team. | |  | A09/7: Suspicious behaviour alerting |
 
 ### Application metrics
 
@@ -157,10 +157,10 @@ EPR's .NET applications expose the following request measurements:
 
 | Measurement | EPR target | Baseline security support | OWASP support |
 | --- | --- | --- | --- |
-| Request count | Counter by HTTP method and stable API operation/route. | | A09: traffic trends; no attack-detection rule established |
-| Request duration | Record how long requests take, grouped into time ranges. Show how many meet the response-time target and how quickly 95% of requests finish | | A09: performance trends; no security-alert threshold established |
-| Unsuccessful requests | Count failed requests by API operation and HTTP response status code | | A09 / A10: repeated-failure counts support investigation; exception logs and alerts not established |
-| Response size | Record response sizes in bytes, grouped into size ranges so we can see how large API responses are | | A09: response-volume trends; no data-loss detection rule established |
+| Request count | Counter by HTTP method and stable API operation/route. |  | A09/7: Suspicious behaviour alerting |
+| Request duration | Record how long requests take, grouped into time ranges. Show how many meet the response-time target and how quickly 95% of requests finish |  | A09/7: Suspicious behaviour alerting |
+| Unsuccessful requests | Count failed requests by API operation and HTTP response status code |  | A09/7: Suspicious behaviour alerting<br>A10/1: Local error handling<br>A10/2: Global exception handling<br>A10/5: Validation and central error handling |
+| Response size | Record response sizes in bytes, grouped into size ranges so we can see how large API responses are |  | A09/7: Suspicious behaviour alerting |
 
 
 

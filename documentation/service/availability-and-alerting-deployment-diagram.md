@@ -1,4 +1,4 @@
-﻿# Aavailabavavailability checks and Azure resource alerting
+# Aavailabavavailability checks and Azure resource alerting
 
 
 This is the **target EPR configuration**, not confirmation of deployed integrations. See also the [logging view](https://github.com/DFE-Digital/education-provider-registry-docs/blob/main/documentation/service/logging-deployment-diagram.md) and [main deployment diagram](https://github.com/DFE-Digital/education-provider-registry-docs/blob/main/documentation/service/deployment-diagram.md).
@@ -95,12 +95,12 @@ PostgreSQL monitoring follows Register's shared-module calls. ADF is an EPR-spec
 
 | Component | EPR target configuration | Ownership | **Baseline security support** | **OWASP support** |
 | --- | --- | --- | --- | --- |
-| Website/API health endpoints | Expose lightweight `/ping` and dependency-aware `/healthcheck` for separate external checks. | EPR | 3.8: health-check data flows | A09: operational monitoring input only |
-| StatusCake | Use the shared module for separate uptime, dependency and certificate checks, with EPR URLs and agreed service/platform contact groups. | EPR configuration; existing monitoring service | 3.8: external check and notification flows; 3.10: certificate-health contribution only | A09: availability notifications only; A04: certificate validity/expiry monitoring |
-| PostgreSQL metric alerts | Enable monitoring on the shared PostgreSQL module and use its existing rules/action-group integration. | EPR configuration; Teacher Services Cloud shared module | 3.8: resource metric and alert flows | A09: CPU, memory and storage alerts; no security-event detection established |
-| Data Factory metric alerts | Set `azure_enable_monitoring = true` on the shared ADF module and use its existing action group. | EPR configuration; Teacher Services Cloud shared module | 3.8: factory metric and alert flows | A09 / A10: failed-run alerts support investigation; exception handling and security detection not established |
-| Azure Monitor alert rules | Evaluate resource metric conditions configured by the shared modules. | EPR configuration; Azure-managed monitoring | 3.8: metric evaluation and alert flows | A09: operational alert evaluation; security use cases not established |
-| Azure action group and contact groups | Use existing platform delivery routes and EPR recipients. StatusCake groups and Azure action groups are configured independently. | EPR and Teacher Services Cloud | 3.8: notification flows; 13.1: routing contribution only; security escalation not established | A09: notification routing; security response playbooks not established |
+| Website/API health endpoints | Expose lightweight `/ping` and dependency-aware `/healthcheck` for separate external checks. | EPR | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| StatusCake | Use the shared module for separate uptime, dependency and certificate checks, with EPR URLs and agreed service/platform contact groups. | EPR configuration; existing monitoring service | 3.8: Data flows<br>3.10: Encryption in transit | A09/7: Suspicious behaviour alerting<br>A04/6: Strong cryptography and key management<br>A04/7: Encryption in transit |
+| PostgreSQL metric alerts | Enable monitoring on the shared PostgreSQL module and use its existing rules/action-group integration. | EPR configuration; Teacher Services Cloud shared module | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Data Factory metric alerts | Set `azure_enable_monitoring = true` on the shared ADF module and use its existing action group. | EPR configuration; Teacher Services Cloud shared module | 3.8: Data flows | A09/7: Suspicious behaviour alerting<br>A10/1: Local error handling |
+| Azure Monitor alert rules | Evaluate resource metric conditions configured by the shared modules. | EPR configuration; Azure-managed monitoring | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Azure action group and contact groups | Use existing platform delivery routes and EPR recipients. StatusCake groups and Azure action groups are configured independently. | EPR and Teacher Services Cloud | 3.8: Data flows<br>13.1: Security alerting and escalation | A09/7: Suspicious behaviour alerting |
 
 
 
@@ -112,9 +112,9 @@ Configure the website and public API separately, using their real published host
 
 | Check | Target | Reference behaviour | **Baseline security support** | **OWASP support** |
 | --- | --- | --- | --- | --- |
-| Uptime | `/ping` | Lightweight application response; Register uses `trigger_rate = 0`. | 3.8: external uptime-check flow | A09: availability monitoring only; no attack-detection rule established |
-| Dependencies | `/healthcheck` | Checks the dependencies used by that workload; Register uses `trigger_rate = 1`. | 3.8: dependency-check flow | A09: dependency-failure monitoring; cause and security significance require investigation |
-| TLS certificate | Published TLS hostnames | Certificate validity and expiry; Register uses `trigger_rate = 0`. | 3.8: certificate-check flow; 3.10: certificate-health contribution only | A04: certificate validity/expiry monitoring; protocol and cipher strength not established |
+| Uptime | `/ping` | Lightweight application response; Register uses `trigger_rate = 0`. | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| Dependencies | `/healthcheck` | Checks the dependencies used by that workload; Register uses `trigger_rate = 1`. | 3.8: Data flows | A09/7: Suspicious behaviour alerting |
+| TLS certificate | Published TLS hostnames | Certificate validity and expiry; Register uses `trigger_rate = 0`. | 3.8: Data flows<br>3.10: Encryption in transit | A04/6: Strong cryptography and key management<br>A04/7: Encryption in transit |
 
 
 
