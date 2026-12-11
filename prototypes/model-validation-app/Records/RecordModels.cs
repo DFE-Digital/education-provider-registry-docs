@@ -36,6 +36,11 @@ public sealed class ProviderRecord
     public string? ReligiousEthos { get; init; }
     public string? Diocese { get; init; }
     public string? OfstedLink { get; init; }
+    public string? Inspectorate { get; init; }
+    public string? InspectorateCategory { get; init; }
+    public string? InspectionReportUrl { get; init; }
+    public DateOnly? LastInspectionVisit { get; init; }
+    public DateOnly? NextInspectionVisit { get; init; }
     public string? Status { get; init; }
     public DateOnly? OpenDate { get; init; }
     public DateOnly? CloseDate { get; init; }

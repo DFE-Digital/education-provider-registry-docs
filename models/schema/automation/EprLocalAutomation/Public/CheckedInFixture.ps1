@@ -5,7 +5,7 @@
 # pg_dump itself writes rows in dependency order.
 $script:ReferenceSeedTables = @(
     'local_authority_jurisdiction', 'provider_type_category', 'academy_route',
-    'provider_type', 'education_phase',
+    'provider_type', 'education_phase', 'inspectorate_category', 'inspectorate',
     'further_education_type', 'section_41_approval_status',
     'religious_character', 'religious_ethos', 'diocese',
     'gender_of_entry_type', 'admissions_policy', 'boarding_provision',
@@ -19,7 +19,7 @@ $script:ReferenceSeedTables = @(
 $script:ProviderSeedTables = @(
     'provider_reorganisation', 'reorganisation_participant', 'reorganisation_effect',
     'provider_succession', 'provider_provision_transfer',
-    'provider', 'provider_geography', 'provider_contact',
+    'provider', 'provider_geography', 'provider_contact', 'provider_inspection',
     'provider_lifecycle', 'address', 'site', 'provider_to_site',
     'capacity_and_pupil_measures', 'education_admissions_and_provision',
     'statutory_age_range', 'specialist_provision', 'resourced_provision',

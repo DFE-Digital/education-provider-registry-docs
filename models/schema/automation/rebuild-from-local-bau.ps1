@@ -39,6 +39,9 @@ if (-not $Provider -and -not $Governance) {
     throw 'At least one domain must be enabled when domain switches are explicitly supplied.'
 }
 if ($ExportFixtureDirectory -and -not $Provider) {throw 'Fixture export requires the Education Provider migration.'}
+if(-not $SkipReplication -and $Provider -and $Governance -and $ProviderPort -ne $GovernancePort){
+    throw 'Both transactional domains must use the same publisher port for replication.'
+}
 Import-Module (Join-Path $PSScriptRoot 'EprLocalAutomation/EprLocalAutomation.psm1') -Force
 # Resolve the shared source credential once. Domain scripts retain their own
 # connection guards and can also be called independently.
@@ -55,9 +58,9 @@ if ($PSBoundParameters.ContainsKey('Urn')) { $common.Urn = $Urn }
 $replication=$null
 try {
     $replicationTarget=$null
-    if($Provider -and $ProviderPort -eq 5433 -and $ProviderDatabase -eq 'education_provider'){
+    if($Provider -and $ProviderDatabase -eq 'education_provider'){
         $replicationTarget=New-PostgresTarget -PostgresHost $PostgresHost -Port $ProviderPort -Database $ProviderDatabase -User $PostgresUser
-    }elseif($Governance -and $GovernancePort -eq 5433 -and $GovernanceDatabase -eq 'governance'){
+    }elseif($Governance -and $GovernanceDatabase -eq 'governance'){
         $replicationTarget=New-PostgresTarget -PostgresHost $PostgresHost -Port $GovernancePort -Database $GovernanceDatabase -User $PostgresUser
     }
     if($replicationTarget){$replication=Start-LocalReplicationRefresh -Target $replicationTarget -SkipReplication:$SkipReplication}

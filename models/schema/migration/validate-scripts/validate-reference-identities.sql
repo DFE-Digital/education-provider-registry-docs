@@ -11,8 +11,8 @@ FOR r IN SELECT c.table_name,c.column_name FROM information_schema.columns c
       RAISE EXCEPTION '% identity sequence is missing, misconfigured or behind its data',r.table_name;
     END IF;
 END LOOP;
-IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='education_provider' AND is_identity='YES')<>19 THEN
-    RAISE EXCEPTION 'Expected 19 independent integer lookup identity sequences';
+IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='education_provider' AND is_identity='YES')<>21 THEN
+    RAISE EXCEPTION 'Expected 21 independent integer lookup identity sequences';
 END IF;
 IF NOT EXISTS(SELECT 1 FROM education_provider.provider_type_category WHERE provider_type_category_id=8 AND code=10 AND name='Academies') THEN
     RAISE EXCEPTION 'Academies must resolve via BAU code 10, independently of internal ID 8';

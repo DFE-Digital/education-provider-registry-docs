@@ -26,6 +26,14 @@ It tests two things:
 
 ## Run it
 
+### Provider field display policy
+
+[ProviderFieldPolicy.cs](Records/ProviderFieldPolicy.cs) centrally defines the Details-page field labels and provider-type visibility rules. The Razor view asks this policy whether a field applies; it contains no provider-type code lists. An empty type list preserves the existing behaviour for that field across all types. Add or change restrictions in the policy, rather than adding type checks to a view. Record availability, missing-value text and lifecycle status are separate rendering decisions. The modelling attribute matrix is not automatically treated as a public-visibility policy.
+
+The inspectorate name applies to types `08` (non-maintained special), `10` (other independent special), `11` (other independent) and `37` (British schools overseas). The inspectorate report and last/next inspection visit dates apply only to type `37`. Applicable fields without values display Not recorded. Other types do not display these fields. The new CSV inspection columns use the same policy and remain blank for inapplicable types.
+
+Run the updated provider migration with replication before starting this version of the application: its record query reads `education_provider.inspectorate_category`, `education_provider.inspectorate` and `education_provider.provider_inspection` in the Read Projection. Each inspectorate links to its category through `inspectorate_category_id`; the display label is read from the category reference table.
+
 You need the .NET 10 SDK and a Read Projection with the education provider schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
 
 ```bash

@@ -33,6 +33,20 @@ The target defaults to `127.0.0.1:5433/education_provider`, with PostgreSQL cred
 
 ## Loading and failures
 
+### Inspection references
+
+The rebuild imports the complete `dbo.InspectorateName` and `dbo.Inspectorate` dictionaries into one categorised `education_provider.inspectorate` list. Overseas codes retain their leading zeroes. Unknown and Not applicable values create no reference entry or relationship. Archived entries are excluded. The dictionary import and inspection load share one transaction; an unrecognised source code fails that import instead of becoming an absent relationship.
+
+After core providers load, `Import-ProviderInspections` imports inspection details for the loaded providers. British schools overseas (type `37`) use `Establishment.inspectorateName_code`, `inspectorateReport`, `lastInspectionVisit` and `nextInspectionVisit`. Types `08`, `10` and `11` use `IndependentSchools.inspectorate_code` for the inspectorate name. No inspection row is created when all meaningful values are absent. Replay retains existing IDs and clears relationships or records when source details are cleared. The import reconciles a complete snapshot of inspection data for the providers already in the target; it does not add providers outside the core selection.
+
+From the workspace root, rebuild the current local transactional dataset and refresh its Read Projection:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\education-provider-registry-docs\models\schema\automation\rebuild-provider-from-local-bau.ps1" -SqlServer localhost -SourceDatabase gias_bau_test_local -PostgresPort 5433 -PostgresDatabase education_provider
+```
+
+This is a full rebuild of the local provider and migration schemas. Omit `-Urn` to retain the full eligible source population. At the default endpoint, the existing replication recovery refreshes all domain tables, including the new inspection tables, into `5432/read_projection`. Restart the prototype with `dotnet run` after the migration completes. The separate inspection import leaves the existing provider fixture CSV format unchanged; newly exported SQL fixtures include the new tables.
+
 ### Selecting education providers and their links
 
 A selected rebuild resolves the complete connected set of non-archived BAU
@@ -52,7 +66,7 @@ education providers. Both selected and full runs reset the schemas. The target a
 is the documented instance on port 5433; for the older local target use
 `-PostgresPort 5432 -PostgresDatabase education_provider_local`.
 
-The load order is reference data, all resolved education provider core rows, ordinary
+The load order is reference data, all resolved education provider core rows, inspection references, ordinary
 relationships, then reorganisations. A full migration likewise runs the
 reorganisation phase at the end, after all education provider batches have finished.
 Related education providers remain subject to the existing source status filters and

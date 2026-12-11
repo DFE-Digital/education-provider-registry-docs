@@ -3,6 +3,41 @@
 A code list is a controlled set of codes and labels used to classify data, such as education provider types or admissions policies. Preserving BAU codes and their meanings keeps migrated records interpretable and maintains consistency with existing APIs, extracts and reports. Target internal IDs are separate; the BAU `code` provides the stable mapping back to the source. Any excluded values are recorded below.
 
 
+## inspectorate_category
+
+Controlled inspection contexts, referenced by `inspectorate.inspectorate_category_id`. Codes are owned by EPR and identify the source dictionary context. Internal IDs shown below illustrate an initial load; relationships are resolved by code.
+
+| `inspectorate_category_id` | `code` | `name` |
+| --- | --- | --- |
+| 1 | `overseas` | Overseas |
+| 2 | `independent` | Independent |
+
+## inspectorate
+
+One categorised reference list for the inspectorates used by overseas and independent schools. Category labels are obtained through the category relationship.
+
+| Field | Definition |
+| --- | --- |
+| `inspectorate_id` | Internal integer identity, independent of BAU codes. |
+| `inspectorate_category_id` | Required foreign key to `inspectorate_category`. |
+| `source_code` | Original BAU text code |
+| `name` | Required source label. |
+
+| `inspectorate_id` | `inspectorate_category_id` | `source_code` | `name` |
+| --- | --- | --- | --- |
+| 1 | 1 | `01` | Independent Schools Inspectorate |
+| 2 | 1 | `02` | Penta International |
+| 3 | 1 | `03` | Education Development Trust |
+| 4 | 1 | `04` | Cambridge Education |
+| 5 | 1 | `05` | G2G Education Ltd |
+| 6 | 1 | `06` | Tribal Education Ltd |
+| 7 | 1 | `07` | School Inspection Service |
+| 8 | 2 | `1` | Ofsted |
+| 9 | 2 | `2` | ISI |
+| 10 | 2 | `3` | SIS |
+| 11 | 2 | `5` | Bridge Schools' Inspectorate |
+
+
 ## provider_type_category
 
 Education provider category. BAU: `dbo.EstablishmentTypeGroup`. Rows: 11.

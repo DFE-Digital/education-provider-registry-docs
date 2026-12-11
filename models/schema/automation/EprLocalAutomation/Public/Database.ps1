@@ -6,6 +6,9 @@ function Assert-ProviderBuildInputs {
 
     $paths = @(
         (Get-SchemaPath 'education-provider/education-provider-schema.sql'),
+        (Get-SchemaPath 'education-provider/transforms/inspectorates-from-bau.sql'),
+        (Get-SchemaPath 'education-provider/transforms/provider-inspections-from-bau.sql'),
+        (Get-SchemaPath 'education-provider/load/load-provider-inspections.sql'),
         (Get-SchemaPath 'education-provider/transforms/reference-data-from-bau.sql'),
         (Get-SchemaPath 'education-provider/load/load-reference-data-fixture.sql'),
         (Get-SchemaPath 'seed/seed-target-reference-data.sql'),
@@ -87,12 +90,13 @@ function Import-ReferenceSeed {
 
     if ($TargetOwnedOnly) {
         Write-Step 'Loading target-owned reference values'
-        Invoke-Psql -Target $Target -File (Get-SchemaPath 'seed/seed-target-reference-data.sql') -FailureMessage 'Target-owned reference seed failed'
     } else {
         Write-Step 'Loading the checked-in reference seed'
         Invoke-Psql -Target $Target -File (Get-SchemaPath 'seed/seed-reference-data.sql') -FailureMessage 'Reference-data seed failed'
         Invoke-Psql -Target $Target -File (Get-SchemaPath 'seed/seed-sen-reference-data.sql') -FailureMessage 'SEN reference-data seed failed'
     }
+
+    Invoke-Psql -Target $Target -File (Get-SchemaPath 'seed/seed-target-reference-data.sql') -FailureMessage 'Target-owned reference seed failed'
 
     Write-Step 'Loading the academy-trust reference seed'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'seed/seed-academy-trust-reference-data.sql') -FailureMessage 'Academy-trust reference-data seed failed'

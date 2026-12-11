@@ -59,6 +59,7 @@ Export-ModuleMember -Function @(
     'Import-MaintenanceObservationFixture'
     'Import-ProprietorReviewQueue'
     'Import-DevelopmentProviderSeed'
+    'Import-ProviderInspections'
     'Import-DevelopmentRelationships'
     'Start-DevelopmentSeedRun'
     'Complete-DevelopmentSeedRun'

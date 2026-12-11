@@ -66,6 +66,7 @@ try {
     Import-GeographicReferenceData -Source $source -Target $target -WorkingDirectory $workspace
     $migrationRunId=Start-DevelopmentSeedRun -Source $source -Target $target
     $result=Import-DevelopmentProviderSeed -Source $source -Target $target -WorkingDirectory $workspace -Urn $resolvedUrns -BatchSize $BatchSize -MigrationRunId $migrationRunId -RetryExcluded:$RetryExcluded
+    Import-ProviderInspections -Source $source -Target $target -WorkingDirectory $workspace
     Import-DevelopmentRelationships -Source $source -Target $target -WorkingDirectory $workspace -MigrationRunId $migrationRunId
     Import-ProviderReorganisations -Source $source -Target $target -WorkingDirectory $workspace -Urn $resolvedUrns -MigrationRunId $migrationRunId
     Complete-DevelopmentSeedRun -Target $target -MigrationRunId $migrationRunId

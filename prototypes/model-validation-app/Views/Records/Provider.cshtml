@@ -7,10 +7,12 @@
     var sponsors = e.Groups.Where(g => g.Relationship == "Sponsor").ToList();
     var website = Format.Website(e.Website);
 
-    void Row(string key, string? value)
+    bool Show(ProviderField field) => ProviderFieldPolicy.Shows(field, e.TypeCode);
+
+    void Row(ProviderField field, string? value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return;
-        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">@key</dt><dd class="govuk-summary-list__value">@value</dd></div>
+        if (!Show(field) || string.IsNullOrWhiteSpace(value)) return;
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(field)</dt><dd class="govuk-summary-list__value">@value</dd></div>
     }
 }
 
@@ -38,109 +40,141 @@
                 <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Details</h2>
                 <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
                 <dl class="govuk-summary-list">
-                    @{ Row("Local authority", e.LocalAuthority); Row("Region", e.Region); Row("Phase of education", e.Phase); }
-                    <div class="govuk-summary-list__row">
-                        <dt class="govuk-summary-list__key">Education provider type</dt>
-                        <dd class="govuk-summary-list__value">@Format.ProviderType(e)</dd>
-                    </div>
-                    <div class="govuk-summary-list__row">
-                        <dt class="govuk-summary-list__key">Operating status</dt>
-                        <dd class="govuk-summary-list__value">
-                            <span>
-                                <strong class="govuk-tag @Format.TagClass(e.Status)">@(e.Status ?? "Not recorded")</strong>
-                                @if (e.CloseDate is not null && !e.IsOpen) { <text>on @Format.Date(e.CloseDate)</text> }
-                                else if (e.OpenDate is not null) { <text>on @Format.Date(e.OpenDate)</text> }
-                            </span>
-                            @if (!e.IsOpen && e.ReasonClosed is not null)
-                            {
-                                <div class="govuk-hint govuk-!-margin-bottom-0">Reason closed: @e.ReasonClosed</div>
-                            }
-                            else if (e.ReasonOpened is not null)
-                            {
-                                <div class="govuk-hint govuk-!-margin-bottom-0">Reason opened: @e.ReasonOpened</div>
-                            }
-                        </dd>
-                    </div>
-                    @{ Row("DfE number", e.DfeNumber); Row("UK Provider Reference Number (UKPRN)", e.Ukprn); Row("Unique Reference Number (URN)", e.Urn.ToString()); }
-                    @if (e.Pupils is int pupils)
+                    @{ Row(ProviderField.LocalAuthority, e.LocalAuthority); Row(ProviderField.Region, e.Region); Row(ProviderField.Phase, e.Phase); }
+                    @if (Show(ProviderField.ProviderType))
                     {
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">Number of pupils</dt>
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.ProviderType)</dt>
+                            <dd class="govuk-summary-list__value">@Format.ProviderType(e)</dd>
+                        </div>
+                    }
+                    @if (Show(ProviderField.OperatingStatus))
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.OperatingStatus)</dt>
+                            <dd class="govuk-summary-list__value">
+                                <span>
+                                    <strong class="govuk-tag @Format.TagClass(e.Status)">@(e.Status ?? "Not recorded")</strong>
+                                    @if (e.CloseDate is not null && !e.IsOpen) { <text>on @Format.Date(e.CloseDate)</text> }
+                                </span>
+                                @if (!e.IsOpen && e.ReasonClosed is not null)
+                                {
+                                    <div class="govuk-hint govuk-!-margin-bottom-0">Reason closed: @e.ReasonClosed</div>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @{
+                        Row(ProviderField.OpenDate, Format.Date(e.OpenDate) ?? "Not recorded");
+                        Row(ProviderField.ReasonOpened, string.IsNullOrWhiteSpace(e.ReasonOpened) ? "Not recorded" : e.ReasonOpened);
+                    }
+                    @{ Row(ProviderField.DfeNumber, e.DfeNumber); Row(ProviderField.Ukprn, e.Ukprn); Row(ProviderField.Urn, e.Urn.ToString()); }
+                    @if (Show(ProviderField.Pupils) && e.Pupils is int pupils)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.Pupils)</dt>
                             <dd class="govuk-summary-list__value">
                                 <span>@Format.Number(pupils)</span>
                                 @if (e.CensusDate is not null) { <div class="govuk-hint govuk-!-margin-bottom-0">Census @Format.Date(e.CensusDate)</div> }
                             </dd>
                         </div>
                     }
-                    @if (e.Capacity is int capacity) { Row("School capacity", Format.Number(capacity)); }
-                    @if (e.FreeSchoolMeals is int fsm)
+                    @if (e.Capacity is int capacity) { Row(ProviderField.Capacity, Format.Number(capacity)); }
+                    @if (Show(ProviderField.FreeSchoolMeals) && e.FreeSchoolMeals is int fsm)
                     {
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">Pupils eligible for free school meals</dt>
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.FreeSchoolMeals)</dt>
                             <dd class="govuk-summary-list__value">
                                 <span>@Format.Number(fsm)@(e.Pupils is int all ? Format.Percent(fsm, all) : "")</span>
                                 @if (e.CensusDate is not null) { <div class="govuk-hint govuk-!-margin-bottom-0">Census @Format.Date(e.CensusDate)</div> }
                             </dd>
                         </div>
                     }
-                    <div class="govuk-summary-list__row">
-                        <dt class="govuk-summary-list__key">Type of SEN provision</dt>
-                        <dd class="govuk-summary-list__value">
-                            @if (e.SenTypes.Count == 0) { @:No type of SEN provision recorded
-                            }
-                            else
-                            {
-                                <ul class="govuk-list govuk-!-margin-bottom-0">@foreach (var sen in e.SenTypes) { <li>@sen</li> }</ul>
-                            }
-                        </dd>
-                    </div>
-                    <div class="govuk-summary-list__row">
-                        <dt class="govuk-summary-list__key">Resourced provision</dt>
-                        <dd class="govuk-summary-list__value">
-                            @(e.SpecialistProvision ?? "No resourced provision recorded")
-                            @if (e.ResourcedPupils is not null || e.ResourcedCapacity is not null)
-                            {
-                                <span class="govuk-hint govuk-!-margin-bottom-0">Resourced provision: @(e.ResourcedPupils?.ToString() ?? "–") pupils, capacity @(e.ResourcedCapacity?.ToString() ?? "–")</span>
-                            }
-                            @if (e.SenUnitPupils is not null || e.SenUnitCapacity is not null)
-                            {
-                                <span class="govuk-hint govuk-!-margin-bottom-0">SEN unit: @(e.SenUnitPupils?.ToString() ?? "–") pupils, capacity @(e.SenUnitCapacity?.ToString() ?? "–")</span>
-                            }
-                        </dd>
-                    </div>
-                    @{ Row("Section 41 (approved for SEND provision)", e.Section41); Row("Address", e.Address.OneLine); }
-                    @if (website is not null)
+                    @if (Show(ProviderField.SenTypes))
                     {
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">Website</dt>
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.SenTypes)</dt>
+                            <dd class="govuk-summary-list__value">
+                                @if (e.SenTypes.Count == 0) { @:No type of SEN provision recorded
+                                }
+                                else
+                                {
+                                    <ul class="govuk-list govuk-!-margin-bottom-0">@foreach (var sen in e.SenTypes) { <li>@sen</li> }</ul>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @if (Show(ProviderField.ResourcedProvision))
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.ResourcedProvision)</dt>
+                            <dd class="govuk-summary-list__value">
+                                @(e.SpecialistProvision ?? "No resourced provision recorded")
+                                @if (e.ResourcedPupils is not null || e.ResourcedCapacity is not null)
+                                {
+                                    <span class="govuk-hint govuk-!-margin-bottom-0">Resourced provision: @(e.ResourcedPupils?.ToString() ?? "–") pupils, capacity @(e.ResourcedCapacity?.ToString() ?? "–")</span>
+                                }
+                                @if (e.SenUnitPupils is not null || e.SenUnitCapacity is not null)
+                                {
+                                    <span class="govuk-hint govuk-!-margin-bottom-0">SEN unit: @(e.SenUnitPupils?.ToString() ?? "–") pupils, capacity @(e.SenUnitCapacity?.ToString() ?? "–")</span>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @{ Row(ProviderField.Section41, e.Section41); Row(ProviderField.Address, e.Address.OneLine); }
+                    @if (Show(ProviderField.Website) && website is not null)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.Website)</dt>
                             <dd class="govuk-summary-list__value"><a class="govuk-link" href="@website" rel="noreferrer noopener" target="_blank">@Format.WebsiteLabel(website) (opens in a new tab)</a></dd>
                         </div>
                     }
-                    @{ Row("Telephone", e.Telephone); }
-                    @if (e.OfstedLink is not null)
+                    @{ Row(ProviderField.Telephone, e.Telephone); }
+                    @{ Row(ProviderField.Inspectorate, e.Inspectorate ?? "Not recorded"); }
+                    @if (Show(ProviderField.InspectionReport))
                     {
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">Ofsted</dt>
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.InspectionReport)</dt>
+                            <dd class="govuk-summary-list__value">
+                                @if (Uri.TryCreate(e.InspectionReportUrl, UriKind.Absolute, out var reportUri) && reportUri.Scheme is "http" or "https")
+                                {
+                                    <a class="govuk-link" href="@e.InspectionReportUrl" target="_blank" rel="noreferrer noopener">@e.InspectionReportUrl (opens in a new tab)</a>
+                                }
+                                else
+                                {
+                                    @(e.InspectionReportUrl ?? "Not recorded")
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @{
+                        Row(ProviderField.LastInspectionVisit, Format.Date(e.LastInspectionVisit) ?? "Not recorded");
+                        Row(ProviderField.NextInspectionVisit, Format.Date(e.NextInspectionVisit) ?? "Not recorded");
+                    }
+                    @if (Show(ProviderField.Ofsted) && e.OfstedLink is not null)
+                    {
+                        <div class="govuk-summary-list__row">
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.Ofsted)</dt>
                             <dd class="govuk-summary-list__value"><a class="govuk-link" href="@e.OfstedLink" rel="noreferrer noopener" target="_blank">Inspection report (opens in new tab)</a></dd>
                         </div>
                     }
                     @{
-                        Row("Age range", e.AgeLow is not null && e.AgeHigh is not null ? $"{e.AgeLow} to {e.AgeHigh}" : null);
-                        Row("Gender", e.Gender);
-                        Row("Admissions policy", e.AdmissionsPolicy);
-                        Row("Boarding provision", e.Boarding);
-                        Row("Nursery provision", e.Nursery);
-                        Row("Sixth form provision", e.SixthForm);
-                        Row("Special classes", e.HasSpecialClasses switch { true => "Has special classes", false => "No special classes", _ => null });
-                        Row("Further education type", e.FurtherEducationType);
-                        Row("Religious character", e.ReligiousCharacter);
-                        Row("Religious ethos", e.ReligiousEthos);
-                        Row("Diocese", e.Diocese);
+                        Row(ProviderField.AgeRange, e.AgeLow is not null && e.AgeHigh is not null ? $"{e.AgeLow} to {e.AgeHigh}" : null);
+                        Row(ProviderField.Gender, e.Gender);
+                        Row(ProviderField.AdmissionsPolicy, e.AdmissionsPolicy);
+                        Row(ProviderField.Boarding, e.Boarding);
+                        Row(ProviderField.Nursery, e.Nursery);
+                        Row(ProviderField.SixthForm, e.SixthForm);
+                        Row(ProviderField.SpecialClasses, e.HasSpecialClasses switch { true => "Has special classes", false => "No special classes", _ => null });
+                        Row(ProviderField.FurtherEducationType, e.FurtherEducationType);
+                        Row(ProviderField.ReligiousCharacter, e.ReligiousCharacter);
+                        Row(ProviderField.ReligiousEthos, e.ReligiousEthos);
+                        Row(ProviderField.Diocese, e.Diocese);
                     }
-                    @if (groups.Count > 0)
+                    @if (Show(ProviderField.Groups) && groups.Count > 0)
                     {
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">Part of group</dt>
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.Groups)</dt>
                             <dd class="govuk-summary-list__value">
                                 @foreach (var group in groups)
                                 {
@@ -152,15 +186,16 @@
                             </dd>
                         </div>
                     }
-                    @if (sponsors.Count > 0)
+                    @if (Show(ProviderField.Sponsors) && sponsors.Count > 0)
                     {
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">Sponsor</dt>
+                            <dt class="govuk-summary-list__key">@ProviderFieldPolicy.Label(ProviderField.Sponsors)</dt>
                             <dd class="govuk-summary-list__value">@string.Join(", ", sponsors.Select(s => s.Name))</dd>
                         </div>
                     }
                     @foreach (var responsibility in Model.Responsibilities)
                     {
+                        if (!Show(ProviderField.Responsibilities)) continue;
                         <div class="govuk-summary-list__row">
                             <dt class="govuk-summary-list__key">@responsibility.Relationship</dt>
                             <dd class="govuk-summary-list__value">
@@ -169,7 +204,7 @@
                             </dd>
                         </div>
                     }
-                    @{ Row("Date last changed/confirmed", Format.Date(e.LastChanged)); }
+                    @{ Row(ProviderField.LastChanged, Format.Date(e.LastChanged)); }
                 </dl>
             </div>
 

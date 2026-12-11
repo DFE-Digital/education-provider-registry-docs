@@ -18,6 +18,7 @@ public static class CsvExport
         "Resourced provision capacity", "Pupils in SEN unit", "SEN unit capacity", "Type of SEN provision", "Resourced provision",
         "Section 41 (approved for SEND provision)", "Boarding provision", "Nursery provision", "Sixth form provision",
         "Admissions policy", "Special classes", "Religious character", "Diocese", "Website", "Date last changed/confirmed", "Part of group",
+        "Inspectorate name", "Inspectorate report", "Date of last inspection visit", "Date of next inspection visit",
     ];
 
     public static byte[] Write(IEnumerable<SearchDocument> documents)
@@ -42,6 +43,10 @@ public static class CsvExport
                 e.SpecialistProvision, e.Section41, e.Boarding, e.Nursery, e.SixthForm, e.AdmissionsPolicy,
                 e.HasSpecialClasses switch { true => "Has special classes", false => "No special classes", _ => null },
                 e.ReligiousCharacter, e.Diocese, e.Website, Date(e.LastChanged), string.Join("; ", e.Groups.Select(g => g.Name)),
+                InspectionValue(ProviderField.Inspectorate, e.Inspectorate, e.TypeCode),
+                InspectionValue(ProviderField.InspectionReport, e.InspectionReportUrl, e.TypeCode),
+                InspectionValue(ProviderField.LastInspectionVisit, Date(e.LastInspectionVisit), e.TypeCode),
+                InspectionValue(ProviderField.NextInspectionVisit, Date(e.NextInspectionVisit), e.TypeCode),
             ];
         }
         var g = d.Group!;
@@ -54,6 +59,8 @@ public static class CsvExport
     }
 
     private static string? Date(DateOnly? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string? InspectionValue(ProviderField field, string? value, string typeCode) =>
+        ProviderFieldPolicy.Shows(field, typeCode) ? value : null;
     private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
 
     private static void AppendRow(StringBuilder builder, IEnumerable<string?> values)

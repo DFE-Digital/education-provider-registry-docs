@@ -10,6 +10,16 @@ Both domains run by default, Education Provider followed by Governance. Optional
 `-Provider` or `-Governance` switches restrict the run to one domain.
 Explicitly disabling both domains is rejected before any database work.
 
+For a replacement transactional instance on port 5434, use:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\models\schema\automation\rebuild-from-local-bau.ps1" -ProviderPort 5434 -GovernancePort 5434
+```
+
+Replication remains enabled: the command passes the selected publisher port to
+recovery and refreshes `5432/read_projection` after both domains finish. Both
+transactional domains must use the same port when replication is enabled.
+
 The defaults use the configured transactional instance on port 5433, containing
 databases `education_provider` and `governance`. No port or database overrides are
 needed for the commands above. The source defaults to `localhost/gias_bau_test_local`.
@@ -61,7 +71,7 @@ Governance rebuild generates fresh UUIDs.
 
 ## Automatic local replication recovery
 
-When targeting the configured transactional databases on port 5433 (`education_provider` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local databases are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
+When targeting the transactional databases (`education_provider` or `governance`), the command pauses both read-projection subscriptions before schema changes and recreates all-table logical replication after the load, using the selected publisher port. The combined command performs this once after all selected domains finish. Read-server availability and the recovery script are checked before a reset. `-SkipReplication` opts out; older local database names are unaffected. Failed loads do not publish a partially rebuilt dataset, and the command reports that recovery is still required.
 
 This uses the local recovery runbook. It does not start the timeline app.
 

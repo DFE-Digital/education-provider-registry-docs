@@ -4,24 +4,17 @@
 
 This is the first logical-model slice for the Education Provider Registry. It defines the minimum data needed to identify and describe an education provider for the anonymous Find and Share journeys.
 
-The geographical LA reference is `local_authority_area`, the DfE LA-code area
-used in LAESTAB. Councils and maintenance responsibilities are separate concepts;
-this reference does not identify a school's operator or maintainer.
+The geographical LA reference is `local_authority_area`, the DfE LA-code area used in LAESTAB. Councils and maintenance responsibilities are separate concepts; this reference does not identify a school's operator or maintainer.
 
 
 
 ## Logical Model
 
-The [SEN entities](sen.md) add a direct many-to-many education provider classification
-through `provider_sen`, separate from the specialist facility branch.
-For this slice, SEN `00` (Not Applicable) creates no association;
-archived SEN values are excluded and the target has no archive column.
+The [SEN entities](sen.md) add a direct many-to-many education provider classification through `provider_sen`, separate from the specialist facility branch. For this slice, SEN `00` (Not Applicable) creates no association; archived SEN values are excluded and the target has no archive column.
 
-Optional references use null for Unknown, Not applicable and missing source
-values. These are not rows in the business reference lists. Null alone does
-not distinguish the reasons for absence; use the source or migration evidence
-when that distinction is needed. Meaningful values such as None, No boarders,
-No nursery classes and Not approved remain recorded values.
+The [inspection reference entities](inspection-reference.md) record a provider's current inspectorate, report URL and inspection visit dates. Each entry in the shared `inspectorate` reference list links to the Overseas or Independent context through `inspectorate_category_id` and the `inspectorate_category` reference list.
+
+Optional references use null for Unknown, Not applicable and missing source values. These are not rows in the business reference lists. Null alone does not distinguish the reasons for absence; use the source or migration evidence when that distinction is needed. Meaningful values such as None, No boarders, No nursery classes and Not approved remain recorded values.
 
 ```mermaid
 erDiagram
@@ -40,6 +33,9 @@ erDiagram
     PROVIDER ||--o{ PROVIDER_SEN : "records SEN"
     SEN ||--o{ PROVIDER_SEN : "classifies"
     PROVIDER ||--o| PROVIDER_CONTACT : "has contact"
+    PROVIDER ||--o| PROVIDER_INSPECTION : "has inspection reference"
+    PROVIDER_INSPECTION }o--o| INSPECTORATE : "names inspectorate"
+    INSPECTORATE }o--|| INSPECTORATE_CATEGORY : "belongs to"
     PROVIDER ||--o| PROVIDER_LIFECYCLE : "has lifecycle"
     PROVIDER ||--o| PROVIDER_GEOGRAPHY : "has geography"
     PROVIDER_GEOGRAPHY }o--o| GOVERNMENT_OFFICE_REGION : "uses region"
@@ -167,6 +163,28 @@ erDiagram
         date last_changed_date
     }
 
+    PROVIDER_INSPECTION {
+        uuid provider_inspection_id PK
+        uuid provider_id FK, UK
+        integer inspectorate_id FK
+        string report_url
+        date last_inspection_visit_date
+        date next_inspection_visit_date
+    }
+
+    INSPECTORATE {
+        integer inspectorate_id PK
+        integer inspectorate_category_id FK
+        string source_code
+        string name
+    }
+
+    INSPECTORATE_CATEGORY {
+        integer inspectorate_category_id PK
+        string code UK
+        string name UK
+    }
+
     PROVIDER_STATUS {
         integer provider_status_id PK
         integer code UK
@@ -260,6 +278,7 @@ The detailed entity definitions are split into focused documents:
 - [Education provider geography](geography.md)
 - [Education provision and measures](education-provision-and-measures.md)
 - [Location, contact and sites](location-contact-and-sites.md)
+- [Inspection reference](inspection-reference.md)
 - [Specialist provision](specialist-provision.md)
 
 The Mermaid ERD above remains the overview of the complete logical model. Read the linked document for the detailed entities, rules and BAU mappings in that branch.

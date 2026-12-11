@@ -91,7 +91,7 @@ BEGIN
  -- Controlled dictionaries stay complete for validation and subsequent edits.
  -- Add them AFTER ownership traversal so lookup values cannot expand owners.
  FOR t IN SELECT * FROM fixture_table WHERE nspname='education_provider' AND relname IN (
-   'local_authority_jurisdiction','provider_type_category','academy_route','provider_type',
+   'inspectorate_category','inspectorate','local_authority_jurisdiction','provider_type_category','academy_route','provider_type',
    'education_phase','further_education_type','section_41_approval_status','religious_character',
    'religious_ethos','diocese','gender_of_entry_type','admissions_policy','boarding_provision',
    'nursery_provision','sixth_form_provision','specialist_provision_type','sen','provider_status',

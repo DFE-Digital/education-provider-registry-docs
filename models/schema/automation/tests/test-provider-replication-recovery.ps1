@@ -11,12 +11,15 @@ if(-not $function){throw 'SQL boundary not found'}
 $stub=@'
 function Invoke-LocalSql {
  param([int]$Port,[string]$Database,[string]$Sql)
+ if($Database -ne 'read_projection' -and $Port -ne $global:EprRecoveryExpectedPort){throw 'Recovery contacted the wrong publisher port'}
+ if($Database -eq 'read_projection' -and $Port -ne 5432){throw 'Recovery changed the read-server port'}
+ if($Sql -match '^CREATE SUBSCRIPTION' -and $Sql -notmatch ('port='+$global:EprRecoveryExpectedPort+' ')){throw 'Subscription uses the wrong publisher port'}
  if($Database -eq 'establishment'){throw 'Recovery used the old source database'}
  if($Sql -match 'SELECT string_agg\(a.attname'){
    if($Sql -match 'education_provider.provider'){
      return 'provider_id:uuid,urn:integer,name:text,provider_type_id:integer'
    }
-   if($global:EprRecoveryLegacyGovernance -and $Port -eq 5433){
+   if($global:EprRecoveryLegacyGovernance -and $Port -eq $global:EprRecoveryExpectedPort){
      return 'governance_appointment_id:uuid,establishment_urn:integer,governance_role_type_id:integer'
    }
    return 'governance_appointment_id:uuid,provider_urn:integer,governance_role_type_id:integer'
@@ -52,11 +55,13 @@ function Invoke-LocalSql {
 $rewritten=$text.Substring(0,$function.Extent.StartOffset)+$stub+$text.Substring($function.Extent.EndOffset)
 $runner=[scriptblock]::Create($rewritten)
 try {
+ foreach($publisherPort in @(5433,5434)){
+ $global:EprRecoveryExpectedPort=$publisherPort
  foreach($legacyGovernance in @($false,$true)){
    $global:EprRecoveryLegacyGovernance=$legacyGovernance
    $global:EprRecoveryActions=[Collections.Generic.List[string]]::new()
    $failed=$false;$message=''
-   try {& $runner -AllDomainTables:$false}catch{$failed=$true;$message=$_.Exception.Message}
+   try {& $runner -AllDomainTables:$false -PublisherPort $publisherPort}catch{$failed=$true;$message=$_.Exception.Message}
    if($legacyGovernance){
      if(-not $failed -or $message -notlike '*missing provider_urn*' -or $global:EprRecoveryActions.Count){
        throw 'Old Governance schema must fail before subscriptions or data change'
@@ -72,7 +77,8 @@ try {
      }
    }
  }
+ }
  'PASS: renamed source, subscriptions and probe columns; legacy retirement; old Governance rejected before writes. No databases changed.'
 } finally {
- Remove-Variable EprRecoveryLegacyGovernance,EprRecoveryActions -Scope Global -ErrorAction SilentlyContinue
+ Remove-Variable EprRecoveryLegacyGovernance,EprRecoveryActions,EprRecoveryExpectedPort -Scope Global -ErrorAction SilentlyContinue
 }

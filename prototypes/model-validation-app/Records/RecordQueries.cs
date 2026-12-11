@@ -15,6 +15,9 @@ public static class RecordQueries
                t.code AS type_code, t.name AS type_name, category.name AS type_category, route.name AS academy_route,
                phase.name AS phase, fe.name AS fe_type, s41.name AS section_41,
                rc.name AS religious_character, ethos.name AS religious_ethos, diocese.name AS diocese, e.ofsted_link,
+               inspectorate.name AS inspectorate, inspectorate_category.name AS inspectorate_category,
+               inspection.report_url AS inspection_report_url,
+               inspection.last_inspection_visit_date, inspection.next_inspection_visit_date,
                status.name AS status, lifecycle.open_date, lifecycle.close_date,
                opened.name AS reason_opened, closed.name AS reason_closed, lifecycle.last_changed_date,
                la.code AS la_code, la.name AS la_name, coalesce(region.name, la_region.name) AS region,
@@ -41,6 +44,9 @@ public static class RecordQueries
         LEFT JOIN religious_character rc ON rc.religious_character_id = e.religious_character_id
         LEFT JOIN religious_ethos ethos ON ethos.religious_ethos_id = e.religious_ethos_id
         LEFT JOIN diocese ON diocese.diocese_id = e.diocese_id
+        LEFT JOIN provider_inspection inspection ON inspection.provider_id = e.provider_id
+        LEFT JOIN inspectorate ON inspectorate.inspectorate_id = inspection.inspectorate_id
+        LEFT JOIN inspectorate_category ON inspectorate_category.inspectorate_category_id = inspectorate.inspectorate_category_id
         LEFT JOIN provider_lifecycle lifecycle ON lifecycle.provider_id = e.provider_id
         LEFT JOIN provider_status status ON status.provider_status_id = lifecycle.provider_status_id
         LEFT JOIN reason_provider_opened opened ON opened.reason_provider_opened_id = lifecycle.reason_provider_opened_id
@@ -297,6 +303,11 @@ public static class RecordQueries
         ReligiousEthos = reader.Text("religious_ethos"),
         Diocese = reader.Text("diocese"),
         OfstedLink = reader.Text("ofsted_link"),
+        Inspectorate = reader.Text("inspectorate"),
+        InspectorateCategory = reader.Text("inspectorate_category"),
+        InspectionReportUrl = reader.Text("inspection_report_url"),
+        LastInspectionVisit = reader.Date("last_inspection_visit_date"),
+        NextInspectionVisit = reader.Date("next_inspection_visit_date"),
         Status = reader.Text("status"),
         OpenDate = reader.Date("open_date"),
         CloseDate = reader.Date("close_date"),

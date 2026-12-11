@@ -17,3 +17,11 @@ Offline SQL fixtures restore explicit IDs. The rebuild then advances each sequen
 For education provider categories, internal IDs run from 1 to 11. Academies has internal ID 8 and BAU code 10. Category validation uses the business code, not a presumed internal ID.
 
 Each code-list table over 50 rows is curtailed and labelled in the document. Geographic lists are last.
+
+## Categorised inspectorates
+
+The [inspectorate category reference list](inspection-reference.md#inspectorate-category) uses the EPR-owned text codes `overseas` and `independent`, rather than BAU codes. Inspectorates reference its internal integer ID through the required `inspectorate_category_id` foreign key. Category labels are held on the category reference rows.
+
+The [inspectorate reference list](inspection-reference.md#inspectorate) combines two BAU dictionaries, so it is an explicit exception to the single required `code` rule above. It uses `source_code`, unique together with `inspectorate_category_id` when populated. The internal integer identity is independent of both dictionaries. Preserve text codes and leading zeroes. Migration resolves category IDs by the category code and inspectorate IDs by the pair of category ID and source code.
+
+CSV-only entries may initially have a null source code because the public extract contains names only. Resolve them within their category by source name until dictionary reconciliation is possible; do not allocate invented BAU codes. Replay and reconciliation preserve established internal IDs.
