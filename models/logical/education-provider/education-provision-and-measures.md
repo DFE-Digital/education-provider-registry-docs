@@ -1,12 +1,12 @@
 # Education provision and measures
 
+Special pupil counts are recorded separately from SEN unit and resourced provision counts on `capacity_and_pupil_measures`: `special_pupils_with_statement_or_ehc_plan` and `special_pupils_without_statement_or_ehc_plan`. These nullable, non-negative integers retain zero as a recorded value. Their own `special_pupil_census_date` preserves BAU `IndependentSchools.CensusDate` without replacing the general pupil census date. They map to BAU `SENstat` and `SENnoStat`; missing counts remain null.
+
 This document defines education admissions, provision, age range and current capacity and pupil measures.
 
 ## Education admissions and provision
 
-`education_admissions_and_provision` groups facts about how the education provider
-operates as an education provider, including entry, admissions, boarding,
-nursery, sixth-form and special-class provision.
+`education_admissions_and_provision` groups facts about how the education provider operates as an education provider, including entry, admissions, boarding, nursery, sixth-form and special-class provision.
 
 Business-friendly pattern:
 
@@ -59,8 +59,7 @@ These are deliberately not attributes on `Provider` itself. The education provid
 
 ## Gender of entry type
 
-`gender_of_entry_type` provides the controlled classification selected by an
-education provider's provision record.
+`gender_of_entry_type` provides the controlled classification selected by an education provider's provision record.
 
 Business-friendly pattern:
 
@@ -80,8 +79,7 @@ What gender-of-entry classification applies to this provider?
 
 See [Admissions policy and boarding provision](admissions-and-boarding.md) for both code lists, optional relationship rules and BAU absence mappings. `Not applicable` has no target lookup row; the relevant foreign key is null. `No boarders` remains a recorded boarding classification.
 
-`admissions_policy` provides the controlled classification of the
-education provider's admissions policy.
+`admissions_policy` provides the controlled classification of the education provider's admissions policy.
 
 Business-friendly pattern:
 
@@ -99,8 +97,7 @@ What admissions policy applies to this provider?
 
 ## Boarding provision
 
-`boarding_provision` describes the controlled boarding arrangement associated
-with the education provider.
+`boarding_provision` describes the controlled boarding arrangement associated with the education provider.
 
 Business-friendly pattern:
 
@@ -154,8 +151,7 @@ Does this provider provide a sixth form?
 
 ## Statutory age range
 
-`statutory_age_range` represents the regulated lower and upper ages for which
-an education provider is registered.
+`statutory_age_range` represents the regulated lower and upper ages for which an education provider is registered.
 
 Business-friendly pattern:
 
@@ -201,8 +197,7 @@ The last rule is stated in the current SHACL shape's comment but is not yet expr
 
 ## Capacity and pupil measures
 
-`capacity_and_pupil_measures` groups current operational measures about places
-and pupils at the education provider.
+`capacity_and_pupil_measures` groups current operational measures about places and pupils at the education provider.
 
 Business-friendly pattern:
 

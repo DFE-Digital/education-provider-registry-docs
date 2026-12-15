@@ -53,11 +53,22 @@ public sealed class ProviderRecord
     public string? District { get; init; }
     public string? Ward { get; init; }
     public string? Constituency { get; init; }
+    public string? GovernmentOfficeRegion { get; init; }
+    public string? UrbanRural { get; init; }
+    public string? GssLocalAuthorityCode { get; init; }
+    public string? Uprn { get; init; }
+    public string? Msoa { get; init; }
+    public string? Lsoa { get; init; }
+    public string? Easting { get; init; }
+    public string? Northing { get; init; }
     public required Address Address { get; init; }
     public string? Website { get; init; }
     public string? Telephone { get; init; }
     public string? Gender { get; init; }
     public string? AdmissionsPolicy { get; init; }
+    public int? SpecialPupilsWithPlan { get; init; }
+    public int? SpecialPupilsWithoutPlan { get; init; }
+    public DateOnly? SpecialPupilCensusDate { get; init; }
     public string? Boarding { get; init; }
     public string? Nursery { get; init; }
     public string? SixthForm { get; init; }
@@ -102,6 +113,10 @@ public sealed class GroupRecord
     public Guid? LegalEntityId { get; init; }
     public int? RoleTypeId { get; init; }
     public Guid? OrganisationGroupId { get; init; }
+    public int? OrganisationGroupTypeId { get; init; }
+
+    // Children's-centre groups (2) and collaborations (3) have no group governance tab.
+    public bool ShowsGovernance => OrganisationGroupTypeId is not (2 or 3);
 
     public string Status => CloseDate is DateOnly closed && closed <= DateOnly.FromDateTime(DateTime.Today) ? "Closed" : "Open";
 

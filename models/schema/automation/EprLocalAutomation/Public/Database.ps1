@@ -9,6 +9,13 @@ function Assert-ProviderBuildInputs {
         (Get-SchemaPath 'education-provider/transforms/inspectorates-from-bau.sql'),
         (Get-SchemaPath 'education-provider/transforms/provider-inspections-from-bau.sql'),
         (Get-SchemaPath 'education-provider/load/load-provider-inspections.sql'),
+        (Get-SchemaPath 'education-provider/transforms/special-pupil-counts-from-bau.sql'),
+        (Get-SchemaPath 'education-provider/load/load-special-pupil-counts.sql'),
+        (Get-SchemaPath 'education-provider/transforms/provider-proprietors-from-bau.sql'),
+        (Get-SchemaPath 'education-provider/load/load-provider-proprietors.sql'),
+        (Get-SchemaPath 'education-provider/transforms/site-locations-from-bau.sql'),
+        (Get-SchemaPath 'education-provider/load/load-site-locations.sql'),
+        (Get-SchemaPath 'migration/site-source-mapping.sql'),
         (Get-SchemaPath 'education-provider/transforms/reference-data-from-bau.sql'),
         (Get-SchemaPath 'education-provider/load/load-reference-data-fixture.sql'),
         (Get-SchemaPath 'seed/seed-target-reference-data.sql'),
@@ -78,6 +85,7 @@ function Reset-ProviderSchema {
     Write-Step 'Recreating the migration schema'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/migration-schema.sql') -FailureMessage 'Migration schema rebuild failed'
     Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/reorganisation-discovery-schema.sql') -FailureMessage 'Discovery evidence schema failed'
+    Invoke-Psql -Target $Target -File (Get-SchemaPath 'migration/site-source-mapping.sql') -FailureMessage 'Site source mapping schema failed'
 }
 
 function Import-ReferenceSeed {

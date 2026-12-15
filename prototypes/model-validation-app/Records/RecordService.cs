@@ -67,6 +67,7 @@ public sealed class RecordService(RegistryDatabase database)
     // the new model. Trusts and sponsors are shown as groups instead.
     private static async Task<List<CouncilLink>> ReadResponsibilitiesAsync(NpgsqlConnection connection, Guid providerId, CancellationToken ct)
     {
+        var hasReportedNames = await RegistryDatabase.HasRelationsAsync(connection, ct, "education_provider.provider_proprietor_reference");
         await using var command = new NpgsqlCommand("""
             SELECT CASE r.responsibility_type_id WHEN 5 THEN 'Maintained by' ELSE 'Proprietor' END,
                    coalesce(entity.name, 'An individual'), r.start_date
@@ -79,6 +80,17 @@ public sealed class RecordService(RegistryDatabase database)
         await using var reader = await command.ExecuteReaderAsync(ct);
         var result = new List<CouncilLink>();
         while (await reader.ReadAsync(ct)) result.Add(new CouncilLink(reader.GetString(0), reader.GetString(1), reader.Date(2)));
+        await reader.DisposeAsync();
+        if (hasReportedNames && !result.Any(r => r.Relationship == "Proprietor"))
+        {
+            await using var reported = new NpgsqlCommand("""
+                SELECT DISTINCT name FROM provider_proprietor_reference
+                WHERE provider_id = @id ORDER BY name
+                """, connection);
+            reported.Parameters.AddWithValue("id", providerId);
+            await using var names = await reported.ExecuteReaderAsync(ct);
+            while (await names.ReadAsync(ct)) result.Add(new CouncilLink("Proprietor", names.GetString(0), null));
+        }
         return result;
     }
 

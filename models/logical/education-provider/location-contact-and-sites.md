@@ -37,6 +37,8 @@ erDiagram
         uuid address_id FK
         string site_name
         bigint uprn
+        integer easting
+        integer northing
     }
 
     ADDRESS {
@@ -52,10 +54,7 @@ erDiagram
 
 ## Education provider contact
 
-`provider_contact` is the relational implementation of the contact part
-of the ontology concept `ProviderLocationAndContact`. It holds the
-education provider's optional public contact values independently from its physical
-sites and addresses.
+`provider_contact` is the relational implementation of the contact part of the ontology concept `ProviderLocationAndContact`. It holds the education provider's optional public contact values independently from its physical sites and addresses.
 
 Business-friendly pattern:
 
@@ -76,17 +75,10 @@ How can this provider be contacted publicly?
 | `website` | Conditional | Public website URL where supplied; maps to `est:Website` and `esto:hasWebsite`. |
 | `telephone_number` | Conditional | Main public contact telephone number where supplied; maps to `est:TelephoneNumber` and `esto:hasTelephoneNumber`. |
 
-The vocabulary still groups these values under Location and Contact, and the
-ontology still attaches them to `ProviderLocationAndContact`. Splitting
-the values into a developer-friendly relational table is a physical/logical
-mapping choice; it does not introduce a new business concept or alter the
-ontology.
 
 ## Education provider to site
 
-`provider_to_site` records an education provider's use of a physical site.
-It is an association because more than one education provider may operate from the
-same physical site, including education providers in a federation.
+`provider_to_site` records an education provider's use of a physical site. It is an association because more than one education provider may operate from the same physical site, including education providers in a federation.
 
 | Column | Required | Meaning and rule |
 | --- | --- | --- |
@@ -109,6 +101,7 @@ and what address identifies that site?
 - A site uses one current postal address.
 - Main-site designation belongs on the education-provider-to-site association, not on the physical site.
 - UPRN belongs on the stable physical site, not on the mutable address text.
+- Easting and northing describe the physical site's location and belong on `site`, alongside UPRN. They are optional and independent of the provider's main-site designation.
 
 | Column | Required | Meaning and rule |
 | --- | --- | --- |
@@ -116,6 +109,21 @@ and what address identifies that site?
 | `address_id` | Yes | Reusable key for the site's postal address. |
 | `site_name` | Conditional | Optional site name where supplied; not an education provider identifier. |
 | `uprn` | Conditional | Ordnance Survey Unique Property Reference Number for the physical location, where supplied; it may be shared by multiple education provider associations. |
+| `easting` | Conditional | Optional integer source grid coordinate in metres, locating the physical site eastward. Preserve the BAU value and coordinate reference system. |
+| `northing` | Conditional | Optional integer source grid coordinate in metres, locating the physical site northward. Preserve the BAU value and coordinate reference system. |
+
+### Site coordinates and source mapping
+
+Easting and northing locate the site rather than its postal address or the education provider as a whole. Each physical site holds its own coordinates; additional sites must not inherit the main site's coordinates.
+
+| Target field | Main site source | Additional site source |
+| --- | --- | --- |
+| `site.easting` | `dbo.Establishment.Easting` | `dbo.EstablishmentAdditionalAddresses.easting` |
+| `site.northing` | `dbo.Establishment.Northing` | `dbo.EstablishmentAdditionalAddresses.northing` |
+
+For additional sites, use the source URN and `record_number` to associate the coordinate values with the corresponding site. Coordinates do not establish shared site identity on their own.
+
+Missing coordinates remain null. Retain a supplied coordinate even if its companion is missing; do not substitute zero, copy another site's coordinates or infer values from a postcode or UPRN. This slice stores the source grid coordinates without converting them to latitude and longitude.
 
 ### UPRN placement
 
@@ -126,8 +134,7 @@ and what address identifies that site?
 That distinction decides the placement in this model. `Address` is a set of current-value text fields (`address_line_1`, `town`, `postcode`) with no versioning or history - this slice explicitly defers address history (see Scope). An identifier that must outlive changes to that text cannot correctly live on a record with no guarantee of surviving such changes. `Site` represents the stable physical location; `Address` is the mutable current-value rendering of it. `uprn` therefore belongs on `Site`.
 ## Address
 
-`address` is the reusable current postal rendering of a physical location.
-Address history is outside this slice.
+`address` is the reusable current postal rendering of a physical location. Address history is outside this slice.
 
 Business-friendly pattern:
 

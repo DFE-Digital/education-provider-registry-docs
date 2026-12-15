@@ -26,7 +26,10 @@
             <ul class="govuk-tabs__list">
                 <li class="govuk-tabs__list-item govuk-tabs__list-item--selected"><a class="govuk-tabs__tab" href="#details">Details</a></li>
                 <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#members">@heading (@Model.Members.Count)</a></li>
-                <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#governance">Governance</a></li>
+                @if (g.ShowsGovernance)
+                {
+                    <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#governance">Governance</a></li>
+                }
             </ul>
 
             <div class="govuk-tabs__panel" id="details">
@@ -106,14 +109,17 @@
                 }
             </div>
 
-            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="governance">
-                <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Governance</h2>
-                <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
-                <h3 class="govuk-heading-m">Trustees</h3>
-                <p class="govuk-body">No trustee information is currently recorded for this group. The first governance slice of the new model covers establishments only.</p>
-                <h3 class="govuk-heading-m">Members</h3>
-                <p class="govuk-body">No member information is currently recorded for this group.</p>
-            </div>
+            @if (g.ShowsGovernance)
+            {
+                <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="governance">
+                    <h2 class="govuk-heading-l govuk-!-margin-bottom-2">Governance</h2>
+                    <p class="govuk-body"><a class="govuk-link" href="/glossary">Glossary of terms</a></p>
+                    <h3 class="govuk-heading-m">Trustees</h3>
+                    <p class="govuk-body">No trustee information is currently recorded for this group. The first governance slice of the new model covers establishments only.</p>
+                    <h3 class="govuk-heading-m">Members</h3>
+                    <p class="govuk-body">No member information is currently recorded for this group.</p>
+                </div>
+            }
         </div>
     </div>
 </div>

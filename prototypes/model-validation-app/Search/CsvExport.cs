@@ -19,6 +19,7 @@ public static class CsvExport
         "Section 41 (approved for SEND provision)", "Boarding provision", "Nursery provision", "Sixth form provision",
         "Admissions policy", "Special classes", "Religious character", "Diocese", "Website", "Date last changed/confirmed", "Part of group",
         "Inspectorate name", "Inspectorate report", "Date of last inspection visit", "Date of next inspection visit",
+        "Number of special pupils under a SEN statement/EHC plan", "Number of special pupils not under a SEN statement/EHC plan",
     ];
 
     public static byte[] Write(IEnumerable<SearchDocument> documents)
@@ -47,6 +48,7 @@ public static class CsvExport
                 InspectionValue(ProviderField.InspectionReport, e.InspectionReportUrl, e.TypeCode),
                 InspectionValue(ProviderField.LastInspectionVisit, Date(e.LastInspectionVisit), e.TypeCode),
                 InspectionValue(ProviderField.NextInspectionVisit, Date(e.NextInspectionVisit), e.TypeCode),
+                Number(e.SpecialPupilsWithPlan), Number(e.SpecialPupilsWithoutPlan),
             ];
         }
         var g = d.Group!;

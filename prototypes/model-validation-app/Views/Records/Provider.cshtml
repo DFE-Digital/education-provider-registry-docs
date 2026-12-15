@@ -34,6 +34,7 @@
                 <li class="govuk-tabs__list-item govuk-tabs__list-item--selected"><a class="govuk-tabs__tab" href="#details">Details</a></li>
                 <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#governance">Governance</a></li>
                 <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#history">History</a></li>
+                <li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#location">Location</a></li>
             </ul>
 
             <div class="govuk-tabs__panel" id="details">
@@ -80,6 +81,10 @@
                         </div>
                     }
                     @if (e.Capacity is int capacity) { Row(ProviderField.Capacity, Format.Number(capacity)); }
+                    @{
+                        if (e.SpecialPupilsWithPlan is int withPlan) Row(ProviderField.SpecialPupilsWithPlan, Format.Number(withPlan));
+                        if (e.SpecialPupilsWithoutPlan is int withoutPlan) Row(ProviderField.SpecialPupilsWithoutPlan, Format.Number(withoutPlan));
+                    }
                     @if (Show(ProviderField.FreeSchoolMeals) && e.FreeSchoolMeals is int fsm)
                     {
                         <div class="govuk-summary-list__row">
@@ -161,7 +166,7 @@
                     @{
                         Row(ProviderField.AgeRange, e.AgeLow is not null && e.AgeHigh is not null ? $"{e.AgeLow} to {e.AgeHigh}" : null);
                         Row(ProviderField.Gender, e.Gender);
-                        Row(ProviderField.AdmissionsPolicy, e.AdmissionsPolicy);
+                        Row(ProviderField.AdmissionsPolicy, e.AdmissionsPolicy ?? "Not recorded");
                         Row(ProviderField.Boarding, e.Boarding);
                         Row(ProviderField.Nursery, e.Nursery);
                         Row(ProviderField.SixthForm, e.SixthForm);
@@ -197,12 +202,16 @@
                     {
                         if (!Show(ProviderField.Responsibilities)) continue;
                         <div class="govuk-summary-list__row">
-                            <dt class="govuk-summary-list__key">@responsibility.Relationship</dt>
+                            <dt class="govuk-summary-list__key">@(responsibility.Relationship == "Proprietor" ? ProviderFieldPolicy.Label(ProviderField.ProprietorName) : responsibility.Relationship)</dt>
                             <dd class="govuk-summary-list__value">
                                 <span>@responsibility.Name</span>
                                 @if (responsibility.StartDate is not null) { <div class="govuk-hint govuk-!-margin-bottom-0">Since @Format.Date(responsibility.StartDate)</div> }
                             </dd>
                         </div>
+                    }
+                    @if (Show(ProviderField.ProprietorName) && !Model.Responsibilities.Any(r => r.Relationship == "Proprietor"))
+                    {
+                        Row(ProviderField.ProprietorName, "Not recorded");
                     }
                     @{ Row(ProviderField.LastChanged, Format.Date(e.LastChanged)); }
                 </dl>
@@ -254,6 +263,24 @@
 
             <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="history">
                 @await Html.PartialAsync("_History", Model)
+            </div>
+            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="location">
+                <h2 class="govuk-heading-l">Location</h2>
+                <dl class="govuk-summary-list">
+                    @{
+                        Row(ProviderField.GovernmentOfficeRegion, e.GovernmentOfficeRegion ?? "Not recorded");
+                        Row(ProviderField.District, e.District ?? "Not recorded");
+                        Row(ProviderField.Ward, e.Ward ?? "Not recorded");
+                        Row(ProviderField.ParliamentaryConstituency, e.Constituency ?? "Not recorded");
+                        Row(ProviderField.UrbanRural, e.UrbanRural ?? "Not recorded");
+                        Row(ProviderField.GssLocalAuthorityCode, e.GssLocalAuthorityCode ?? "Not recorded");
+                        Row(ProviderField.Easting, e.Easting ?? "Not recorded");
+                        Row(ProviderField.Northing, e.Northing ?? "Not recorded");
+                        Row(ProviderField.Uprn, e.Uprn ?? "Not recorded");
+                        Row(ProviderField.Msoa, e.Msoa ?? "Not recorded");
+                        Row(ProviderField.Lsoa, e.Lsoa ?? "Not recorded");
+                    }
+                </dl>
             </div>
         </div>
     </div>

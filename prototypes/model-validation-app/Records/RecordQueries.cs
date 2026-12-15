@@ -22,12 +22,18 @@ public static class RecordQueries
                opened.name AS reason_opened, closed.name AS reason_closed, lifecycle.last_changed_date,
                la.code AS la_code, la.name AS la_name, coalesce(region.name, la_region.name) AS region,
                district.name AS district, ward.name AS ward, constituency.name AS constituency,
+               region.name AS government_office_region, urban_rural.name AS urban_rural,
+               gss_la.code AS gss_local_authority_code, site.uprn::text AS uprn,
+               msoa.name AS msoa, lsoa.name AS lsoa,
+               site.easting::text AS easting, site.northing::text AS northing,
                address.address_line_1, address.address_line_2, address.address_line_3, address.town, address.county, address.postcode,
                contact.website, contact.telephone_number,
                gender.name AS gender, admissions.name AS admissions_policy, boarding.name AS boarding,
                nursery.name AS nursery, sixth.name AS sixth_form, provision.has_special_classes,
                age.lower_statutory_age AS age_low, age.upper_statutory_age AS age_high,
                measures.school_capacity, measures.pupil_count, measures.free_school_meal_measure, measures.census_date,
+               measures.special_pupils_with_statement_or_ehc_plan, measures.special_pupils_without_statement_or_ehc_plan,
+               measures.special_pupil_census_date,
                specialist_type.name AS specialist_provision,
                resourced.capacity AS resourced_capacity, resourced.pupil_count AS resourced_pupils,
                unit.capacity AS sen_unit_capacity, unit.pupil_count AS sen_unit_pupils,
@@ -59,6 +65,10 @@ public static class RecordQueries
         LEFT JOIN district_administrative district ON district.id = geo.district_administrative_id
         LEFT JOIN administrative_ward ward ON ward.id = geo.administrative_ward_id
         LEFT JOIN parliamentary_constituency constituency ON constituency.id = geo.parliamentary_constituency_id
+        LEFT JOIN urban_rural ON urban_rural.id = geo.urban_rural_id
+        LEFT JOIN gss_local_authority_code gss_la ON gss_la.id = la.gss_local_authority_code_id
+        LEFT JOIN msoa ON msoa.id = geo.msoa_id
+        LEFT JOIN lsoa ON lsoa.id = geo.lsoa_id
         LEFT JOIN provider_to_site main_site ON main_site.provider_id = e.provider_id AND main_site.is_main_site
         LEFT JOIN site ON site.site_id = main_site.site_id
         LEFT JOIN address ON address.address_id = site.address_id
@@ -139,7 +149,8 @@ public static class RecordQueries
                la.code AS la_code, la.name AS la_name, region.name AS region,
                address.address_line_1, address.address_line_2, address.address_line_3, address.town, address.county, address.postcode,
                members.member_count,
-               role.legal_entity_id, role.provider_party_role_type_id AS role_type_id, organisation_group.organisation_group_id
+               role.legal_entity_id, role.provider_party_role_type_id AS role_type_id, organisation_group.organisation_group_id,
+               organisation_group.organisation_group_type_id
         FROM group_identifier uid
         JOIN group_identifier_type uid_type ON uid_type.group_identifier_type_id = uid.group_identifier_type_id AND uid_type.name = 'Group UID'
         JOIN group_identifier_issuer issuer ON issuer.group_identifier_issuer_id = uid.group_identifier_issuer_id AND issuer.name = 'GIAS'
@@ -257,6 +268,7 @@ public static class RecordQueries
                 LegalEntityId = reader.IsDBNull(reader.GetOrdinal("legal_entity_id")) ? null : reader.GetGuid(reader.GetOrdinal("legal_entity_id")),
                 RoleTypeId = reader.Int("role_type_id"),
                 OrganisationGroupId = reader.IsDBNull(reader.GetOrdinal("organisation_group_id")) ? null : reader.GetGuid(reader.GetOrdinal("organisation_group_id")),
+                OrganisationGroupTypeId = reader.Int("organisation_group_type_id"),
             });
         }
         return result;
@@ -320,12 +332,23 @@ public static class RecordQueries
         District = reader.Text("district"),
         Ward = reader.Text("ward"),
         Constituency = reader.Text("constituency"),
+        GovernmentOfficeRegion = reader.Text("government_office_region"),
+        UrbanRural = reader.Text("urban_rural"),
+        GssLocalAuthorityCode = reader.Text("gss_local_authority_code"),
+        Uprn = reader.Text("uprn"),
+        Msoa = reader.Text("msoa"),
+        Lsoa = reader.Text("lsoa"),
+        Easting = reader.Text("easting"),
+        Northing = reader.Text("northing"),
         Address = new Address(reader.Text("address_line_1"), reader.Text("address_line_2"), reader.Text("address_line_3"),
             reader.Text("town"), reader.Text("county"), reader.Text("postcode")),
         Website = reader.Text("website"),
         Telephone = reader.Text("telephone_number"),
         Gender = reader.Text("gender"),
         AdmissionsPolicy = reader.Text("admissions_policy"),
+        SpecialPupilsWithPlan = reader.Int("special_pupils_with_statement_or_ehc_plan"),
+        SpecialPupilsWithoutPlan = reader.Int("special_pupils_without_statement_or_ehc_plan"),
+        SpecialPupilCensusDate = reader.Date("special_pupil_census_date"),
         Boarding = reader.Text("boarding"),
         Nursery = reader.Text("nursery"),
         SixthForm = reader.Text("sixth_form"),

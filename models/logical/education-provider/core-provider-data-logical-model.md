@@ -250,6 +250,9 @@ erDiagram
         integer school_capacity
         integer pupil_count
         integer free_school_meal_measure
+        integer special_pupils_with_statement_or_ehc_plan
+        integer special_pupils_without_statement_or_ehc_plan
+        date special_pupil_census_date
         date census_date
     }
 

@@ -16,6 +16,7 @@ It tests two things:
 | Home | `/` and `/home` | The prototype's home page: search panel, browse links, download and related services |
 | Search results | `/results` | The prototype's results page, filters and record-type tabs. Same query-string names, so prototype links work |
 | Education provider | `/establishment/{urn}` | Details, Governance and History tabs. History is the new links UI |
+| Provider location | `/establishment/{urn}#location` | GOR, district, ward, constituency, urban/rural description, GSS local authority code, easting, northing, main-site UPRN, MSOA and LSOA. Missing values remain visible as Not recorded. |
 | Group | `/group/{uid}` | Details, members grouped by phase, and Governance. `/establishment/{uid}` also works, as in the prototype |
 | Record CSV | `/download/record/{id}` | The prototype's CSV layout |
 | Download datasets | `/download` | The prototype's form. Builds a zip of CSV files from the registry |
@@ -33,6 +34,10 @@ It tests two things:
 The inspectorate name applies to types `08` (non-maintained special), `10` (other independent special), `11` (other independent) and `37` (British schools overseas). The inspectorate report and last/next inspection visit dates apply only to type `37`. Applicable fields without values display Not recorded. Other types do not display these fields. The new CSV inspection columns use the same policy and remain blank for inapplicable types.
 
 Run the updated provider migration with replication before starting this version of the application: its record query reads `education_provider.inspectorate_category`, `education_provider.inspectorate` and `education_provider.provider_inspection` in the Read Projection. Each inspectorate links to its category through `inspectorate_category_id`; the display label is read from the category reference table.
+
+Proprietor names come from current reviewed proprietor responsibilities, falling back to `education_provider.provider_proprietor_reference` for reported BAU names. The fallback does not infer legal entities or legal forms. Special pupil counts are read from `capacity_and_pupil_measures`, separately from SEN unit and resourced provision counts. For an existing local migration, `models/schema/automation/upgrade-local-provider-details.ps1` applies and replicates the proprietor and special-pupil additions without rebuilding the full dataset.
+
+The Location tab reads `site.easting` and `site.northing` from the provider's main site. Run the full migration with replication before starting this version: it imports main-site coordinates and additional sites with their own coordinates. Missing coordinates remain Not recorded. URN 106080 provides the local BAU check: easting 387006 and northing 391506.
 
 You need the .NET 10 SDK and a Read Projection with the education provider schema on 127.0.0.1:5432. The password comes from your `pgpass.conf`.
 

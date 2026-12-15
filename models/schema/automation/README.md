@@ -42,6 +42,10 @@ Add `*:5434:education_provider:postgres:<transactional-password>` to `%APPDATA%\
 
 The Education Provider source selection includes status codes `1`, `2` and `3`. Reference and geographic data load first. Core education providers are extracted once and loaded in batches. A failed batch rolls back and splits until individual failed education providers can be skipped and logged. Current party, group, maintenance and SEN relationships then load only for successful education providers; invalid relationship rows are logged and skipped. The full command runs Governance after Education Provider, then recovers replication once. Model constraints remain intact.
 
+The site import fills `site.easting` and `site.northing` for main sites and imports additional BAU locations with their own postal details, UPRN and coordinates. `migration.site_source_mapping` retains the additional source row ID, owner URN through `provider_id`, and `record_number` so replay updates the same site without merging by address or coordinates. The prototype's Location tab displays main-site coordinates after replication.
+
+Unrepresentable additional-site UPRNs, including anonymised text in the local BAU copy, remain in `migration.site_source_mapping.source_uprn`; the numeric site UPRN stays null and a notice reports the count. Coordinates and the additional site are retained.
+
 The development loader caches reference maps for the connection and reuses resolved geography and parent IDs within each batch. For a rollback-only check against a retained development-source CSV, run:
 
 ```powershell

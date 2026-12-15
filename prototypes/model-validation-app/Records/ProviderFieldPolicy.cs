@@ -9,7 +9,10 @@ public enum ProviderField
     Section41, Address, Website, Telephone, Ofsted, AgeRange, Gender, AdmissionsPolicy,
     Boarding, Nursery, SixthForm, SpecialClasses, FurtherEducationType, ReligiousCharacter,
     ReligiousEthos, Diocese, Groups, Sponsors, Responsibilities, LastChanged,
-    Inspectorate, InspectionReport, LastInspectionVisit, NextInspectionVisit
+    Inspectorate, InspectionReport, LastInspectionVisit, NextInspectionVisit,
+    SpecialPupilsWithPlan, SpecialPupilsWithoutPlan, ProprietorName,
+    GovernmentOfficeRegion, District, Ward, ParliamentaryConstituency, UrbanRural,
+    GssLocalAuthorityCode, Easting, Northing, Uprn, Msoa, Lsoa
 }
 
 public sealed record ProviderFieldRule(string Label, params string[] ProviderTypes)
@@ -64,9 +67,23 @@ public static class ProviderFieldPolicy
             [ProviderField.Responsibilities] = new("Responsibilities"),
             [ProviderField.LastChanged] = new("Date last changed/confirmed"),
             [ProviderField.Inspectorate] = new("Inspectorate name", "08", "10", "11", "37"),
+            [ProviderField.SpecialPupilsWithPlan] = new("Number of special pupils under a SEN statement/EHC plan"),
+            [ProviderField.SpecialPupilsWithoutPlan] = new("Number of special pupils not under a SEN statement/EHC plan"),
+            [ProviderField.ProprietorName] = new("Proprietor's name", "08", "10", "11", "37"),
             [ProviderField.InspectionReport] = new("Inspectorate report", "37"),
             [ProviderField.LastInspectionVisit] = new("Date of last inspection visit", "37"),
             [ProviderField.NextInspectionVisit] = new("Date of next inspection visit", "37"),
+            [ProviderField.GovernmentOfficeRegion] = new("Government office region (GOR)"),
+            [ProviderField.District] = new("District"),
+            [ProviderField.Ward] = new("Ward"),
+            [ProviderField.ParliamentaryConstituency] = new("Parliamentary constituency"),
+            [ProviderField.UrbanRural] = new("Urban/rural description"),
+            [ProviderField.GssLocalAuthorityCode] = new("Government Statistical Service (GSS) local authority code"),
+            [ProviderField.Easting] = new("Easting"),
+            [ProviderField.Northing] = new("Northing"),
+            [ProviderField.Uprn] = new("Unique property reference number (UPRN)"),
+            [ProviderField.Msoa] = new("Middle super output area (MSOA)"),
+            [ProviderField.Lsoa] = new("Lower super output area (LSOA)"),
         }.ToFrozenDictionary();
 
     public static bool Shows(ProviderField field, string typeCode) => Rules[field].AppliesTo(typeCode);

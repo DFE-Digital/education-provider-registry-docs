@@ -19,7 +19,7 @@ $script:ReferenceSeedTables = @(
 $script:ProviderSeedTables = @(
     'provider_reorganisation', 'reorganisation_participant', 'reorganisation_effect',
     'provider_succession', 'provider_provision_transfer',
-    'provider', 'provider_geography', 'provider_contact', 'provider_inspection',
+    'provider', 'provider_geography', 'provider_contact', 'provider_inspection', 'provider_proprietor_reference',
     'provider_lifecycle', 'address', 'site', 'provider_to_site',
     'capacity_and_pupil_measures', 'education_admissions_and_provision',
     'statutory_age_range', 'specialist_provision', 'resourced_provision',
@@ -31,6 +31,7 @@ $script:ProviderSeedTables = @(
     'legal_entity_address', 'organisation_group_address', 'local_authority_area_council_period'
 )
 $script:MigrationSeedTables = @(
+    'site_source_mapping',
     'reorganisation_link_observation','reorganisation_discovery_event','provider_load_reconciliation',
     'provider_load_error',
     'relationship_load_error',

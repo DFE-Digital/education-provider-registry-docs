@@ -288,6 +288,15 @@ CREATE TABLE education_provider.inspectorate (
     CHECK (source_code IS NULL OR btrim(source_code) <> '')
 );
 
+-- Reported names do not establish a resolved legal entity or person identity.
+CREATE TABLE education_provider.provider_proprietor_reference (
+    provider_proprietor_reference_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    provider_id uuid NOT NULL REFERENCES education_provider.provider (provider_id),
+    source_record_key text NOT NULL UNIQUE CHECK (btrim(source_record_key) <> ''),
+    name text NOT NULL CHECK (btrim(name) <> ''),
+    source_observed_date date NOT NULL
+);
+
 CREATE TABLE education_provider.provider_inspection (
     provider_inspection_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     provider_id uuid NOT NULL UNIQUE REFERENCES education_provider.provider (provider_id),
@@ -345,7 +354,9 @@ CREATE TABLE education_provider.site (
     site_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     address_id uuid NOT NULL REFERENCES education_provider.address (address_id),
     site_name text,
-    uprn bigint
+    uprn bigint,
+    easting integer,
+    northing integer
 );
 
 CREATE TABLE education_provider.provider_to_site (
@@ -368,8 +379,12 @@ CREATE TABLE education_provider.capacity_and_pupil_measures (
     school_capacity integer CHECK (school_capacity >= 0),
     pupil_count integer CHECK (pupil_count >= 0),
     free_school_meal_measure integer CHECK (free_school_meal_measure >= 0),
+    special_pupils_with_statement_or_ehc_plan integer CHECK (special_pupils_with_statement_or_ehc_plan >= 0),
+    special_pupils_without_statement_or_ehc_plan integer CHECK (special_pupils_without_statement_or_ehc_plan >= 0),
+    special_pupil_census_date date,
     census_date date,
-    CHECK (school_capacity IS NOT NULL OR pupil_count IS NOT NULL OR free_school_meal_measure IS NOT NULL)
+    CHECK (school_capacity IS NOT NULL OR pupil_count IS NOT NULL OR free_school_meal_measure IS NOT NULL
+        OR special_pupils_with_statement_or_ehc_plan IS NOT NULL OR special_pupils_without_statement_or_ehc_plan IS NOT NULL)
 );
 
 CREATE TABLE education_provider.education_admissions_and_provision (

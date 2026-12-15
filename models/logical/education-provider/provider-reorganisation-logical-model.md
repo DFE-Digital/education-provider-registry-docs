@@ -348,10 +348,7 @@ When we later group a pair into a reorganisation, its date moves to the reorgani
 
 ## Ongoing associations
 
-Sixth-form partnerships and children's centre links are implemented in separate
-association tables. Sixth-form roles distinguish centre and participating school;
-CC links are undirected. The source link date is retained separately from any
-unestablished membership period. See the [association model](provider-association-logical-model.md).
+Sixth-form partnerships and children's centre links are implemented in separate association tables. Sixth-form roles distinguish centre and participating school; CC links are undirected. The source link date is retained separately from any unestablished membership period. See the [association model](provider-association-logical-model.md).
 
 ## Examples
 

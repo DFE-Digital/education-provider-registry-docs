@@ -513,6 +513,12 @@ The type makes the relationship explicit. The same legal entity can have differe
 
 A person can hold a school-sponsor role and a sponsor responsibility. A person cannot hold an academy-trust, foundation-trust or umbrella-trust role, or hold a proprietor responsibility directly.
 
+### Reported proprietor names
+
+`provider_proprietor_reference` preserves names reported by BAU `EstablishmentProprietors` for a provider when a reviewed proprietor responsibility has not been resolved. It holds a UUID `provider_proprietor_reference_id`, required `provider_id`, unique text `source_record_key` (the BAU row ID), required `name`, and required `source_observed_date`. A provider can have multiple reported proprietor names. Replay resolves by source row key and preserves the reference ID; source removals clear the corresponding reference.
+
+This is a reported-name reference, not a resolved legal entity, legal form, individual identity or dated proprietor responsibility. Blank and obfuscated names are excluded. The model validation app prefers an existing current proprietor responsibility; otherwise it displays the reported names. Legal entities and reviewed proprietor responsibilities continue to follow the identity rules above.
+
 ### Sole traders and partnership members
 
 The model has two optional relationships for traders and partners. `legal_entity_sole_trader` links a Sole trader (type 11) to one known person; its `person_id` is unique, so the same individual cannot acquire another trading identity through this link. No subtype row exists when the person is unknown. `legal_entity_partner` records dated membership of a Traditional partnership (type 12), targeting exactly one person or eligible incorporated body. Current memberships are unique per partnership and endpoint, including unknown dates. Fully known periods for the same endpoint cannot overlap. Person and body endpoints remain different even if their UUID values coincide.
