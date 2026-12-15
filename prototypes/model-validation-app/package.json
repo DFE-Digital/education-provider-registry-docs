@@ -15,7 +15,7 @@
     "autocomplete": "copyfiles -f node_modules/accessible-autocomplete/dist/accessible-autocomplete.min.js wwwroot/js"
   },
   "dependencies": {
-    "@ministryofjustice/frontend": "^9.0.0",
+    "@ministryofjustice/frontend": "^13.0.0",
     "@x-govuk/govuk-prototype-components": "^6.0.0",
     "accessible-autocomplete": "^3.0.1",
     "dfe-frontend": "^2.0.1",
