@@ -120,7 +120,7 @@ jobs:
         run: ./docs-site/scripts/copy-information-assets.ps1
 
       - name: Cache vendored JS/CSS assets
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: docs-site/output/assets/vendor
           key: vendor-assets-mermaid-11.14.0-hljs-11
@@ -130,7 +130,7 @@ jobs:
         run: ./docs-site/scripts/download-vendor-assets.ps1
 
       - name: Cache WIDOCO
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: widoco.jar
           key: widoco-1.4.25
