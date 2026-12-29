@@ -2,11 +2,11 @@
 
 ## Status
 
-Open — decision pending
+Approved
 
 ## Date
 
-2026-12-03
+2026-12-15
 
 ## Context
 
@@ -69,7 +69,9 @@ This ADR is about Terraform. It doesn't change who owns the databases. In every 
 
 ## Decision
 
-Pending. We have not selected an option.
+We will progress with **Option 4: a shared data platform repo, with apps that deploy themselves**.
+
+The data repo will own the shared infrastructure described in Option 4. App repos will continue to deploy themselves and consume their database connections from the shared data platform. The detailed approach for sharing database connections is deferred to [ADR 0007: Database connection sharing](0007-database-connection-sharing.md).
 
 ## Options
 
